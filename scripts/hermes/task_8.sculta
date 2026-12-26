@@ -1,0 +1,72 @@
+units("mm")
+# Studio Broadcast Condenser Microphone & Elastic Shock-Mount Rig
+# Mic body: contoured revolve with waist groove and recessed top well for capsule.
+mic_body = revolve([(0, 0), (18, 0), (23, 4), (24, 10), (24, 70), (23.5, 85), (21.5, 88), (23.5, 92), (23, 105), (17, 115), (12, 113), (12, 88), (0, 88)], segs=64) | move(0, 0, 90) | cut(box(4, 6, 3), at=(24, 0, 110)) | mat("midnight_enamel", color=(0.08, 0.09, 0.12), metallic=0.35, roughness=0.45) | group("mic/chassis")
+
+# Translucent emissive LED halo ring around waist groove.
+status_ring = revolve([(24.2, 176), (28.5, 176), (28.5, 181), (24.2, 181), (24.2, 176)], segs=64) | mat("cyan_acrylic", color=(0.1, 0.85, 1.0), metallic=0.0, roughness=0.2, transmission=0.85, emissive=(0.0, 0.7, 0.9)) | group("mic/chassis")
+
+# Internal brass capsule on a post inside the headbasket well.
+internal_capsule = cyl(4, 10, z0=179) | add(cyl(11, 22, z0=188)) | add(cone(11, 6, 6, z0=209)) | mat("brass", color=(0.85, 0.62, 0.22), metallic=0.95, roughness=0.25) | group("mic/head")
+
+# Headbasket grille: base ring + 12 radial ribs + 3 hoops, fused into one part.
+_gr_base = pipe(27, 24.5, 10, z0=190)
+_r0 = box(4, 2, 32) | rot(0, 0, 0) | move(26.0, 0.0, 214)
+_r1 = box(4, 2, 32) | rot(0, 0, 30) | move(22.52, 13.0, 214)
+_r2 = box(4, 2, 32) | rot(0, 0, 60) | move(13.0, 22.52, 214)
+_r3 = box(4, 2, 32) | rot(0, 0, 90) | move(0.0, 26.0, 214)
+_r4 = box(4, 2, 32) | rot(0, 0, 120) | move(-13.0, 22.52, 214)
+_r5 = box(4, 2, 32) | rot(0, 0, 150) | move(-22.52, 13.0, 214)
+_r6 = box(4, 2, 32) | rot(0, 0, 180) | move(-26.0, 0.0, 214)
+_r7 = box(4, 2, 32) | rot(0, 0, 210) | move(-22.52, -13.0, 214)
+_r8 = box(4, 2, 32) | rot(0, 0, 240) | move(-13.0, -22.52, 214)
+_r9 = box(4, 2, 32) | rot(0, 0, 270) | move(0.0, -26.0, 214)
+_r10 = box(4, 2, 32) | rot(0, 0, 300) | move(13.0, -22.52, 214)
+_r11 = box(4, 2, 32) | rot(0, 0, 330) | move(22.52, -13.0, 214)
+headbasket_grille = _gr_base | add(_r0) | add(_r1) | add(_r2) | add(_r3) | add(_r4) | add(_r5) | add(_r6) | add(_r7) | add(_r8) | add(_r9) | add(_r10) | add(_r11) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 208)) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 220)) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 230)) | mat("satin_nickel", color=(0.75, 0.77, 0.8), metallic=0.95, roughness=0.35) | group("mic/head")
+
+# Bottom XLR-3M connector barrel with recessed socket.
+xlr_connector = cyl(16, 19.5, z0=70) | add(cyl(19, 3.5, z0=86)) | cut(cyl(11, 14, z0=76)) | mat("dark_metal", color=(0.2, 0.2, 0.23), metallic=0.85, roughness=0.35) | group("mic/tail")
+
+# Three gold-plated pins on a common base inside the socket.
+xlr_pins = cyl(6, 2, z0=77) | add(cyl(1.5, 7, z0=78), at=(4.5, 0, 0)) | add(cyl(1.5, 7, z0=78), at=(-2.25, 3.9, 0)) | add(cyl(1.5, 7, z0=78), at=(-2.25, -3.9, 0)) | mat("gold_pins", color=(0.95, 0.75, 0.25), metallic=1.0, roughness=0.2) | group("mic/tail")
+
+# Shock-mount clamp sleeve with conformal map_surface knurling (8 ribs).
+_sleeve_base = pipe(30, 25.2, 30, z0=118)
+_k0 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=0)
+_k1 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=45)
+_k2 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=90)
+_k3 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=135)
+_k4 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=180)
+_k5 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=225)
+_k6 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=270)
+_k7 = box(4, 2, 5) | map_surface(_sleeve_base, mode="wrap", offset=0.0, angle=315)
+clamp_sleeve = _sleeve_base | add(_k0) | add(_k1) | add(_k2) | add(_k3) | add(_k4) | add(_k5) | add(_k6) | add(_k7) | mat("rubber_sleeve", color=(0.12, 0.14, 0.18), metallic=0.1, roughness=0.85) | group("mount/core")
+
+# Dual outer suspension rings (diameter 92 mm) joined by a back bridge.
+suspension_frame = torus(46, 3, segs=64, rings=16) | move(0, 0, 95) | add(torus(46, 3, segs=64, rings=16), at=(0, 0, 185)) | add(box(6, 6, 90), at=(0, -46, 140)) | mat("anodized_orange", color=(0.85, 0.25, 0.1), metallic=0.3, roughness=0.4) | group("mount/suspension")
+
+# Elastic cords: one continuous chain of 8 bezier tube segments, zig-zagging
+# between the two rings and the clamp sleeve.
+_c0 = tube(bezier([(41.0, 0.0, 189), (37.17, 8.97, 158.5), (29.44, 17.0, 128)], segs=24), r=2.2)
+_c1 = tube(bezier([(29.44, 17.0, 128), (22.97, 29.34, 109.5), (14.02, 38.53, 91)], segs=24), r=2.2)
+_c2 = tube(bezier([(14.02, 38.53, 91), (1.26, 37.24, 117.5), (-11.63, 31.95, 144)], segs=24), r=2.2)
+_c3 = tube(bezier([(-11.63, 31.95, 144), (-24.9, 27.71, 166.5), (-35.51, 20.5, 189)], segs=24), r=2.2)
+_c4 = tube(bezier([(-35.51, 20.5, 189), (-36.45, 7.71, 158.5), (-33.48, -5.9, 128)], segs=24), r=2.2)
+_c5 = tube(bezier([(-33.48, -5.9, 128), (-31.62, -19.71, 109.5), (-26.35, -31.41, 91)], segs=24), r=2.2)
+_c6 = tube(bezier([(-26.35, -31.41, 91), (-13.92, -34.56, 117.5), (0.0, -34.0, 144)], segs=24), r=2.2)
+_c7 = tube(bezier([(0.0, -34.0, 144), (13.92, -34.56, 166.5), (26.35, -31.41, 189)], segs=24), r=2.2)
+elastic_cords = _c0 | add(_c1) | add(_c2) | add(_c3) | add(_c4) | add(_c5) | add(_c6) | add(_c7) | mat("elastomer", color=(0.65, 0.1, 0.35), metallic=0.0, roughness=0.9) | group("mount/suspension")
+
+# U-shaped swivel yoke (fillet2d + extrude2d, plane xz) with thumbwheel
+# knobs and a stepped stand-mount adapter.
+swivel_yoke = fillet2d([(-60, 130), (-60, 22), (60, 22), (60, 130), (50, 130), (50, 34), (-50, 34), (-50, 130)], r=6, closed=true) | extrude2d(-5, 5, plane="xz") | add(cyl(13, 16, z0=8)) | add(cyl(9, 6, z0=4)) | add(cyl(10, 8) | rot(90, 0, 0) | move(55, 7, 110)) | add(cyl(10, 8) | rot(90, 0, 0) | move(-55, 7, 110)) | mat("yoke_black", color=(0.1, 0.1, 0.11), metallic=0.6, roughness=0.5) | group("mount/suspension")
+
+assert clearance(clamp_sleeve, mic_body) >= 0.08, "clamp clearance"
+assert clearance(status_ring, mic_body) >= 0.08, "status ring clearance"
+assert clearance(suspension_frame, mic_body) >= 0.08, "suspension clearance"
+assert clearance(elastic_cords, clamp_sleeve) >= 0.08, "cords vs clamp clearance"
+assert clearance(elastic_cords, mic_body) >= 0.08, "cords vs mic clearance"
+assert clearance(swivel_yoke, suspension_frame) >= 0.08, "yoke vs suspension clearance"
+assert clearance(headbasket_grille, internal_capsule) >= 0.08, "grille vs capsule clearance"
+assert clearance(xlr_pins, xlr_connector) >= 0.08, "pins vs connector clearance"

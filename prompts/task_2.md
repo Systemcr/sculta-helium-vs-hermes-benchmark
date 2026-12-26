@@ -1,4 +1,4 @@
-# Task 2: 2D-Extruded Electronics Project Enclosure
+# Task 2 (Tier 1): 2D-Extruded Electronics Project Enclosure
 
 ```
 You are solving a 3D CAD modeling benchmark task using the native Sculta CLI (`sculta`).

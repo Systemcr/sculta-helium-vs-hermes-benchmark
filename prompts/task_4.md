@@ -1,4 +1,4 @@
-# Task 4: Multi-Part Bearing Block + Stepped Brass Shaft
+# Task 4 (Tier 1): Multi-Part Bearing Block + Stepped Brass Shaft
 
 ```
 You are solving a 3D CAD modeling benchmark task using the native Sculta CLI (`sculta`).

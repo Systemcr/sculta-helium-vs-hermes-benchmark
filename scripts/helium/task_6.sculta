@@ -1,0 +1,319 @@
+units("mm")
+
+# ==============================================================================
+# Functional Machinist Mini Desk Vise (4 Named Parts)
+# Coordinate system: Z-up, desk plane Z = 0, vise base X: -60..+60, Y: -32..+32
+# Leadscrew centerline: Y = 0, Z = 20.0 mm
+# ==============================================================================
+
+# --- Parametric dimensions ---
+base_len     = 120.0
+base_w       = 64.0
+base_h       = 8.0
+base_r       = 4.0
+
+jaw_w        = 38.0          # Y = -19..+19
+jaw_h        = 42.0          # fixed & sliding jaw top Z
+rail_top_z   = 13.0          # twin longitudinal guide rail top
+chan_half_w  = 10.0          # central channel Y = -10..+10
+print_gap    = 0.30          # sliding runner clearance to rails
+
+# Fixed jaw tower (-X end)
+fix_x0       = -60.0
+fix_x1       = -42.0         # inner clamping face at X = -42
+
+# Rear thrust journal block (+X end)
+rear_x0      = 44.0
+rear_x1      = 60.0
+rear_h       = 34.0
+axis_z       = 20.0          # leadscrew axis height
+
+# Sliding jaw carriage (mid-travel: 26 mm open gap from -42 to -16)
+jaw_gap      = 26.0
+sj_x0        = fix_x1 + jaw_gap   # -16.0
+sj_x1        = sj_x0 + 30.0       # +14.0
+
+# Leadscrew & bore clearances
+ls_r0        = 4.2           # thread minor radius
+ls_r1        = 5.4           # thread major radius
+ls_pitch     = 3.5           # helical pitch (mm)
+ls_turns     = 14            # 49.0 mm threaded length
+ls_shaft_r   = 4.6           # smooth journal radius through rear block & knob
+base_bore_r  = 5.4           # 0.80 mm radial clearance to ls_shaft_r
+sj_bore_r    = 5.8           # 0.40 mm radial clearance to ls_r1
+knob_bore_r  = 5.0           # 0.40 mm radial clearance to ls_shaft_r
+
+# Knurled thumbwheel (+X end, behind rear block at X = 60.0)
+knob_x0      = 60.8          # 0.80 mm axial clearance from rear block
+knob_len     = 23.0          # grip wheel + rear tommy-bar collar
+knob_r       = 14.0
+
+# Mounting holes (4x counterbored M4 at corners, clear of jaw/block width)
+def cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.6) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))
+
+# ==============================================================================
+# 1. VISE BASE (dark cast-iron / matte slate metallic)
+# ==============================================================================
+_base_plate = rect2d(base_len, base_w) | fillet2d(base_r, segs=6) | extrude2d(0, base_h)
+
+# 4 counterbored corner mounting holes
+_mount_holes = [
+    cbore_hole(2.25, 4.0, 4.2, base_h) | move(sx * 50.0, sy * 25.5, 0)
+    for sx in [-1, 1]
+    for sy in [-1, 1]
+]
+
+# Fixed jaw tower (-X end, Z = 0..42, Y = -19..+19) with chamfered rear crown
+_fix_prof = [
+    (fix_x0, 7.2),
+    (fix_x0, jaw_h - 4.0),
+    (fix_x0 + 4.0, jaw_h),
+    (fix_x1, jaw_h),
+    (fix_x1, 7.2)
+]
+_fix_tower = extrude2d(_fix_prof, -jaw_w/2, jaw_w/2, plane="xz")
+
+# Subtle outer cheek bevel gussets on fixed jaw (sides)
+_fix_gusset_l = extrude2d([(fix_x0 + 2, 7.2), (fix_x0 + 2, 22), (fix_x1 - 2, 7.2)], -jaw_w/2 - 3.0, -jaw_w/2 + 0.5, plane="xz")
+_fix_gusset_r = _fix_gusset_l | mirror(y)
+
+# Crossed horizontal & vertical V-grooves on fixed jaw inner (+X) clamping face
+_v_groove_fix_v = box(5.0, 5.0, 30.0) | rot(0, 0, 45) | move(fix_x1 + 0.7, 0, 27.5)
+_v_groove_fix_h = box(4.6, jaw_w + 4.0, 4.6) | rot(0, 45, 0) | move(fix_x1 + 0.65, 0, 31.5)
+
+# Subtle oil-port dimple on top of rear thrust journal block
+_oil_port = cyl(1.8, 3.0, z0=rear_h - 1.8, segs=20) | move((rear_x0 + rear_x1)/2, 0, 0)
+_oil_ch   = cone(1.8, 2.7, 1.0, segs=20) | move((rear_x0 + rear_x1)/2, 0, rear_h - 0.8)
+
+# Twin longitudinal guide rails (chamfered top edges) + central leadscrew channel
+_rail_l_prof = [
+    (-jaw_w/2, 7.2),
+    (-jaw_w/2, rail_top_z - 0.8),
+    (-jaw_w/2 + 0.8, rail_top_z),
+    (-chan_half_w - 0.8, rail_top_z),
+    (-chan_half_w, rail_top_z - 0.8),
+    (-chan_half_w, 7.2)
+]
+_rail_l = extrude2d(_rail_l_prof, fix_x1 - 1.0, rear_x0 + 1.0, plane="yz")
+_rail_r = _rail_l | mirror(y)
+
+# Rear thrust journal block (+X end, Z = 0..34, arched shoulder over Y=0, Z=20 bore)
+_rear_prof = [
+    (-jaw_w/2, 7.2),
+    (-jaw_w/2, 21.0),
+    (-13.5, 29.0),
+    (-7.5, rear_h),
+    (7.5, rear_h),
+    (13.5, 29.0),
+    (jaw_w/2, 21.0),
+    (jaw_w/2, 7.2)
+] | fillet2d(2.5, segs=5)
+_rear_block = extrude2d(_rear_prof, rear_x0, rear_x1, plane="yz")
+
+# Smooth cylindrical through-bore + subtle entrance chamfers on rear thrust block
+_rear_bore_len = rear_x1 - rear_x0 + 4.0
+_rear_bore = cyl(base_bore_r, _rear_bore_len, axis=x, segs=40) | move((rear_x0 + rear_x1)/2, 0, axis_z)
+_rear_ch_in  = cone(base_bore_r + 1.0, base_bore_r - 0.2, 1.4, segs=40) | rot(0, 90, 0) | move(rear_x0 + 0.5, 0, axis_z)
+_rear_ch_out = cone(base_bore_r - 0.2, base_bore_r + 1.0, 1.4, segs=40) | rot(0, 90, 0) | move(rear_x1 - 0.5, 0, axis_z)
+
+vise_base = (
+    _base_plate
+    | add(_fix_tower)
+    | add(_rail_l)
+    | add(_rail_r)
+    | add(_rear_block)
+    | cut(_mount_holes)
+    | cut(_v_groove_fix_v)
+    | cut(_v_groove_fix_h)
+    | cut(_rear_bore)
+    | cut(_rear_ch_in)
+    | cut(_rear_ch_out)
+    | cut(_oil_port)
+    | cut(_oil_ch)
+    | mat("cast_iron", color=(0.24, 0.27, 0.31), metallic=0.72, roughness=0.52)
+    | smooth(30)
+)
+
+# ==============================================================================
+# 2. SLIDING JAW (machined satin steel)
+# ==============================================================================
+# Sculpted XZ side silhouette: tall jaw tower in front, lower nut housing behind
+_sj_upper_prof = [
+    (sj_x0, rail_top_z + print_gap),
+    (sj_x0, jaw_h - 1.5),
+    (sj_x0 + 1.5, jaw_h),
+    (sj_x0 + 12.5, jaw_h),
+    (sj_x0 + 16.0, 32.0),
+    (sj_x1 - 1.5, 32.0),
+    (sj_x1, 30.5),
+    (sj_x1, rail_top_z + print_gap)
+]
+_sj_upper = extrude2d(_sj_upper_prof, -jaw_w/2, jaw_w/2, plane="xz")
+
+# Central precision runner dropping into vise_base channel (0.30 mm clearance each side)
+_runner_hw = chan_half_w - print_gap  # 9.70 mm
+_sj_runner = box(sj_x1 - sj_x0, _runner_hw * 2.0, (rail_top_z + print_gap + 1.2) - (base_h + 0.5)) | move((sj_x0 + sj_x1)/2, 0, (base_h + 0.5 + rail_top_z + print_gap + 1.2)/2)
+
+# Connected inverted-U outer rail saddle wings (bridges over Z=13.3..18.2 to hug rails with 0.30 mm gap)
+_wing_outer_y = jaw_w/2 + print_gap + 2.8   # 22.1 mm
+_wing_l_prof = [
+    (-(jaw_w/2 - 1.5), rail_top_z + print_gap),
+    (-(jaw_w/2 + print_gap), rail_top_z + print_gap),
+    (-(jaw_w/2 + print_gap), base_h + 1.0),
+    (-_wing_outer_y, base_h + 1.0),
+    (-_wing_outer_y, 17.2),
+    (-(_wing_outer_y - 1.2), 18.4),
+    (-(jaw_w/2 - 1.5), 18.4)
+]
+_wing_l = extrude2d(_wing_l_prof, sj_x0, sj_x1, plane="yz")
+_wing_r = _wing_l | mirror(y)
+
+# Subtle arched rear shoulders on nut housing block
+_sj_rear_arch_cut_l = box(14.5, 8.0, 12.0) | rot(36, 0, 0) | move(sj_x1 - 6.7, -jaw_w/2 - 0.5, 32.8)
+_sj_rear_arch_cut_r = _sj_rear_arch_cut_l | mirror(y)
+
+# Crossed V-grooves & fine gripping serrations on -X clamping face (aligned with fixed jaw)
+_v_groove_sj_v = box(5.0, 5.0, 30.0) | rot(0, 0, 45) | move(sj_x0 - 0.7, 0, 27.5)
+_v_groove_sj_h = box(4.6, jaw_w + 4.0, 4.6) | rot(0, 45, 0) | move(sj_x0 - 0.65, 0, 31.5)
+_sj_serrations = [
+    box(2.0, jaw_w + 4.0, 1.4) | rot(0, 45, 0) | move(sj_x0 - 0.75, 0, 17.5 + i * 3.0)
+    for i in range(3)
+]
+
+# Internal leadscrew bore (0.40 mm radial clearance to ls_r1 = 5.4) + rear hex nut pocket
+_sj_bore_x0 = sj_x0 + 3.5
+_sj_bore_x1 = sj_x1 + 1.5
+_sj_bore = cyl(sj_bore_r, _sj_bore_x1 - _sj_bore_x0, axis=x, segs=40) | move((_sj_bore_x0 + _sj_bore_x1)/2, 0, axis_z)
+_sj_nut_pocket = regpoly2d(6, 8.8) | extrude2d(0, 8.5) | rot(0, 90, 0) | move(sj_x1 - 7.0, 0, axis_z)
+
+# Subtle gib screw dimples on side saddle wings
+_gib_dimples = [
+    cyl(1.5, 2.2, axis=y, segs=18) | move(sj_x0 + 6.0 + i * 18.0, sy * _wing_outer_y, base_h + 4.6)
+    for i in range(2)
+    for sy in [-1, 1]
+]
+
+sliding_jaw = (
+    _sj_upper
+    | add(_sj_runner)
+    | add(_wing_l)
+    | add(_wing_r)
+    | cut(_sj_rear_arch_cut_l)
+    | cut(_sj_rear_arch_cut_r)
+    | cut(_v_groove_sj_v)
+    | cut(_v_groove_sj_h)
+    | cut(_sj_serrations)
+    | cut(_sj_bore)
+    | cut(_sj_nut_pocket)
+    | cut(_gib_dimples)
+    | mat("satin_steel", color=(0.74, 0.76, 0.80), metallic=0.88, roughness=0.28)
+    | smooth(30)
+)
+
+# ==============================================================================
+# 3. LEADSCREW (bright stainless steel, helical thread + turned journal)
+# ==============================================================================
+# Build coaxial along Z first, then rotate to X and seat at (x0, 0, axis_z)
+_ls_x0 = -9.5
+_ls_thread_len = ls_pitch * ls_turns   # 49.0 mm -> ends at X = +39.5
+
+# Helical thread with solid core overlap
+_ls_thread = thread(ls_r0, ls_r1, ls_pitch, ls_turns)
+_ls_front_nose = cone(3.6, ls_r0 + 0.1, 1.5, segs=32) | move(0, 0, -1.2)
+_ls_core_shaft = cyl(ls_r0, _ls_thread_len + 1.5, z0=-0.5, segs=32)
+
+# Thrust collar between thread end and rear journal block (gap to rear_x0=44.0)
+_ls_collar = cyl(7.2, 2.8, z0=_ls_thread_len + 0.9, segs=36)      # X = 40.4..43.2
+_ls_neck   = cyl(ls_shaft_r, 3.0, z0=_ls_thread_len - 0.5, segs=36)
+
+# Smooth journal passing through rear block (X=44..60) into knob bore (ends X=68.8)
+_ls_end_x = 68.8
+_ls_end_z = _ls_end_x - _ls_x0   # 78.3
+_ls_journal = cyl(ls_shaft_r, _ls_end_z - (_ls_thread_len + 2.5), z0=_ls_thread_len + 2.5, segs=36)
+_ls_tip_ch  = cone(ls_shaft_r, 3.3, 1.2, segs=32) | move(0, 0, _ls_end_z - 1.2)
+
+leadscrew = (
+    _ls_thread
+    | add(_ls_core_shaft)
+    | add(_ls_front_nose)
+    | add(_ls_neck)
+    | add(_ls_collar)
+    | add(_ls_journal)
+    | add(_ls_tip_ch)
+    | rot(0, 90, 0)
+    | move(_ls_x0, 0, axis_z)
+    | mat("stainless_steel", color=(0.88, 0.90, 0.93), metallic=0.96, roughness=0.15)
+    | smooth(35)
+)
+
+# ==============================================================================
+# 4. KNURLED KNOB (anodized brass, diamond knurl + dedicated tommy-bar hub)
+# ==============================================================================
+_knob_prof = [
+    (knob_bore_r, 0.0),
+    (9.2, 0.0),
+    (9.6, 0.6),
+    (9.6, 2.2),
+    (12.6, 3.2),
+    (knob_r, 4.2),
+    (knob_r, 14.0),
+    (12.6, 15.0),
+    (11.0, 15.6),
+    (11.0, 21.2),
+    (9.4, knob_len),
+    (2.6, knob_len),
+    (0.0, knob_len - 0.8),
+    (0.0, 8.8),
+    (knob_bore_r, 8.8)
+]
+_knob_blank = revolve(_knob_prof, segs=64)
+
+# Target barrel cylinder for conformal diamond knurling (map_surface wrap)
+_knurl_target = cyl(knob_r, 9.8, z0=4.2, segs=64)
+
+# Build flat band of criss-crossed angled ridges to wrap 360 deg around barrel
+_band_w = 2.0 * pi * knob_r   # circumference (~87.96 mm)
+_n_knurl = 28
+_knurl_pitch = _band_w / _n_knurl
+_knurl_ribs_a = [
+    box(0.75, 13.5, 0.72) | rot(0, 0, 32) | move(-_band_w/2 + (i + 0.5) * _knurl_pitch, 0, 0.36)
+    for i in range(_n_knurl)
+]
+_knurl_ribs_b = [
+    box(0.75, 13.5, 0.72) | rot(0, 0, -32) | move(-_band_w/2 + (i + 0.5) * _knurl_pitch, 0, 0.36)
+    for i in range(_n_knurl)
+]
+_knurl_wrapped = (
+    (_knurl_ribs_a + _knurl_ribs_b)
+    | map_surface(_knurl_target, mode="wrap", axis=z, offset=-0.28, span=360)
+)
+
+# Trim wrapped knurl cleanly inside barrel axial band Z = 4.3..13.9
+_knurl_trim = pipe(knob_r + 1.5, knob_r - 1.2, 9.6, z0=4.3, segs=64)
+_knurl_clean = _knurl_wrapped | intersect(_knurl_trim)
+
+# Transverse tommy-bar cross-hole cleanly centered in the smooth rear brass collar
+_tommy_hole = cyl(2.5, 28.0, axis=y, segs=32) | move(0, 0, 18.4)
+# Re-ensure smooth blind front bore clearance (ends at X = 60.8 + 8.8 = 69.6; shaft ends 68.8)
+_knob_bore_cut = cyl(knob_bore_r, 9.3, z0=-0.5, segs=40)
+
+knurled_knob = (
+    _knob_blank
+    | add(_knurl_clean)
+    | cut(_tommy_hole)
+    | cut(_knob_bore_cut)
+    | rot(0, 90, 0)
+    | move(knob_x0, 0, axis_z)
+    | mat("anodized_brass", color=(0.84, 0.65, 0.27), metallic=0.92, roughness=0.25)
+    | smooth(30)
+)
+
+# ==============================================================================
+# Mandatory Spatial, Clearance & Kinematic Contracts
+# ==============================================================================
+assert grounded(vise_base, z=0, tol=0.05), "vise_base must rest flat on Z=0"
+assert clearance(vise_base, sliding_jaw) >= 0.15, "vise_base <-> sliding_jaw clearance"
+assert clearance(vise_base, leadscrew) >= 0.15, "vise_base <-> leadscrew clearance"
+assert clearance(sliding_jaw, leadscrew) >= 0.15, "sliding_jaw <-> leadscrew clearance"
+assert clearance(leadscrew, knurled_knob) >= 0.15, "leadscrew <-> knurled_knob clearance"
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), "sliding_jaw 16 mm closing travel must be collision-free"

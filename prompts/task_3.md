@@ -1,4 +1,4 @@
-# Task 3: Smooth SDF Organic-Mechanical Gimbal L-Bracket
+# Task 3 (Tier 1): Smooth SDF Organic-Mechanical Gimbal L-Bracket
 
 ```
 You are solving a 3D CAD modeling benchmark task using the native Sculta CLI (`sculta`).

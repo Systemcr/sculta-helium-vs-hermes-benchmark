@@ -270,6 +270,7 @@ tr:last-child td { border-bottom: none; }
 .score-pill { padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
 .score-100 { background: rgba(74, 222, 128, 0.16); color: #86efac; border: 1px solid rgba(74, 222, 128, 0.4); }
 .score-90 { background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.4); }
+.score-fail { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
 
 /* Task Deep-Dive Cards */
 .task-card {

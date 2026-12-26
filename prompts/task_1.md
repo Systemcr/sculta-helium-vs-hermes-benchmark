@@ -1,4 +1,4 @@
-# Task 1: Precision 4-Bolt Mounting Flange
+# Task 1 (Tier 1): Precision 4-Bolt Mounting Flange
 
 ```
 You are solving a 3D CAD modeling benchmark task using the native Sculta CLI (`sculta`).

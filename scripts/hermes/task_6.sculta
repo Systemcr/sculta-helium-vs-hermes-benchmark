@@ -1,0 +1,57 @@
+units("mm")
+# Counterbored mounting-hole cutters (thru r3, head r5.5, depth 3)
+_cb1 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(-50, -25, 0)
+_cb2 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(-50, 25, 0)
+_cb3 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(50, -25, 0)
+_cb4 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(50, 25, 0)
+# Central guide channel (leaves twin rails on either side of the trough)
+_channel = box(74, 24, 4, at=(-1, 0, 9.5))
+# Leadscrew through-bore in rear journal block (Y=0, Z=20, r=5.6)
+_bore = cyl(5.6, 30) | rot(0, 90, 0) | move(49, 0, 20)
+# Crossed V-grooves on fixed jaw face (x=-40)
+_vg_h = extrude2d([(-39.8, 19), (-39.8, 21), (-41.8, 20)], -21, 21, plane="xz")
+_vg_v = extrude2d([(-39.8, -1), (-39.8, 1), (-41.8, 0)], 10, 38, plane="xy")
+# Nut pocket in sliding jaw (r=5.6, X 11..23, Y=0, Z=20)
+_pocket = cyl(5.6, 12) | rot(0, 90, 0) | move(17, 0, 20)
+# Crossed V-grooves on sliding jaw face (x=-15)
+_sg_h = extrude2d([(-15.2, 19), (-15.2, 21), (-13.2, 20)], -21, 21, plane="xz")
+_sg_v = extrude2d([(-15.2, -1), (-15.2, 1), (-13.2, 0)], 15, 35, plane="xy")
+# Knob radial flutes (20 cutters around the X axis)
+_flutes = [box(6, 3, 3) | move(77, 13.5, 0) | rot(i * 18, 0, 0) | move(0, 0, 20) for i in range(20)]
+# Tommy-bar transverse hole through knob (along Y, X=77, Z=20)
+_tommy = cyl(2.5, 34) | rot(90, 0, 0) | move(77, 0, 20)
+
+vise_base = box(120, 64, 10, at=(0, 0, 5))
+  | mat("cast-iron", color=(0.22, 0.24, 0.27), metallic=0.85, roughness=0.6)
+  | add(box(20, 40, 34, at=(-50, 0, 25)))
+  | add(box(22, 36, 26, at=(49, 0, 21)))
+  | cut(_channel)
+  | cut(_cb1)
+  | cut(_cb2)
+  | cut(_cb3)
+  | cut(_cb4)
+  | cut(_bore)
+  | cut(_vg_h)
+  | cut(_vg_v)
+
+sliding_jaw = box(37, 52, 24, at=(3.5, 0, 26))
+  | mat("satin-steel", color=(0.75, 0.78, 0.82), metallic=0.9, roughness=0.35)
+  | add(box(37, 17, 3.7, at=(3.5, -19.5, 12.15)))
+  | add(box(37, 17, 3.7, at=(3.5, 19.5, 12.15)))
+  | cut(_pocket)
+  | cut(_sg_h)
+  | cut(_sg_v)
+
+leadscrew = thread(4, 5, 3.5, 16) | rot(0, 90, 0) | move(13, 0, 20)
+  | mat("stainless-steel", color=(0.85, 0.88, 0.90), metallic=1.0, roughness=0.2)
+
+knurled_knob = cyl(14, 14) | rot(0, 90, 0) | move(77, 0, 20)
+  | mat("brass", color=(0.85, 0.65, 0.25), metallic=1.0, roughness=0.3)
+  | cut(_flutes)
+  | cut(_tommy)
+
+assert clearance(vise_base, sliding_jaw) >= 0.15
+assert clearance(vise_base, leadscrew) >= 0.15
+assert clearance(sliding_jaw, leadscrew) >= 0.15
+assert clearance(leadscrew, knurled_knob) >= 0.15
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)

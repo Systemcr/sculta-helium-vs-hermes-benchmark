@@ -1,0 +1,136 @@
+units("mm")
+
+# ── Task 5: 4:1 Epicyclic Planetary Gearbox Actuator (m = 1.5 mm) ─────────────
+# Ratio (ring fixed, sun input, carrier output): 1 + z_r / z_s = 1 + 36/12 = 4:1
+
+m = 1.5
+alpha = 20 * pi / 180
+inv_alpha = tan(alpha) - alpha
+
+z_s = 12
+z_p = 12
+z_r = 36
+
+r_ps = m * z_s / 2          # 9.0 mm
+r_pp = m * z_p / 2          # 9.0 mm
+r_pr = m * z_r / 2          # 27.0 mm
+R_orb = m * (z_s + z_p) / 2 # 18.0 mm
+
+r_bs = r_ps * cos(alpha)
+r_bp = r_pp * cos(alpha)
+r_br = r_pr * cos(alpha)
+
+# External tooth parameters (sun & planet) with realistic 3D-print backlash
+j_ext_flank = 0.08          # circumferential thinning per flank (mm)
+r_as = r_ps + 1.0 * m       # 10.5 mm tip radius
+r_fs = r_ps - 1.25 * m      # 7.125 mm root radius
+t_e_max = sqrt((r_as / r_bs) * (r_as / r_bs) - 1)
+half_b_s = pi / (2 * z_s) + inv_alpha - j_ext_flank / r_ps
+half_b_p = pi / (2 * z_p) + inv_alpha - j_ext_flank / r_pp
+
+# Internal ring tooth-space cutter parameters (truncated tip >= r_br for pure involute)
+j_int_flank = 0.08          # extra circumferential space per flank (mm)
+r_ar = r_pr - 0.8 * m       # 25.8 mm inward ring tooth tip radius (> r_br = 25.37)
+r_fr = r_pr + 1.25 * m      # 28.875 mm ring root radius
+t_i_min = sqrt((r_ar / r_br) * (r_ar / r_br) - 1)
+t_i_max = sqrt((r_fr / r_br) * (r_fr / r_br) - 1)
+half_b_r = pi / (2 * z_r) + inv_alpha + j_int_flank / r_pr
+
+# ── Involute profile helpers ────────────────────────────────────────────────
+def inv_xy(c, sgn, rb, hb, t) = (rb * sqrt(1 + t * t) * cos(c + sgn * (hb - (t - atan(t)))), rb * sqrt(1 + t * t) * sin(c + sgn * (hb - (t - atan(t)))))
+def pol_xy(r, ang) = (r * cos(ang), r * sin(ang))
+
+def ext_pt(c, j, rb, hb, rf, tmax, z) = pol_xy(rf, c - hb) if j == 0 else (inv_xy(c, -1, rb, hb, tmax * (j - 1) / 5) if j <= 6 else (inv_xy(c, 1, rb, hb, tmax * (12 - j) / 5) if j <= 12 else (pol_xy(rf, c + hb) if j == 13 else pol_xy(rf, c + pi / z))))
+def ext_gear_2d(z, rb, hb, rf, tmax) = [ext_pt(k * 2 * pi / z, j, rb, hb, rf, tmax, z) for k in range(z) for j in range(15)]
+
+def int_pt(c, j, rb, hb, rar, tmin, tmax, z) = inv_xy(c, -1, rb, hb, tmin + (tmax - tmin) * j / 4) if j <= 4 else (inv_xy(c, 1, rb, hb, tmin + (tmax - tmin) * (9 - j) / 4) if j <= 9 else pol_xy(rar, c + pi / z))
+def int_cutter_2d(z, rb, hb, rar, tmin, tmax) = [int_pt(k * 2 * pi / z, j, rb, hb, rar, tmin, tmax, z) for k in range(z) for j in range(11)]
+
+# Anti-rotation D-profile helper (flat cut off +X side)
+def d_prof_2d(r, flat_d, segs=48) = circle2d(r, segs=segs) | cut2d(rect2d(2 * r, 2 * r + 2, at=(2 * r - flat_d, 0)))
+
+# Counterbored M3 fastener cutter (extends +/-eps past flange faces)
+def cbore_m3(h_flange, r_thru=1.7, r_head=3.0, d_head=3.2, eps=0.6) = cyl(r_thru, h_flange + 2 * eps, segs=32, z0=-eps) | add(cyl(r_head, d_head + eps, segs=32, z0=h_flange - d_head))
+
+# ── Shared axial dimensions ─────────────────────────────────────────────────
+r_body = 36.0
+r_bc = 43.0
+r_ear = 6.8
+h_housing = 14.0
+t_floor = 3.0
+z_chamber_top = 13.0
+z_gear_bot = 3.5
+z_gear_top = 12.5
+h_gear = z_gear_top - z_gear_bot # 9.0 mm
+h_ear = 6.5
+
+# ── 1. ring_housing (dark anodized aluminum) ────────────────────────────────
+_ear_2d = [(r_body - 4, -9.2), (r_bc, -r_ear), (r_bc, r_ear), (r_body - 4, 9.2)]
+_ear_web = extrude2d(_ear_2d, 0, h_ear)
+_ear_boss = cyl(r_ear, h_ear, segs=32, z0=0) | move(r_bc, 0, 0)
+_ears = [_ear_web | add(_ear_boss) | rot(0, 0, 45 + 90 * i) for i in range(4)]
+
+# Main barrel with flat Z=0 bottom, subtle machined barrel groove, and top chamfer
+_barrel = revolve([(0, 0), (r_body, 0), (r_body, 9.0), (r_body - 0.55, 9.35), (r_body - 0.55, 10.35), (r_body, 10.7), (r_body, h_housing - 0.7), (r_body - 0.7, h_housing), (0, h_housing)], segs=96)
+
+# Internal 36-tooth cutter rotated by 180/36 = 5 deg so a RING TOOTH sits at 0/120/240 deg
+_ring_teeth_cut = extrude2d(int_cutter_2d(z_r, r_br, half_b_r, r_ar, t_i_min, t_i_max), t_floor, z_chamber_top + 0.05) | rot(0, 0, 180.0 / z_r)
+
+# Upper recessed register lip clearing planet_carrier cleanly (r = 29.3 > r_fr = 28.875)
+_top_lip_cut = cyl(29.3, h_housing - z_chamber_top + 1.0, segs=96, z0=z_chamber_top)
+
+# Central Ø14 mm input shaft opening through bottom floor
+_in_bore_cut = cyl(7.0, t_floor + 1.2, segs=48, z0=-0.6)
+
+# 4 counterbored M3 bolt holes on Ø86 mm bolt circle at 45/135/225/315 deg
+_m3 = cbore_m3(h_ear)
+_bolt_cuts = [_m3 | move(r_bc * cos((45 + 90 * i) * pi / 180), r_bc * sin((45 + 90 * i) * pi / 180), 0) for i in range(4)]
+
+ring_housing = _barrel | add(_ears) | cut(_ring_teeth_cut) | cut(_top_lip_cut) | cut(_in_bore_cut) | cut(_bolt_cuts) | mat("anodized_dark_alu", color=(0.20, 0.23, 0.27), metallic=0.82, roughness=0.30) | smooth(32)
+
+# ── 2. sun_gear (polished brass) ────────────────────────────────────────────
+_sun_prof = ext_gear_2d(z_s, r_bs, half_b_s, r_fs, t_e_max)
+_d_bore_cut = extrude2d(d_prof_2d(3.0, 0.6, segs=48), z_gear_bot - 0.5, z_gear_top + 0.5)
+sun_gear = extrude2d(_sun_prof, z_gear_bot, z_gear_top) | cut(_d_bore_cut) | mat("polished_brass", color=(0.90, 0.71, 0.25), metallic=0.92, roughness=0.22) | smooth(28)
+
+# ── 3-5. planet_1, planet_2, planet_3 (satin hardened steel) ────────────────
+_planet_base = extrude2d(ext_gear_2d(z_p, r_bp, half_b_p, r_fs, t_e_max), z_gear_bot, z_gear_top) | cut(cyl(2.5, h_gear + 1.0, segs=40, z0=z_gear_bot - 0.5)) | rot(0, 0, 180.0 / z_p) | mat("hardened_steel", color=(0.64, 0.68, 0.73), metallic=0.88, roughness=0.28) | smooth(28)
+
+planet_1 = _planet_base | move(R_orb, 0, 0)
+planet_2 = _planet_base | move(R_orb * cos(120 * pi / 180), R_orb * sin(120 * pi / 180), 0)
+planet_3 = _planet_base | move(R_orb * cos(240 * pi / 180), R_orb * sin(240 * pi / 180), 0)
+
+# ── 6. planet_carrier (brushed titanium / silver aluminum) ──────────────────
+# Upper 3-arm spider (Z = 13.0..17.0 mm), max radius = 18.0 + 5.6 = 23.6 mm (< 25.8 ring tip)
+_arm_2d = [(5.0, -6.2), (R_orb, -5.6), (R_orb, 5.6), (5.0, 6.2)]
+_arm_unit = extrude2d(_arm_2d, 13.0, 17.0) | add(cyl(5.6, 4.0, segs=40, z0=13.0) | move(R_orb, 0, 0))
+_arms = [_arm_unit | rot(0, 0, 120 * i) for i in range(3)]
+_spider_body = cyl(10.5, 4.0, segs=64, z0=13.0) | add(_arms)
+
+# Subtle CNC witness recesses above each axle pin center (0.5 mm deep on top face)
+_pin_recesses = [cyl(2.4, 1.0, segs=32, z0=16.5) | move(R_orb * cos(120 * i * pi / 180), R_orb * sin(120 * i * pi / 180), 0) for i in range(3)]
+
+# 3 downward Ø4.5 mm axle pins (Z = 3.5..13.0 mm, overlapped into spider at Z = 13.35)
+_pin = revolve([(0, 3.5), (1.9, 3.5), (2.25, 3.85), (2.25, 13.35), (0, 13.35)], segs=36)
+_pins = [_pin | move(R_orb * cos(120 * i * pi / 180), R_orb * sin(120 * i * pi / 180), 0) for i in range(3)]
+
+# Coaxial top Ø10 mm D-shaft output boss (Z = 17.0..26.0 mm, overlapped to Z = 16.7)
+# Top 0.45 mm machined tip chamfer keeping full shaft top strictly at Z = 26.0 mm
+_shaft_chamf_cut = cyl(5.8, 0.8, segs=48, z0=25.45) | cut(cone(5.1, 4.3, 0.8, segs=48, z0=25.45))
+_out_shaft = extrude2d(d_prof_2d(5.0, 1.0, segs=48), 16.7, 26.0) | cut(_shaft_chamf_cut)
+
+planet_carrier = _spider_body | cut(_pin_recesses) | add(_pins) | add(_out_shaft) | mat("brushed_titanium", color=(0.76, 0.78, 0.81), metallic=0.86, roughness=0.26) | smooth(30)
+
+# ── Mandatory & sanity contracts ────────────────────────────────────────────
+assert grounded(ring_housing, z=0, tol=0.01)
+assert clearance(sun_gear, planet_1) >= 0.02, "sun/planet_1 tooth interference"
+assert clearance(sun_gear, planet_2) >= 0.02, "sun/planet_2 tooth interference"
+assert clearance(sun_gear, planet_3) >= 0.02, "sun/planet_3 tooth interference"
+assert clearance(ring_housing, planet_1) >= 0.02, "ring/planet_1 tooth interference"
+assert clearance(ring_housing, planet_2) >= 0.02, "ring/planet_2 tooth interference"
+assert clearance(ring_housing, planet_3) >= 0.02, "ring/planet_3 tooth interference"
+assert clearance(planet_carrier, ring_housing) >= 0.2, "carrier/ring clearance too tight"
+assert clearance(planet_carrier, planet_1) >= 0.15, "carrier/planet_1 clearance too tight"
+assert clearance(planet_carrier, planet_2) >= 0.15, "carrier/planet_2 clearance too tight"
+assert clearance(planet_carrier, planet_3) >= 0.15, "carrier/planet_3 clearance too tight"
+assert clearance(planet_carrier, sun_gear) >= 0.2, "carrier/sun axial clearance too tight"

@@ -1,6 +1,6 @@
 {
   "benchmark": {
-    "name": "Sculta v0.5.1 3D CAD Agent Benchmark: Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)",
+    "name": "Sculta v0.5.1 3D CAD Agent Benchmark (Tier 1 & Tier 2): Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)",
     "date": "2026-12-26",
     "sculta_version": "0.5.1",
     "sculta_repo": "https://github.com/wrong-nebula/sculta",
@@ -22,11 +22,12 @@
   "tasks": [
     {
       "id": 1,
+      "tier": 1,
       "title": "Precision 4-Bolt Mounting Flange",
       "short": "4-Bolt Flange",
       "scene": false,
-      "summary": "80x40x8 mm brushed-steel rectangular flange with \u00d820 mm central bore, 4\u00d7 \u00d86 mm corner mounting holes, top outer rim bevel, and mid-plane section query.",
-      "takeaway": "Dead heat (100 vs 100). Both models produced identical 80\u00d740\u00d78 mm watertight geometry with crisp top rim chamfers and 5 verified through-bores; Gemini Helium (High) finished 2.1\u00d7 faster (60.0s vs 124.9s).",
+      "summary": "80\u00d740\u00d78 mm brushed-steel rectangular flange with \u00d820 mm central bore, 4\u00d7 \u00d86 mm corner mounting holes, top outer rim bevel, and mid-plane section query.",
+      "takeaway": "Dead heat (100 vs 100). Both produced identical 80\u00d740\u00d78 mm watertight geometry with crisp top rim chamfers and 5 verified through-bores; Helium finished 2.1\u00d7 faster (60.0s vs 124.9s).",
       "expected_size_mm": [
         80.0,
         40.0,
@@ -38,7 +39,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 4.57,
+          "eval_ms": 5.42,
           "overall_size_mm": [
             80.0,
             40.0,
@@ -47,6 +48,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 524,
           "faces": 1064,
+          "part_count": 1,
           "parts": [
             {
               "name": "flange",
@@ -65,12 +67,13 @@
             }
           ],
           "cylinder_count": 5,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "has_bevel": true,
             "has_section": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 27,
           "script_bytes": 646,
           "script_text": "units(\"mm\")\n\n# Task 1: Precision 4-Bolt Rectangular Mounting Flange\n_L = 80.0\n_W = 40.0\n_H = 8.0\n_bore_r = 10.0\n_bolt_r = 3.0\n_bolt_x = 28.0\n_bolt_y = 12.0\n_bevel_w = 0.9\n\n_bolt_positions = [\n    (_bolt_x, _bolt_y, 0.0),\n    (_bolt_x, -_bolt_y, 0.0),\n    (-_bolt_x, _bolt_y, 0.0),\n    (-_bolt_x, -_bolt_y, 0.0),\n]\n\nflange = box(_L, _W, _H, z0=0)\n    | bevel(top_rim, _bevel_w, segs=1)\n    | cut(cyl(_bore_r, _H + 2.0, segs=64, z0=-1.0), at=(0, 0, 0))\n    | cut(cyl(_bolt_r, _H + 2.0, segs=48, z0=-1.0), at=_bolt_positions)\n    | smooth(35)\n    | mat(\"brushed_steel\", color=(0.76, 0.78, 0.80), metallic=0.92, roughness=0.22)\n\nsection(flange, 4.0)\n",
@@ -87,6 +90,7 @@
           },
           "files": {
             "glb": "assets/models/helium_task_1.glb",
+            "threemf": null,
             "render": "assets/renders/helium_task_1.png",
             "blueprint": "assets/blueprints/helium_task_1.svg",
             "script": "scripts/helium/task_1.sculta"
@@ -97,7 +101,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 2.77,
+          "eval_ms": 2.55,
           "overall_size_mm": [
             80.0,
             40.0,
@@ -106,6 +110,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 332,
           "faces": 680,
+          "part_count": 1,
           "parts": [
             {
               "name": "flange",
@@ -124,12 +129,13 @@
             }
           ],
           "cylinder_count": 5,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "has_bevel": true,
             "has_section": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 7,
           "script_bytes": 278,
           "script_text": "units(\"mm\")\nflange = box(80, 40, 8, z0=0)\n  | mat(\"steel\", color=(0.65, 0.67, 0.70), metallic=0.9, roughness=0.25)\n  | bevel(\"top_rim\", 0.9)\n  | cut(cyl(10, 10, z0=-1))\n  | cut(cyl(3, 10, z0=-1), at=[(28, 12, 0), (28, -12, 0), (-28, 12, 0), (-28, -12, 0)])\nsection(flange, 4.0)\n",
@@ -146,6 +152,7 @@
           },
           "files": {
             "glb": "assets/models/hermes_task_1.glb",
+            "threemf": null,
             "render": "assets/renders/hermes_task_1.png",
             "blueprint": "assets/blueprints/hermes_task_1.svg",
             "script": "scripts/hermes/task_1.sculta"
@@ -155,11 +162,12 @@
     },
     {
       "id": 2,
+      "tier": 1,
       "title": "2D-Extruded Electronics Project Enclosure",
       "short": "Electronics Enclosure",
       "scene": false,
-      "summary": "100x68x28 mm rounded-corner (R6) open-top enclosure via 2D sketch + extrude, 2.5 mm walls/floor, 4 internal PCB standoffs with \u00d82.5 mm blind pilot holes, and centered -Y USB-C cutout.",
-      "takeaway": "Both nailed exact 100\u00d768\u00d728 mm outer dimensions, 2.5 mm walls, and 4 blind-hole standoffs (8 cylinders detected). Helium earned 100/100 by using a true rounded stadium slot2d for the USB-C port, while Hermes (95/100) cut a rectangular USB-C aperture.",
+      "summary": "100\u00d768\u00d728 mm rounded-corner (R6) open-top enclosure via 2D sketch + extrude, 2.5 mm walls/floor, 4 internal PCB standoffs with \u00d82.5 mm blind pilot holes, and centered -Y USB-C cutout.",
+      "takeaway": "Both nailed exact 100\u00d768\u00d728 mm outer dimensions, 2.5 mm walls, and 4 blind-hole standoffs. Helium (100/100) used a rounded stadium slot2d USB-C port; Hermes (95/100) cut a rectangular USB-C aperture.",
       "expected_size_mm": [
         100.0,
         68.0,
@@ -171,7 +179,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 8.77,
+          "eval_ms": 7.76,
           "overall_size_mm": [
             100.0,
             68.0,
@@ -180,6 +188,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 856,
           "faces": 1712,
+          "part_count": 1,
           "parts": [
             {
               "name": "enclosure",
@@ -198,12 +207,13 @@
             }
           ],
           "cylinder_count": 8,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "uses_2d_sketch": true,
             "uses_stadium_usbc": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 73,
           "script_bytes": 2079,
           "script_text": "# Parametric 2D-Extruded Electronics Project Enclosure (mm)\nunits(\"mm\")\n\n# Primary envelope & wall parameters\nouter_w = 100.0\nouter_d = 68.0\nouter_h = 28.0\ncorner_r = 6.0\nwall_t = 2.5\nfloor_t = 2.5\narc_segs = 16\n\n# PCB mounting standoff parameters\nstandoff_x = 40.0\nstandoff_y = 24.0\nstandoff_r = 3.0\nstandoff_h = 6.0\npilot_r = 1.25\npilot_depth = 4.5\nhole_segs = 32\n\n# Front-wall USB-C cutout parameters (-Y wall)\nusbc_w = 9.2\nusbc_h = 3.4\nusbc_z = 13.5\nusbc_segs = 16\n\n# Derived values\ninner_w = outer_w - 2.0 * wall_t\ninner_d = outer_d - 2.0 * wall_t\ninner_r = corner_r - wall_t\nstandoff_top_z = floor_t + standoff_h\npilot_bottom_z = standoff_top_z - pilot_depth\nembed_z = 1.0\n\n# 2D parametric rounded-rectangle profiles\n_outer_prof = rect2d(outer_w, outer_d) | fillet2d(corner_r, segs=arc_segs)\n_inner_prof = rect2d(inner_w, inner_d) | fillet2d(inner_r, segs=arc_segs)\n\n# Outer shell and hollow open-top cavity (leaves 2.5 mm wall & floor)\n_body = extrude2d(_outer_prof, 0.0, outer_h)\n_cavity = extrude2d(_inner_prof, floor_t, outer_h + 2.0)\n\n# Four PCB mounting standoffs embedded into the floor (Z = floor_t .. floor_t + 6)\n_standoff_pos = [\n    (standoff_x, standoff_y),\n    (standoff_x, -standoff_y),\n    (-standoff_x, standoff_y),\n    (-standoff_x, -standoff_y),\n]\n_standoffs = [\n    cyl(standoff_r, standoff_h + embed_z, segs=hole_segs, z0=floor_t - embed_z, at=(px, py, 0.0))\n    for (px, py) in _standoff_pos\n]\n_pilot_holes = [\n    cyl(pilot_r, pilot_depth + 1.0, segs=hole_segs, z0=pilot_bottom_z, at=(px, py, 0.0))\n    for (px, py) in _standoff_pos\n]\n\n# Front-wall (-Y) centered USB-C stadium cutout\n_usbc_prof = slot2d(usbc_w, usbc_h, at=(0.0, usbc_z), segs=usbc_segs)\n_usbc_cut = extrude2d(_usbc_prof, -outer_d / 2.0 - 2.0, -inner_d / 2.0 + 2.0, plane=\"xz\")\n\n# Combine enclosure geometry and apply matte dark-slate/charcoal polymer PBR finish\nenclosure = (\n    _body\n    | cut(_cavity)\n    | add(_standoffs)\n    | cut(_pilot_holes)\n    | cut(_usbc_cut)\n    | mat(\"charcoal_polymer\", color=(0.14, 0.16, 0.19), metallic=0.0, roughness=0.78)\n    | smooth(angle=35)\n)\n",
@@ -220,6 +230,7 @@
           },
           "files": {
             "glb": "assets/models/helium_task_2.glb",
+            "threemf": null,
             "render": "assets/renders/helium_task_2.png",
             "blueprint": "assets/blueprints/helium_task_2.svg",
             "script": "scripts/helium/task_2.sculta"
@@ -230,7 +241,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 6.59,
+          "eval_ms": 7.1,
           "overall_size_mm": [
             100.0,
             68.0,
@@ -239,6 +250,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 728,
           "faces": 1456,
+          "part_count": 1,
           "parts": [
             {
               "name": "enclosure",
@@ -257,12 +269,13 @@
             }
           ],
           "cylinder_count": 8,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "uses_2d_sketch": true,
             "uses_stadium_usbc": false,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 2,
           "script_bytes": 410,
           "script_text": "units(\"mm\")\nenclosure = rect2d(100, 68) | fillet2d(6, segs=12) | extrude2d(0, 28) | shell(2.5, open_top=true) | add(cyl(3, 6, z0=2.5), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(cyl(1.25, 5.5, z0=4.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(box(9.2, 6, 3.4, at=(0, -33, 13.5))) | mat(\"charcoal_polymer\", color=(0.14, 0.16, 0.19), metallic=0, roughness=0.85)\n",
@@ -279,6 +292,7 @@
           },
           "files": {
             "glb": "assets/models/hermes_task_2.glb",
+            "threemf": null,
             "render": "assets/renders/hermes_task_2.png",
             "blueprint": "assets/blueprints/hermes_task_2.svg",
             "script": "scripts/hermes/task_2.sculta"
@@ -288,11 +302,12 @@
     },
     {
       "id": 3,
+      "tier": 1,
       "title": "Smooth SDF Organic-Mechanical Gimbal L-Bracket",
       "short": "Smooth SDF L-Bracket",
       "scene": false,
-      "summary": "60x36x60 mm load-bearing L-bracket joining 8 mm horizontal/vertical arms and a centered gusset via C1 smooth_add SDF blending, with 2\u00d7 \u00d88 mm base holes and 1\u00d7 \u00d812 mm upper pivot bore.",
-      "takeaway": "Strongest differentiator (100 vs 90). Both generated watertight C1 smooth-blended gussets and all 3 precision bores. Helium caught the classic SDF outer-corner bulge and trimmed the outer datums back to an exact 60\u00d736\u00d760 mm envelope with a rounded yoke top; Hermes left a 1.14\u20131.5 mm outer-corner SDF bulge (61.14\u00d737.5\u00d761.14 mm).",
+      "summary": "60\u00d736\u00d760 mm load-bearing L-bracket joining 8 mm horizontal/vertical arms and a centered gusset via C1 smooth_add SDF blending, with 2\u00d7 \u00d88 mm base holes and 1\u00d7 \u00d812 mm upper pivot bore.",
+      "takeaway": "Tier-1 differentiator (100 vs 90). Helium caught and trimmed the SDF outer-corner bulge back to dead-flat 60\u00d736\u00d760 mm datums with a rounded yoke top; Hermes left a 1.14\u20131.5 mm outer-corner SDF bulge.",
       "expected_size_mm": [
         60.0,
         36.0,
@@ -304,7 +319,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 448.77,
+          "eval_ms": 426.24,
           "overall_size_mm": [
             60.0,
             36.0,
@@ -313,6 +328,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 10027,
           "faces": 20062,
+          "part_count": 1,
           "parts": [
             {
               "name": "gimbal_bracket",
@@ -331,12 +347,13 @@
             }
           ],
           "cylinder_count": 3,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "uses_smooth_sdf": true,
             "zero_sdf_bulge_exact_bbox": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 85,
           "script_bytes": 2685,
           "script_text": "units(\"mm\")\n\n# Parametric dimensions \u2014 Gimbal L-Bracket (all in mm)\nbase_len = 60\narm_w = 36\narm_t = 8\nupright_h = 60\n\n# Structural reinforcement gusset (centered in Y, 7 mm thick)\n# Clear of bolt holes (X=42, r=4 -> min X=38) and pivot bore (Z=44, r=6 -> min Z=38)\ngusset_t = 7\ngusset_x = 32\ngusset_z = 30\n\n# Mounting bolt through-holes (\u00d88 mm at X=42, Y=\u00b110)\nbolt_x = 42\nbolt_y = 10\nbolt_r = 4\n\n# Horizontal pivot bore (\u00d812 mm along X, centered at Y=0, Z=44)\npivot_z = 44\npivot_r = 6\n\n# Smooth SDF blend parameters\narm_blend_r = 4.5\ngusset_blend_r = 3.5\nsdf_vox = 0.4\n_pad = 0.25\n\n# Horizontal base arm: nominal X=0..60, Y=-18..+18, Z=0..8\n# Slightly oversized on outer datum planes (-X, -Z, \u00b1Y) so post-SDF trim yields crisp flat faces\n_base_profile = fillet2d([\n    (-_pad, -arm_w / 2 - _pad, 0),\n    (base_len, -arm_w / 2 - _pad, 6.25),\n    (base_len, arm_w / 2 + _pad, 6.25),\n    (-_pad, arm_w / 2 + _pad, 0)\n], segs=20)\n_base = extrude2d(_base_profile, -_pad, arm_t, plane=\"xy\")\n\n# Vertical upright arm: nominal X=0..8, Y=-18..+18, Z=0..60\n# Rounded gimbal yoke top (r=14.25 -> exact r=14 feel after \u00b1Y trim)\n_upright_profile = fillet2d([\n    (-arm_w / 2 - _pad, -_pad, 0),\n    (arm_w / 2 + _pad, -_pad, 0),\n    (arm_w / 2 + _pad, upright_h, 14.25),\n    (-arm_w / 2 - _pad, upright_h, 14.25)\n], segs=24)\n_upright = extrude2d(_upright_profile, -_pad, arm_t, plane=\"yz\")\n\n# Diagonal reinforcement gusset centered in Y (thickness 7 mm, Y=-3.5..+3.5)\n# Slightly recessed into both arms for clean C1 smooth_add blending\n_gusset_profile = [\n    (4, 4),\n    (gusset_x, 4),\n    (gusset_x, arm_t),\n    (arm_t, gusset_z),\n    (4, gusset_z)\n]\n_gusset = extrude2d(_gusset_profile, -gusset_t / 2, gusset_t / 2, plane=\"xz\") | bevel(\"all\", 1.2, segs=3)\n\n# C1 smooth SDF blend of base arm, upright arm, and diagonal gusset\n_blended = (\n    _base\n    | smooth_add(_upright, arm_blend_r, voxel_size=sdf_vox)\n    | smooth_add(_gusset, gusset_blend_r, voxel_size=sdf_vox)\n)\n\n# Trim outer datum planes (X=0, Z=0, Y=\u00b118) dead flat to exact 60 x 36 x 60 mm envelope\n_envelope = box(base_len, arm_w, upright_h, at=(base_len / 2, 0, upright_h / 2))\n_trimmed = _blended | intersect(_envelope)\n\n# Precision machined through-holes (cut post-SDF for exact \u00d88 and \u00d812 bores)\n_bolt_holes = [\n    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, bolt_y, 0)),\n    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, -bolt_y, 0))\n]\n_pivot_bore = cyl(pivot_r, arm_t + 8, axis=x, segs=48, at=(arm_t / 2, 0, pivot_z))\n\ngimbal_bracket = (\n    _trimmed\n    | cut(_bolt_holes)\n    | cut(_pivot_bore)\n    | mat(\"anodized_aluminum\", color=(0.72, 0.75, 0.80), metallic=0.90, roughness=0.26)\n    | smooth(62)\n)\n",
@@ -353,6 +370,7 @@
           },
           "files": {
             "glb": "assets/models/helium_task_3.glb",
+            "threemf": null,
             "render": "assets/renders/helium_task_3.png",
             "blueprint": "assets/blueprints/helium_task_3.svg",
             "script": "scripts/helium/task_3.sculta"
@@ -363,7 +381,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 118.06,
+          "eval_ms": 118.0,
           "overall_size_mm": [
             61.14,
             37.5,
@@ -372,6 +390,7 @@
           "max_dim_err_mm": 1.5,
           "vertices": 13608,
           "faces": 14630,
+          "part_count": 1,
           "parts": [
             {
               "name": "bracket",
@@ -390,12 +409,13 @@
             }
           ],
           "cylinder_count": 3,
-          "clearance": null,
+          "kinematic_queries": [],
           "feature_checks": {
             "uses_smooth_sdf": true,
             "zero_sdf_bulge_exact_bbox": false,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 2,
           "script_bytes": 380,
           "script_text": "units(\"mm\")\nbracket = box(60, 36, 8, z0=0) | move(30, 0, 0) | mat(\"anodized_aluminum\", color=(0.62, 0.65, 0.68), metallic=0.9, roughness=0.35) | smooth_add(box(8, 36, 60, z0=0) | move(4, 0, 0), 1.5) | smooth_add(extrude2d([(0, 0), (28, 8), (8, 28)], -3.5, 3.5, plane=\"xz\"), 1.5) | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)]) | cut(cyl(6, 14, rot=(0, 90, 0)), at=[(4, 0, 44)])\n",
@@ -412,6 +432,7 @@
           },
           "files": {
             "glb": "assets/models/hermes_task_3.glb",
+            "threemf": null,
             "render": "assets/renders/hermes_task_3.png",
             "blueprint": "assets/blueprints/hermes_task_3.svg",
             "script": "scripts/hermes/task_3.sculta"
@@ -421,11 +442,12 @@
     },
     {
       "id": 4,
+      "tier": 1,
       "title": "Multi-Part Bearing Block + Stepped Brass Shaft",
-      "short": "Bearing + Shaft Assembly",
+      "short": "Bearing + Shaft",
       "scene": true,
-      "summary": "2-part --scene GLB assembly (dark anodized aluminum flanged housing + polished brass stepped shaft) with 1.0 mm radial bore clearance, 1.0 mm axial collar gap, and explicit Sculta assert contracts.",
-      "takeaway": "Impressive parity (100 vs 100). Both exported two distinct named GLB mesh nodes (housing and shaft), verified 1.0 mm radial/axial clearance with explicit assert statements, and passed strict critique with zero warnings. Helium completed in 48.0s (0 retries) vs 249.3s for Hermes on the local RTX 3090.",
+      "summary": "2-part --scene GLB assembly (dark anodized aluminum flanged housing + polished brass stepped shaft) with 1.0 mm radial bore clearance, 1.0 mm axial collar gap, and explicit assert contracts.",
+      "takeaway": "Parity on multi-part assembly (100 vs 100). Both exported 2 distinct named GLB nodes (housing + shaft) with verified 1.0 mm clearances and passing assert contracts (48.0s vs 249.3s).",
       "expected_size_mm": [
         84.0,
         64.0,
@@ -437,7 +459,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 6.95,
+          "eval_ms": 6.82,
           "overall_size_mm": [
             84.0,
             64.0,
@@ -446,6 +468,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 1044,
           "faces": 2092,
+          "part_count": 2,
           "parts": [
             {
               "name": "housing",
@@ -479,16 +502,21 @@
             }
           ],
           "cylinder_count": 5,
-          "clearance": {
-            "status": "CLEAR",
-            "min_dist": 0.9995
-          },
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "housing, shaft",
+              "status": "CLEAR",
+              "min_dist": 0.9995
+            }
+          ],
           "feature_checks": {
             "two_named_parts_eval": true,
             "two_named_parts_glb": true,
             "has_assert": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 62,
           "script_bytes": 1976,
           "script_text": "units(\"mm\")\n\n# Parametric dimensions (mm)\nped_x = 60\nped_y = 40\nped_z = 44\n\nflange_x = 84\nflange_y = 40\nflange_z = 8\n\nhole_r = 3\nhole_x = 36\n\nbore_r = 11\nbore_z = 24\n\njournal_r = 10\njournal_len = 64\n\ncollar_r = 14\ncollar_len = 8\ncollar_gap = 1\ncollar_y0 = ped_y / 2 + collar_gap\ncollar_yc = collar_y0 + collar_len / 2\n\n# Segment count for circular geometry (chord error < 0.01 mm at R=14 mm)\nsegs = 96\n\n# Part 1: housing\n_pedestal = box(ped_x, ped_y, ped_z, at=(0, 0, ped_z / 2))\n_flange = box(flange_x, flange_y, flange_z, at=(0, 0, flange_z / 2))\n_mount_hole_l = cyl(hole_r, flange_z + 2, segs=64, at=(-hole_x, 0, flange_z / 2))\n_mount_hole_r = cyl(hole_r, flange_z + 2, segs=64, at=(hole_x, 0, flange_z / 2))\n_bore_cut = cyl(bore_r, ped_y + 4, segs=segs, axis=\"y\", at=(0, 0, bore_z))\n\nhousing = _pedestal\n  | add(_flange)\n  | cut(_mount_hole_l)\n  | cut(_mount_hole_r)\n  | cut(_bore_cut)\n  | mat(\"anodized_aluminum\", color=(0.16, 0.19, 0.24), metallic=0.82, roughness=0.36)\n  | smooth(angle=35)\n\n# Part 2: shaft\n_journal = cyl(journal_r, journal_len, segs=segs, axis=\"y\", at=(0, 0, bore_z))\n_collar = cyl(collar_r, collar_len, segs=segs, axis=\"y\", at=(0, collar_yc, bore_z))\n\nshaft = _journal\n  | add(_collar)\n  | mat(\"polished_brass\", color=(0.88, 0.69, 0.26), metallic=0.94, roughness=0.16)\n  | smooth(angle=35)\n\n# Spatial contracts\nassert grounded(housing, z=0, tol=0.01), \"housing must sit grounded on z=0\"\nassert abs(size_x(housing) - 84) < 0.05, \"housing X width must be 84 mm\"\nassert abs(size_y(housing) - 40) < 0.05, \"housing Y depth must be 40 mm\"\nassert abs(size_z(housing) - 44) < 0.05, \"housing Z height must be 44 mm\"\nassert abs(size_x(shaft) - 28) < 0.05, \"shaft collar diameter must be 28 mm\"\nassert abs(size_y(shaft) - 64) < 0.05, \"shaft total length must be 64 mm\"\nassert abs(size_z(shaft) - 28) < 0.05, \"shaft collar Z diameter must be 28 mm\"\nassert clearance(housing, shaft) >= 0.9, \"housing and shaft must not intersect and maintain >= 0.9 mm clearance\"\n",
@@ -505,6 +533,7 @@
           },
           "files": {
             "glb": "assets/models/helium_task_4.glb",
+            "threemf": null,
             "render": "assets/renders/helium_task_4.png",
             "blueprint": "assets/blueprints/helium_task_4.svg",
             "script": "scripts/helium/task_4.sculta"
@@ -515,7 +544,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 2.18,
+          "eval_ms": 2.2,
           "overall_size_mm": [
             84.0,
             64.0,
@@ -524,6 +553,7 @@
           "max_dim_err_mm": 0.0,
           "vertices": 404,
           "faces": 812,
+          "part_count": 2,
           "parts": [
             {
               "name": "housing",
@@ -557,16 +587,21 @@
             }
           ],
           "cylinder_count": 5,
-          "clearance": {
-            "status": "CLEAR",
-            "min_dist": 0.9952
-          },
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "housing, shaft",
+              "status": "CLEAR",
+              "min_dist": 0.9952
+            }
+          ],
           "feature_checks": {
             "two_named_parts_eval": true,
             "two_named_parts_glb": true,
             "has_assert": true,
             "cylinders_ok": true
           },
+          "failure_reason": null,
           "script_lines": 4,
           "script_bytes": 497,
           "script_text": "units(\"mm\")\nhousing = box(60, 40, 44, z0=0) | add(box(84, 40, 8, z0=0)) | cut(cyl(3, 10, z0=-1), at=[(-36, 0, 0), (36, 0, 0)]) | cut(cyl(11, 50, rot=(90, 0, 0)), at=(0, 0, 24)) | mat(\"aluminum\", color=(0.15, 0.17, 0.20), metallic=0.85, roughness=0.4)\nshaft = cyl(10, 64, rot=(90, 0, 0), at=(0, 0, 24)) | add(cyl(14, 8, rot=(90, 0, 0), at=(0, 25, 24))) | mat(\"brass\", color=(0.8, 0.6, 0.25), metallic=0.95, roughness=0.2)\nassert clearance(housing, shaft) >= 0.9, \"housing/shaft clearance < 0.9 mm\"\n",
@@ -583,25 +618,1338 @@
           },
           "files": {
             "glb": "assets/models/hermes_task_4.glb",
+            "threemf": null,
             "render": "assets/renders/hermes_task_4.png",
             "blueprint": "assets/blueprints/hermes_task_4.svg",
             "script": "scripts/hermes/task_4.sculta"
           }
         }
       }
+    },
+    {
+      "id": 5,
+      "tier": 2,
+      "title": "4:1 Compound Epicyclic Planetary Gearbox Actuator",
+      "short": "Planetary Gearbox",
+      "scene": true,
+      "summary": "6-part functional 3D-printable robotics planetary reducer (m=1.5 mm): 36T internal ring housing with 4\u00d7 M3 counterbored ears, 12T brass sun gear (D-bore), 3\u00d7 12T steel planets, and titanium 3-arm carrier with D-shaft output + .3mf export.",
+      "takeaway": "Remarkable local 30B result (100 vs 100). Both solved involute backlash & 120\u00b0 phase alignment for all 6 watertight parts and passed every meshing clearance assert. Helium added rounded mounting ears, barrel groove, and chamfered pin witness holes (158s vs 398s).",
+      "expected_size_mm": null,
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 61.77,
+          "overall_size_mm": [
+            74.42,
+            74.42,
+            26.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 5963,
+          "faces": 11938,
+          "part_count": 6,
+          "parts": [
+            {
+              "name": "planet_1",
+              "V": 440,
+              "F": 880,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1950.979,
+              "size": [
+                20.46,
+                20.46,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_2",
+              "V": 440,
+              "F": 880,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1950.979,
+              "size": [
+                20.46,
+                20.46,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_3",
+              "V": 440,
+              "F": 880,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1950.979,
+              "size": [
+                20.46,
+                20.46,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_carrier",
+              "V": 1191,
+              "F": 2378,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 4186.322,
+              "size": [
+                38.19,
+                42.36,
+                22.5
+              ]
+            },
+            {
+              "name": "ring_housing",
+              "V": 3010,
+              "F": 6036,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 34566.389,
+              "size": [
+                74.41,
+                74.41,
+                14.0
+              ]
+            },
+            {
+              "name": "sun_gear",
+              "V": 442,
+              "F": 884,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1886.318,
+              "size": [
+                20.99,
+                20.99,
+                9.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.1603
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.1603
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.1603
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.1383
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.1383
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.1383
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, ring_housing",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.2424
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.2424
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.2424
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, sun_gear",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            }
+          ],
+          "feature_checks": {
+            "six_named_parts": true,
+            "glb_and_3mf": true,
+            "gear_asserts_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 136,
+          "script_bytes": 8793,
+          "script_text": "units(\"mm\")\n\n# \u2500\u2500 Task 5: 4:1 Epicyclic Planetary Gearbox Actuator (m = 1.5 mm) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Ratio (ring fixed, sun input, carrier output): 1 + z_r / z_s = 1 + 36/12 = 4:1\n\nm = 1.5\nalpha = 20 * pi / 180\ninv_alpha = tan(alpha) - alpha\n\nz_s = 12\nz_p = 12\nz_r = 36\n\nr_ps = m * z_s / 2          # 9.0 mm\nr_pp = m * z_p / 2          # 9.0 mm\nr_pr = m * z_r / 2          # 27.0 mm\nR_orb = m * (z_s + z_p) / 2 # 18.0 mm\n\nr_bs = r_ps * cos(alpha)\nr_bp = r_pp * cos(alpha)\nr_br = r_pr * cos(alpha)\n\n# External tooth parameters (sun & planet) with realistic 3D-print backlash\nj_ext_flank = 0.08          # circumferential thinning per flank (mm)\nr_as = r_ps + 1.0 * m       # 10.5 mm tip radius\nr_fs = r_ps - 1.25 * m      # 7.125 mm root radius\nt_e_max = sqrt((r_as / r_bs) * (r_as / r_bs) - 1)\nhalf_b_s = pi / (2 * z_s) + inv_alpha - j_ext_flank / r_ps\nhalf_b_p = pi / (2 * z_p) + inv_alpha - j_ext_flank / r_pp\n\n# Internal ring tooth-space cutter parameters (truncated tip >= r_br for pure involute)\nj_int_flank = 0.08          # extra circumferential space per flank (mm)\nr_ar = r_pr - 0.8 * m       # 25.8 mm inward ring tooth tip radius (> r_br = 25.37)\nr_fr = r_pr + 1.25 * m      # 28.875 mm ring root radius\nt_i_min = sqrt((r_ar / r_br) * (r_ar / r_br) - 1)\nt_i_max = sqrt((r_fr / r_br) * (r_fr / r_br) - 1)\nhalf_b_r = pi / (2 * z_r) + inv_alpha + j_int_flank / r_pr\n\n# \u2500\u2500 Involute profile helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\ndef inv_xy(c, sgn, rb, hb, t) = (rb * sqrt(1 + t * t) * cos(c + sgn * (hb - (t - atan(t)))), rb * sqrt(1 + t * t) * sin(c + sgn * (hb - (t - atan(t)))))\ndef pol_xy(r, ang) = (r * cos(ang), r * sin(ang))\n\ndef ext_pt(c, j, rb, hb, rf, tmax, z) = pol_xy(rf, c - hb) if j == 0 else (inv_xy(c, -1, rb, hb, tmax * (j - 1) / 5) if j <= 6 else (inv_xy(c, 1, rb, hb, tmax * (12 - j) / 5) if j <= 12 else (pol_xy(rf, c + hb) if j == 13 else pol_xy(rf, c + pi / z))))\ndef ext_gear_2d(z, rb, hb, rf, tmax) = [ext_pt(k * 2 * pi / z, j, rb, hb, rf, tmax, z) for k in range(z) for j in range(15)]\n\ndef int_pt(c, j, rb, hb, rar, tmin, tmax, z) = inv_xy(c, -1, rb, hb, tmin + (tmax - tmin) * j / 4) if j <= 4 else (inv_xy(c, 1, rb, hb, tmin + (tmax - tmin) * (9 - j) / 4) if j <= 9 else pol_xy(rar, c + pi / z))\ndef int_cutter_2d(z, rb, hb, rar, tmin, tmax) = [int_pt(k * 2 * pi / z, j, rb, hb, rar, tmin, tmax, z) for k in range(z) for j in range(11)]\n\n# Anti-rotation D-profile helper (flat cut off +X side)\ndef d_prof_2d(r, flat_d, segs=48) = circle2d(r, segs=segs) | cut2d(rect2d(2 * r, 2 * r + 2, at=(2 * r - flat_d, 0)))\n\n# Counterbored M3 fastener cutter (extends +/-eps past flange faces)\ndef cbore_m3(h_flange, r_thru=1.7, r_head=3.0, d_head=3.2, eps=0.6) = cyl(r_thru, h_flange + 2 * eps, segs=32, z0=-eps) | add(cyl(r_head, d_head + eps, segs=32, z0=h_flange - d_head))\n\n# \u2500\u2500 Shared axial dimensions \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nr_body = 36.0\nr_bc = 43.0\nr_ear = 6.8\nh_housing = 14.0\nt_floor = 3.0\nz_chamber_top = 13.0\nz_gear_bot = 3.5\nz_gear_top = 12.5\nh_gear = z_gear_top - z_gear_bot # 9.0 mm\nh_ear = 6.5\n\n# \u2500\u2500 1. ring_housing (dark anodized aluminum) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n_ear_2d = [(r_body - 4, -9.2), (r_bc, -r_ear), (r_bc, r_ear), (r_body - 4, 9.2)]\n_ear_web = extrude2d(_ear_2d, 0, h_ear)\n_ear_boss = cyl(r_ear, h_ear, segs=32, z0=0) | move(r_bc, 0, 0)\n_ears = [_ear_web | add(_ear_boss) | rot(0, 0, 45 + 90 * i) for i in range(4)]\n\n# Main barrel with flat Z=0 bottom, subtle machined barrel groove, and top chamfer\n_barrel = revolve([(0, 0), (r_body, 0), (r_body, 9.0), (r_body - 0.55, 9.35), (r_body - 0.55, 10.35), (r_body, 10.7), (r_body, h_housing - 0.7), (r_body - 0.7, h_housing), (0, h_housing)], segs=96)\n\n# Internal 36-tooth cutter rotated by 180/36 = 5 deg so a RING TOOTH sits at 0/120/240 deg\n_ring_teeth_cut = extrude2d(int_cutter_2d(z_r, r_br, half_b_r, r_ar, t_i_min, t_i_max), t_floor, z_chamber_top + 0.05) | rot(0, 0, 180.0 / z_r)\n\n# Upper recessed register lip clearing planet_carrier cleanly (r = 29.3 > r_fr = 28.875)\n_top_lip_cut = cyl(29.3, h_housing - z_chamber_top + 1.0, segs=96, z0=z_chamber_top)\n\n# Central \u00d814 mm input shaft opening through bottom floor\n_in_bore_cut = cyl(7.0, t_floor + 1.2, segs=48, z0=-0.6)\n\n# 4 counterbored M3 bolt holes on \u00d886 mm bolt circle at 45/135/225/315 deg\n_m3 = cbore_m3(h_ear)\n_bolt_cuts = [_m3 | move(r_bc * cos((45 + 90 * i) * pi / 180), r_bc * sin((45 + 90 * i) * pi / 180), 0) for i in range(4)]\n\nring_housing = _barrel | add(_ears) | cut(_ring_teeth_cut) | cut(_top_lip_cut) | cut(_in_bore_cut) | cut(_bolt_cuts) | mat(\"anodized_dark_alu\", color=(0.20, 0.23, 0.27), metallic=0.82, roughness=0.30) | smooth(32)\n\n# \u2500\u2500 2. sun_gear (polished brass) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n_sun_prof = ext_gear_2d(z_s, r_bs, half_b_s, r_fs, t_e_max)\n_d_bore_cut = extrude2d(d_prof_2d(3.0, 0.6, segs=48), z_gear_bot - 0.5, z_gear_top + 0.5)\nsun_gear = extrude2d(_sun_prof, z_gear_bot, z_gear_top) | cut(_d_bore_cut) | mat(\"polished_brass\", color=(0.90, 0.71, 0.25), metallic=0.92, roughness=0.22) | smooth(28)\n\n# \u2500\u2500 3-5. planet_1, planet_2, planet_3 (satin hardened steel) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n_planet_base = extrude2d(ext_gear_2d(z_p, r_bp, half_b_p, r_fs, t_e_max), z_gear_bot, z_gear_top) | cut(cyl(2.5, h_gear + 1.0, segs=40, z0=z_gear_bot - 0.5)) | rot(0, 0, 180.0 / z_p) | mat(\"hardened_steel\", color=(0.64, 0.68, 0.73), metallic=0.88, roughness=0.28) | smooth(28)\n\nplanet_1 = _planet_base | move(R_orb, 0, 0)\nplanet_2 = _planet_base | move(R_orb * cos(120 * pi / 180), R_orb * sin(120 * pi / 180), 0)\nplanet_3 = _planet_base | move(R_orb * cos(240 * pi / 180), R_orb * sin(240 * pi / 180), 0)\n\n# \u2500\u2500 6. planet_carrier (brushed titanium / silver aluminum) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n# Upper 3-arm spider (Z = 13.0..17.0 mm), max radius = 18.0 + 5.6 = 23.6 mm (< 25.8 ring tip)\n_arm_2d = [(5.0, -6.2), (R_orb, -5.6), (R_orb, 5.6), (5.0, 6.2)]\n_arm_unit = extrude2d(_arm_2d, 13.0, 17.0) | add(cyl(5.6, 4.0, segs=40, z0=13.0) | move(R_orb, 0, 0))\n_arms = [_arm_unit | rot(0, 0, 120 * i) for i in range(3)]\n_spider_body = cyl(10.5, 4.0, segs=64, z0=13.0) | add(_arms)\n\n# Subtle CNC witness recesses above each axle pin center (0.5 mm deep on top face)\n_pin_recesses = [cyl(2.4, 1.0, segs=32, z0=16.5) | move(R_orb * cos(120 * i * pi / 180), R_orb * sin(120 * i * pi / 180), 0) for i in range(3)]\n\n# 3 downward \u00d84.5 mm axle pins (Z = 3.5..13.0 mm, overlapped into spider at Z = 13.35)\n_pin = revolve([(0, 3.5), (1.9, 3.5), (2.25, 3.85), (2.25, 13.35), (0, 13.35)], segs=36)\n_pins = [_pin | move(R_orb * cos(120 * i * pi / 180), R_orb * sin(120 * i * pi / 180), 0) for i in range(3)]\n\n# Coaxial top \u00d810 mm D-shaft output boss (Z = 17.0..26.0 mm, overlapped to Z = 16.7)\n# Top 0.45 mm machined tip chamfer keeping full shaft top strictly at Z = 26.0 mm\n_shaft_chamf_cut = cyl(5.8, 0.8, segs=48, z0=25.45) | cut(cone(5.1, 4.3, 0.8, segs=48, z0=25.45))\n_out_shaft = extrude2d(d_prof_2d(5.0, 1.0, segs=48), 16.7, 26.0) | cut(_shaft_chamf_cut)\n\nplanet_carrier = _spider_body | cut(_pin_recesses) | add(_pins) | add(_out_shaft) | mat(\"brushed_titanium\", color=(0.76, 0.78, 0.81), metallic=0.86, roughness=0.26) | smooth(30)\n\n# \u2500\u2500 Mandatory & sanity contracts \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\nassert grounded(ring_housing, z=0, tol=0.01)\nassert clearance(sun_gear, planet_1) >= 0.02, \"sun/planet_1 tooth interference\"\nassert clearance(sun_gear, planet_2) >= 0.02, \"sun/planet_2 tooth interference\"\nassert clearance(sun_gear, planet_3) >= 0.02, \"sun/planet_3 tooth interference\"\nassert clearance(ring_housing, planet_1) >= 0.02, \"ring/planet_1 tooth interference\"\nassert clearance(ring_housing, planet_2) >= 0.02, \"ring/planet_2 tooth interference\"\nassert clearance(ring_housing, planet_3) >= 0.02, \"ring/planet_3 tooth interference\"\nassert clearance(planet_carrier, ring_housing) >= 0.2, \"carrier/ring clearance too tight\"\nassert clearance(planet_carrier, planet_1) >= 0.15, \"carrier/planet_1 clearance too tight\"\nassert clearance(planet_carrier, planet_2) >= 0.15, \"carrier/planet_2 clearance too tight\"\nassert clearance(planet_carrier, planet_3) >= 0.15, \"carrier/planet_3 clearance too tight\"\nassert clearance(planet_carrier, sun_gear) >= 0.2, \"carrier/sun axial clearance too tight\"\n",
+          "telemetry": {
+            "wall_seconds": 158.0,
+            "sculta_cli_invocations": 11,
+            "self_corrections": 2,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_5.glb",
+            "threemf": "assets/printable/helium_task_5.3mf",
+            "render": "assets/renders/helium_task_5.png",
+            "blueprint": "assets/blueprints/helium_task_5.svg",
+            "script": "scripts/helium/task_5.sculta"
+          }
+        },
+        "hermes": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 36.39,
+          "overall_size_mm": [
+            77.78,
+            77.78,
+            26.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 3788,
+          "faces": 6924,
+          "part_count": 6,
+          "parts": [
+            {
+              "name": "planet_1",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_2",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_3",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_carrier",
+              "V": 346,
+              "F": 688,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3554.185,
+              "size": [
+                33.21,
+                36.91,
+                22.5
+              ]
+            },
+            {
+              "name": "ring_housing",
+              "V": 1886,
+              "F": 3788,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 31920.688,
+              "size": [
+                77.78,
+                77.78,
+                14.0
+              ]
+            },
+            {
+              "name": "sun_gear",
+              "V": 500,
+              "F": 864,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1704.549,
+              "size": [
+                21.0,
+                21.0,
+                9.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, ring_housing",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.2392
+            }
+          ],
+          "feature_checks": {
+            "six_named_parts": true,
+            "glb_and_3mf": true,
+            "gear_asserts_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 57,
+          "script_bytes": 3977,
+          "script_text": "units(\"mm\")\n# 4:1 planetary gearbox, module m=1.5\n# Ring cutter is rotated by half a pitch (5 deg) and scaled 1.02 radially\n# for backlash, so the resulting internal teeth mesh with the planets.\n_cutter = gear(36, m=1.5, h=10) | rot(0, 0, 5) | scale(1.02, 1.02, 1) | move(0, 0, 8)\n\n# Mounting-ear helpers (z 0..3, radial extent to 47 mm plus a round tip)\n_ear_box_45 = box(22, 16, 3) | move(36, 0, 1.5) | rot(0, 0, 45)\n_ear_tip_45 = cyl(6.5, 3, z0=0) | move(43, 0, 0) | rot(0, 0, 45)\n_ear_box_135 = box(22, 16, 3) | move(36, 0, 1.5) | rot(0, 0, 135)\n_ear_tip_135 = cyl(6.5, 3, z0=0) | move(43, 0, 0) | rot(0, 0, 135)\n_ear_box_225 = box(22, 16, 3) | move(36, 0, 1.5) | rot(0, 0, 225)\n_ear_tip_225 = cyl(6.5, 3, z0=0) | move(43, 0, 0) | rot(0, 0, 225)\n_ear_box_315 = box(22, 16, 3) | move(36, 0, 1.5) | rot(0, 0, 315)\n_ear_tip_315 = cyl(6.5, 3, z0=0) | move(43, 0, 0) | rot(0, 0, 315)\n\n# M3 counterbored holes on the 86 mm bolt circle (r=43)\n_hole_45 = cyl(1.5, 5, z0=-1) | move(43*cos(pi/4), 43*sin(pi/4), 0)\n_cbore_45 = cyl(2.75, 2.5, z0=1.5) | move(43*cos(pi/4), 43*sin(pi/4), 0)\n_hole_135 = cyl(1.5, 5, z0=-1) | move(43*cos(3*pi/4), 43*sin(3*pi/4), 0)\n_cbore_135 = cyl(2.75, 2.5, z0=1.5) | move(43*cos(3*pi/4), 43*sin(3*pi/4), 0)\n_hole_225 = cyl(1.5, 5, z0=-1) | move(43*cos(5*pi/4), 43*sin(5*pi/4), 0)\n_cbore_225 = cyl(2.75, 2.5, z0=1.5) | move(43*cos(5*pi/4), 43*sin(5*pi/4), 0)\n_hole_315 = cyl(1.5, 5, z0=-1) | move(43*cos(7*pi/4), 43*sin(7*pi/4), 0)\n_cbore_315 = cyl(2.75, 2.5, z0=1.5) | move(43*cos(7*pi/4), 43*sin(7*pi/4), 0)\n\nring_housing = cyl(36, 14, z0=0) | add(_ear_box_45) | add(_ear_tip_45) | add(_ear_box_135) | add(_ear_tip_135) | add(_ear_box_225) | add(_ear_tip_225) | add(_ear_box_315) | add(_ear_tip_315) | cut(_cutter) | cut(cyl(7, 5, z0=-1)) | cut(cyl(31, 2, z0=13)) | cut(_hole_45) | cut(_cbore_45) | cut(_hole_135) | cut(_cbore_135) | cut(_hole_225) | cut(_cbore_225) | cut(_hole_315) | cut(_cbore_315) | mat(\"dark_anodized_aluminum\", color=(0.15, 0.17, 0.20), metallic=0.9, roughness=0.35)\n\n# Sun gear with D-bore (flat at x=1.5, bore radius 3)\n_sun_flat = box(3.5, 8, 10) | move(3.25, 0, 0)\nsun_gear = gear(12, m=1.5, h=9, bore=3) | cut(_sun_flat) | move(0, 0, 8) | mat(\"polished_brass\", color=(0.85, 0.65, 0.25), metallic=1.0, roughness=0.2)\n\n# Planets: rot 15 deg (half pitch) so they mesh with both sun and ring.\nplanet_1 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 15) | move(18, 0, 8) | mat(\"satin_hardened_steel\", color=(0.60, 0.62, 0.65), metallic=1.0, roughness=0.4)\nplanet_2 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 15) | move(18*cos(2*pi/3), 18*sin(2*pi/3), 8) | mat(\"satin_hardened_steel\", color=(0.60, 0.62, 0.65), metallic=1.0, roughness=0.4)\nplanet_3 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 15) | move(18*cos(4*pi/3), 18*sin(4*pi/3), 8) | mat(\"satin_hardened_steel\", color=(0.60, 0.62, 0.65), metallic=1.0, roughness=0.4)\n\n# Carrier: hub + 3 arms + pins + D-shaft boss (flat at x=3)\n_boss_flat = box(4, 12, 12) | move(5, 0, 21)\n_boss = cyl(5, 10, z0=16) | cut(_boss_flat)\n_arm_0 = box(14, 8, 4) | move(12, 0, 15)\n_arm_120 = box(14, 8, 4) | move(12, 0, 15) | rot(0, 0, 120)\n_arm_240 = box(14, 8, 4) | move(12, 0, 15) | rot(0, 0, 240)\n_pin_0 = cyl(2.25, 10, z0=3.5) | move(18, 0, 0)\n_pin_120 = cyl(2.25, 10, z0=3.5) | move(18, 0, 0) | rot(0, 0, 120)\n_pin_240 = cyl(2.25, 10, z0=3.5) | move(18, 0, 0) | rot(0, 0, 240)\n\nplanet_carrier = cyl(12, 4, z0=13) | add(_arm_0) | add(_arm_120) | add(_arm_240) | add(_pin_0) | add(_pin_120) | add(_pin_240) | add(_boss) | mat(\"brushed_titanium\", color=(0.70, 0.72, 0.75), metallic=0.9, roughness=0.45)\n\nassert clearance(sun_gear, planet_1) >= 0.02\nassert clearance(sun_gear, planet_2) >= 0.02\nassert clearance(sun_gear, planet_3) >= 0.02\nassert clearance(ring_housing, planet_1) >= 0.02\nassert clearance(ring_housing, planet_2) >= 0.02\nassert clearance(ring_housing, planet_3) >= 0.02\nassert clearance(planet_carrier, ring_housing) >= 0.2\nassert clearance(planet_carrier, planet_1) >= 0.15\n",
+          "telemetry": {
+            "wall_seconds": 398.3,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 18,
+            "vision_calls": 1,
+            "input_tokens": 739637,
+            "cache_read_tokens": 695156,
+            "output_tokens": 25782,
+            "total_tokens": 765419
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_5.glb",
+            "threemf": "assets/printable/hermes_task_5.3mf",
+            "render": "assets/renders/hermes_task_5.png",
+            "blueprint": "assets/blueprints/hermes_task_5.svg",
+            "script": "scripts/hermes/task_5.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "tier": 2,
+      "title": "Functional Machinist Mini Desk Vise (Helical Thread + slide_clear)",
+      "short": "Machinist Desk Vise",
+      "scene": true,
+      "summary": "4-part 3D-printable desktop clamping vise: flanged cast-iron base with crossed V-groove fixed jaw & twin guide rails, sliding jaw carriage passing 16 mm kinematic slide_clear, helical stainless leadscrew, and knurled/fluted brass thumbwheel + .3mf export.",
+      "takeaway": "Both scored 100/100 with passing 16 mm slide_clear kinematics and .3mf print exports. Visually, Helium sculpted beveled jaws, conformal diamond knurling (map_surface), gib-screw dimples, and an oil port, while Hermes built clean orthogonal jaws and straight radial grip flutes (155s vs 472s).",
+      "expected_size_mm": null,
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 137.0,
+          "overall_size_mm": [
+            143.8,
+            64.0,
+            42.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 15191,
+          "faces": 30390,
+          "part_count": 4,
+          "parts": [
+            {
+              "name": "knurled_knob",
+              "V": 7278,
+              "F": 14556,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 10184.542,
+              "size": [
+                23.0,
+                28.88,
+                28.85
+              ]
+            },
+            {
+              "name": "leadscrew",
+              "V": 6332,
+              "F": 12660,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 5727.915,
+              "size": [
+                80.25,
+                14.4,
+                14.4
+              ]
+            },
+            {
+              "name": "sliding_jaw",
+              "V": 374,
+              "F": 744,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 26440.624,
+              "size": [
+                30.0,
+                44.2,
+                33.5
+              ]
+            },
+            {
+              "name": "vise_base",
+              "V": 1207,
+              "F": 2430,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 102575.089,
+              "size": [
+                120.0,
+                64.0,
+                42.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "vise_base, sliding_jaw",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "clearance",
+              "args": "vise_base, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.7835
+            },
+            {
+              "kind": "clearance",
+              "args": "sliding_jaw, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.3825
+            },
+            {
+              "kind": "clearance",
+              "args": "leadscrew, knurled_knob",
+              "status": "CLEAR",
+              "min_dist": 0.3846
+            },
+            {
+              "kind": "slide_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            }
+          ],
+          "feature_checks": {
+            "four_named_parts": true,
+            "glb_and_3mf": true,
+            "helical_thread": true,
+            "conformal_knurl_or_flutes": true,
+            "slide_clear_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 319,
+          "script_bytes": 12667,
+          "script_text": "units(\"mm\")\n\n# ==============================================================================\n# Functional Machinist Mini Desk Vise (4 Named Parts)\n# Coordinate system: Z-up, desk plane Z = 0, vise base X: -60..+60, Y: -32..+32\n# Leadscrew centerline: Y = 0, Z = 20.0 mm\n# ==============================================================================\n\n# --- Parametric dimensions ---\nbase_len     = 120.0\nbase_w       = 64.0\nbase_h       = 8.0\nbase_r       = 4.0\n\njaw_w        = 38.0          # Y = -19..+19\njaw_h        = 42.0          # fixed & sliding jaw top Z\nrail_top_z   = 13.0          # twin longitudinal guide rail top\nchan_half_w  = 10.0          # central channel Y = -10..+10\nprint_gap    = 0.30          # sliding runner clearance to rails\n\n# Fixed jaw tower (-X end)\nfix_x0       = -60.0\nfix_x1       = -42.0         # inner clamping face at X = -42\n\n# Rear thrust journal block (+X end)\nrear_x0      = 44.0\nrear_x1      = 60.0\nrear_h       = 34.0\naxis_z       = 20.0          # leadscrew axis height\n\n# Sliding jaw carriage (mid-travel: 26 mm open gap from -42 to -16)\njaw_gap      = 26.0\nsj_x0        = fix_x1 + jaw_gap   # -16.0\nsj_x1        = sj_x0 + 30.0       # +14.0\n\n# Leadscrew & bore clearances\nls_r0        = 4.2           # thread minor radius\nls_r1        = 5.4           # thread major radius\nls_pitch     = 3.5           # helical pitch (mm)\nls_turns     = 14            # 49.0 mm threaded length\nls_shaft_r   = 4.6           # smooth journal radius through rear block & knob\nbase_bore_r  = 5.4           # 0.80 mm radial clearance to ls_shaft_r\nsj_bore_r    = 5.8           # 0.40 mm radial clearance to ls_r1\nknob_bore_r  = 5.0           # 0.40 mm radial clearance to ls_shaft_r\n\n# Knurled thumbwheel (+X end, behind rear block at X = 60.0)\nknob_x0      = 60.8          # 0.80 mm axial clearance from rear block\nknob_len     = 23.0          # grip wheel + rear tommy-bar collar\nknob_r       = 14.0\n\n# Mounting holes (4x counterbored M4 at corners, clear of jaw/block width)\ndef cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.6) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))\n\n# ==============================================================================\n# 1. VISE BASE (dark cast-iron / matte slate metallic)\n# ==============================================================================\n_base_plate = rect2d(base_len, base_w) | fillet2d(base_r, segs=6) | extrude2d(0, base_h)\n\n# 4 counterbored corner mounting holes\n_mount_holes = [\n    cbore_hole(2.25, 4.0, 4.2, base_h) | move(sx * 50.0, sy * 25.5, 0)\n    for sx in [-1, 1]\n    for sy in [-1, 1]\n]\n\n# Fixed jaw tower (-X end, Z = 0..42, Y = -19..+19) with chamfered rear crown\n_fix_prof = [\n    (fix_x0, 7.2),\n    (fix_x0, jaw_h - 4.0),\n    (fix_x0 + 4.0, jaw_h),\n    (fix_x1, jaw_h),\n    (fix_x1, 7.2)\n]\n_fix_tower = extrude2d(_fix_prof, -jaw_w/2, jaw_w/2, plane=\"xz\")\n\n# Subtle outer cheek bevel gussets on fixed jaw (sides)\n_fix_gusset_l = extrude2d([(fix_x0 + 2, 7.2), (fix_x0 + 2, 22), (fix_x1 - 2, 7.2)], -jaw_w/2 - 3.0, -jaw_w/2 + 0.5, plane=\"xz\")\n_fix_gusset_r = _fix_gusset_l | mirror(y)\n\n# Crossed horizontal & vertical V-grooves on fixed jaw inner (+X) clamping face\n_v_groove_fix_v = box(5.0, 5.0, 30.0) | rot(0, 0, 45) | move(fix_x1 + 0.7, 0, 27.5)\n_v_groove_fix_h = box(4.6, jaw_w + 4.0, 4.6) | rot(0, 45, 0) | move(fix_x1 + 0.65, 0, 31.5)\n\n# Subtle oil-port dimple on top of rear thrust journal block\n_oil_port = cyl(1.8, 3.0, z0=rear_h - 1.8, segs=20) | move((rear_x0 + rear_x1)/2, 0, 0)\n_oil_ch   = cone(1.8, 2.7, 1.0, segs=20) | move((rear_x0 + rear_x1)/2, 0, rear_h - 0.8)\n\n# Twin longitudinal guide rails (chamfered top edges) + central leadscrew channel\n_rail_l_prof = [\n    (-jaw_w/2, 7.2),\n    (-jaw_w/2, rail_top_z - 0.8),\n    (-jaw_w/2 + 0.8, rail_top_z),\n    (-chan_half_w - 0.8, rail_top_z),\n    (-chan_half_w, rail_top_z - 0.8),\n    (-chan_half_w, 7.2)\n]\n_rail_l = extrude2d(_rail_l_prof, fix_x1 - 1.0, rear_x0 + 1.0, plane=\"yz\")\n_rail_r = _rail_l | mirror(y)\n\n# Rear thrust journal block (+X end, Z = 0..34, arched shoulder over Y=0, Z=20 bore)\n_rear_prof = [\n    (-jaw_w/2, 7.2),\n    (-jaw_w/2, 21.0),\n    (-13.5, 29.0),\n    (-7.5, rear_h),\n    (7.5, rear_h),\n    (13.5, 29.0),\n    (jaw_w/2, 21.0),\n    (jaw_w/2, 7.2)\n] | fillet2d(2.5, segs=5)\n_rear_block = extrude2d(_rear_prof, rear_x0, rear_x1, plane=\"yz\")\n\n# Smooth cylindrical through-bore + subtle entrance chamfers on rear thrust block\n_rear_bore_len = rear_x1 - rear_x0 + 4.0\n_rear_bore = cyl(base_bore_r, _rear_bore_len, axis=x, segs=40) | move((rear_x0 + rear_x1)/2, 0, axis_z)\n_rear_ch_in  = cone(base_bore_r + 1.0, base_bore_r - 0.2, 1.4, segs=40) | rot(0, 90, 0) | move(rear_x0 + 0.5, 0, axis_z)\n_rear_ch_out = cone(base_bore_r - 0.2, base_bore_r + 1.0, 1.4, segs=40) | rot(0, 90, 0) | move(rear_x1 - 0.5, 0, axis_z)\n\nvise_base = (\n    _base_plate\n    | add(_fix_tower)\n    | add(_rail_l)\n    | add(_rail_r)\n    | add(_rear_block)\n    | cut(_mount_holes)\n    | cut(_v_groove_fix_v)\n    | cut(_v_groove_fix_h)\n    | cut(_rear_bore)\n    | cut(_rear_ch_in)\n    | cut(_rear_ch_out)\n    | cut(_oil_port)\n    | cut(_oil_ch)\n    | mat(\"cast_iron\", color=(0.24, 0.27, 0.31), metallic=0.72, roughness=0.52)\n    | smooth(30)\n)\n\n# ==============================================================================\n# 2. SLIDING JAW (machined satin steel)\n# ==============================================================================\n# Sculpted XZ side silhouette: tall jaw tower in front, lower nut housing behind\n_sj_upper_prof = [\n    (sj_x0, rail_top_z + print_gap),\n    (sj_x0, jaw_h - 1.5),\n    (sj_x0 + 1.5, jaw_h),\n    (sj_x0 + 12.5, jaw_h),\n    (sj_x0 + 16.0, 32.0),\n    (sj_x1 - 1.5, 32.0),\n    (sj_x1, 30.5),\n    (sj_x1, rail_top_z + print_gap)\n]\n_sj_upper = extrude2d(_sj_upper_prof, -jaw_w/2, jaw_w/2, plane=\"xz\")\n\n# Central precision runner dropping into vise_base channel (0.30 mm clearance each side)\n_runner_hw = chan_half_w - print_gap  # 9.70 mm\n_sj_runner = box(sj_x1 - sj_x0, _runner_hw * 2.0, (rail_top_z + print_gap + 1.2) - (base_h + 0.5)) | move((sj_x0 + sj_x1)/2, 0, (base_h + 0.5 + rail_top_z + print_gap + 1.2)/2)\n\n# Connected inverted-U outer rail saddle wings (bridges over Z=13.3..18.2 to hug rails with 0.30 mm gap)\n_wing_outer_y = jaw_w/2 + print_gap + 2.8   # 22.1 mm\n_wing_l_prof = [\n    (-(jaw_w/2 - 1.5), rail_top_z + print_gap),\n    (-(jaw_w/2 + print_gap), rail_top_z + print_gap),\n    (-(jaw_w/2 + print_gap), base_h + 1.0),\n    (-_wing_outer_y, base_h + 1.0),\n    (-_wing_outer_y, 17.2),\n    (-(_wing_outer_y - 1.2), 18.4),\n    (-(jaw_w/2 - 1.5), 18.4)\n]\n_wing_l = extrude2d(_wing_l_prof, sj_x0, sj_x1, plane=\"yz\")\n_wing_r = _wing_l | mirror(y)\n\n# Subtle arched rear shoulders on nut housing block\n_sj_rear_arch_cut_l = box(14.5, 8.0, 12.0) | rot(36, 0, 0) | move(sj_x1 - 6.7, -jaw_w/2 - 0.5, 32.8)\n_sj_rear_arch_cut_r = _sj_rear_arch_cut_l | mirror(y)\n\n# Crossed V-grooves & fine gripping serrations on -X clamping face (aligned with fixed jaw)\n_v_groove_sj_v = box(5.0, 5.0, 30.0) | rot(0, 0, 45) | move(sj_x0 - 0.7, 0, 27.5)\n_v_groove_sj_h = box(4.6, jaw_w + 4.0, 4.6) | rot(0, 45, 0) | move(sj_x0 - 0.65, 0, 31.5)\n_sj_serrations = [\n    box(2.0, jaw_w + 4.0, 1.4) | rot(0, 45, 0) | move(sj_x0 - 0.75, 0, 17.5 + i * 3.0)\n    for i in range(3)\n]\n\n# Internal leadscrew bore (0.40 mm radial clearance to ls_r1 = 5.4) + rear hex nut pocket\n_sj_bore_x0 = sj_x0 + 3.5\n_sj_bore_x1 = sj_x1 + 1.5\n_sj_bore = cyl(sj_bore_r, _sj_bore_x1 - _sj_bore_x0, axis=x, segs=40) | move((_sj_bore_x0 + _sj_bore_x1)/2, 0, axis_z)\n_sj_nut_pocket = regpoly2d(6, 8.8) | extrude2d(0, 8.5) | rot(0, 90, 0) | move(sj_x1 - 7.0, 0, axis_z)\n\n# Subtle gib screw dimples on side saddle wings\n_gib_dimples = [\n    cyl(1.5, 2.2, axis=y, segs=18) | move(sj_x0 + 6.0 + i * 18.0, sy * _wing_outer_y, base_h + 4.6)\n    for i in range(2)\n    for sy in [-1, 1]\n]\n\nsliding_jaw = (\n    _sj_upper\n    | add(_sj_runner)\n    | add(_wing_l)\n    | add(_wing_r)\n    | cut(_sj_rear_arch_cut_l)\n    | cut(_sj_rear_arch_cut_r)\n    | cut(_v_groove_sj_v)\n    | cut(_v_groove_sj_h)\n    | cut(_sj_serrations)\n    | cut(_sj_bore)\n    | cut(_sj_nut_pocket)\n    | cut(_gib_dimples)\n    | mat(\"satin_steel\", color=(0.74, 0.76, 0.80), metallic=0.88, roughness=0.28)\n    | smooth(30)\n)\n\n# ==============================================================================\n# 3. LEADSCREW (bright stainless steel, helical thread + turned journal)\n# ==============================================================================\n# Build coaxial along Z first, then rotate to X and seat at (x0, 0, axis_z)\n_ls_x0 = -9.5\n_ls_thread_len = ls_pitch * ls_turns   # 49.0 mm -> ends at X = +39.5\n\n# Helical thread with solid core overlap\n_ls_thread = thread(ls_r0, ls_r1, ls_pitch, ls_turns)\n_ls_front_nose = cone(3.6, ls_r0 + 0.1, 1.5, segs=32) | move(0, 0, -1.2)\n_ls_core_shaft = cyl(ls_r0, _ls_thread_len + 1.5, z0=-0.5, segs=32)\n\n# Thrust collar between thread end and rear journal block (gap to rear_x0=44.0)\n_ls_collar = cyl(7.2, 2.8, z0=_ls_thread_len + 0.9, segs=36)      # X = 40.4..43.2\n_ls_neck   = cyl(ls_shaft_r, 3.0, z0=_ls_thread_len - 0.5, segs=36)\n\n# Smooth journal passing through rear block (X=44..60) into knob bore (ends X=68.8)\n_ls_end_x = 68.8\n_ls_end_z = _ls_end_x - _ls_x0   # 78.3\n_ls_journal = cyl(ls_shaft_r, _ls_end_z - (_ls_thread_len + 2.5), z0=_ls_thread_len + 2.5, segs=36)\n_ls_tip_ch  = cone(ls_shaft_r, 3.3, 1.2, segs=32) | move(0, 0, _ls_end_z - 1.2)\n\nleadscrew = (\n    _ls_thread\n    | add(_ls_core_shaft)\n    | add(_ls_front_nose)\n    | add(_ls_neck)\n    | add(_ls_collar)\n    | add(_ls_journal)\n    | add(_ls_tip_ch)\n    | rot(0, 90, 0)\n    | move(_ls_x0, 0, axis_z)\n    | mat(\"stainless_steel\", color=(0.88, 0.90, 0.93), metallic=0.96, roughness=0.15)\n    | smooth(35)\n)\n\n# ==============================================================================\n# 4. KNURLED KNOB (anodized brass, diamond knurl + dedicated tommy-bar hub)\n# ==============================================================================\n_knob_prof = [\n    (knob_bore_r, 0.0),\n    (9.2, 0.0),\n    (9.6, 0.6),\n    (9.6, 2.2),\n    (12.6, 3.2),\n    (knob_r, 4.2),\n    (knob_r, 14.0),\n    (12.6, 15.0),\n    (11.0, 15.6),\n    (11.0, 21.2),\n    (9.4, knob_len),\n    (2.6, knob_len),\n    (0.0, knob_len - 0.8),\n    (0.0, 8.8),\n    (knob_bore_r, 8.8)\n]\n_knob_blank = revolve(_knob_prof, segs=64)\n\n# Target barrel cylinder for conformal diamond knurling (map_surface wrap)\n_knurl_target = cyl(knob_r, 9.8, z0=4.2, segs=64)\n\n# Build flat band of criss-crossed angled ridges to wrap 360 deg around barrel\n_band_w = 2.0 * pi * knob_r   # circumference (~87.96 mm)\n_n_knurl = 28\n_knurl_pitch = _band_w / _n_knurl\n_knurl_ribs_a = [\n    box(0.75, 13.5, 0.72) | rot(0, 0, 32) | move(-_band_w/2 + (i + 0.5) * _knurl_pitch, 0, 0.36)\n    for i in range(_n_knurl)\n]\n_knurl_ribs_b = [\n    box(0.75, 13.5, 0.72) | rot(0, 0, -32) | move(-_band_w/2 + (i + 0.5) * _knurl_pitch, 0, 0.36)\n    for i in range(_n_knurl)\n]\n_knurl_wrapped = (\n    (_knurl_ribs_a + _knurl_ribs_b)\n    | map_surface(_knurl_target, mode=\"wrap\", axis=z, offset=-0.28, span=360)\n)\n\n# Trim wrapped knurl cleanly inside barrel axial band Z = 4.3..13.9\n_knurl_trim = pipe(knob_r + 1.5, knob_r - 1.2, 9.6, z0=4.3, segs=64)\n_knurl_clean = _knurl_wrapped | intersect(_knurl_trim)\n\n# Transverse tommy-bar cross-hole cleanly centered in the smooth rear brass collar\n_tommy_hole = cyl(2.5, 28.0, axis=y, segs=32) | move(0, 0, 18.4)\n# Re-ensure smooth blind front bore clearance (ends at X = 60.8 + 8.8 = 69.6; shaft ends 68.8)\n_knob_bore_cut = cyl(knob_bore_r, 9.3, z0=-0.5, segs=40)\n\nknurled_knob = (\n    _knob_blank\n    | add(_knurl_clean)\n    | cut(_tommy_hole)\n    | cut(_knob_bore_cut)\n    | rot(0, 90, 0)\n    | move(knob_x0, 0, axis_z)\n    | mat(\"anodized_brass\", color=(0.84, 0.65, 0.27), metallic=0.92, roughness=0.25)\n    | smooth(30)\n)\n\n# ==============================================================================\n# Mandatory Spatial, Clearance & Kinematic Contracts\n# ==============================================================================\nassert grounded(vise_base, z=0, tol=0.05), \"vise_base must rest flat on Z=0\"\nassert clearance(vise_base, sliding_jaw) >= 0.15, \"vise_base <-> sliding_jaw clearance\"\nassert clearance(vise_base, leadscrew) >= 0.15, \"vise_base <-> leadscrew clearance\"\nassert clearance(sliding_jaw, leadscrew) >= 0.15, \"sliding_jaw <-> leadscrew clearance\"\nassert clearance(leadscrew, knurled_knob) >= 0.15, \"leadscrew <-> knurled_knob clearance\"\nassert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), \"sliding_jaw 16 mm closing travel must be collision-free\"\n",
+          "telemetry": {
+            "wall_seconds": 155.0,
+            "sculta_cli_invocations": 13,
+            "self_corrections": 3,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_6.glb",
+            "threemf": "assets/printable/helium_task_6.3mf",
+            "render": "assets/renders/helium_task_6.png",
+            "blueprint": "assets/blueprints/helium_task_6.svg",
+            "script": "scripts/helium/task_6.sculta"
+          }
+        },
+        "hermes": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 22.13,
+          "overall_size_mm": [
+            144.0,
+            64.0,
+            42.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 4788,
+          "faces": 5966,
+          "part_count": 4,
+          "parts": [
+            {
+              "name": "knurled_knob",
+              "V": 392,
+              "F": 800,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 7383.266,
+              "size": [
+                14.0,
+                28.0,
+                28.0
+              ]
+            },
+            {
+              "name": "leadscrew",
+              "V": 3612,
+              "F": 3586,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3443.798,
+              "size": [
+                56.0,
+                10.0,
+                10.0
+              ]
+            },
+            {
+              "name": "sliding_jaw",
+              "V": 105,
+              "F": 206,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 49655.33,
+              "size": [
+                37.0,
+                56.0,
+                27.7
+              ]
+            },
+            {
+              "name": "vise_base",
+              "V": 679,
+              "F": 1374,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 112780.697,
+              "size": [
+                120.0,
+                64.0,
+                42.0
+              ]
+            }
+          ],
+          "cylinder_count": 11,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "vise_base, sliding_jaw",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "clearance",
+              "args": "vise_base, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.5735
+            },
+            {
+              "kind": "clearance",
+              "args": "sliding_jaw, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.5735
+            },
+            {
+              "kind": "clearance",
+              "args": "leadscrew, knurled_knob",
+              "status": "CLEAR",
+              "min_dist": 1.0
+            },
+            {
+              "kind": "slide_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            }
+          ],
+          "feature_checks": {
+            "four_named_parts": true,
+            "glb_and_3mf": true,
+            "helical_thread": true,
+            "conformal_knurl_or_flutes": true,
+            "slide_clear_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 57,
+          "script_bytes": 2564,
+          "script_text": "units(\"mm\")\n# Counterbored mounting-hole cutters (thru r3, head r5.5, depth 3)\n_cb1 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(-50, -25, 0)\n_cb2 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(-50, 25, 0)\n_cb3 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(50, -25, 0)\n_cb4 = cyl(3, 12, z0=-1) | add(cyl(5.5, 5, z0=7)) | move(50, 25, 0)\n# Central guide channel (leaves twin rails on either side of the trough)\n_channel = box(74, 24, 4, at=(-1, 0, 9.5))\n# Leadscrew through-bore in rear journal block (Y=0, Z=20, r=5.6)\n_bore = cyl(5.6, 30) | rot(0, 90, 0) | move(49, 0, 20)\n# Crossed V-grooves on fixed jaw face (x=-40)\n_vg_h = extrude2d([(-39.8, 19), (-39.8, 21), (-41.8, 20)], -21, 21, plane=\"xz\")\n_vg_v = extrude2d([(-39.8, -1), (-39.8, 1), (-41.8, 0)], 10, 38, plane=\"xy\")\n# Nut pocket in sliding jaw (r=5.6, X 11..23, Y=0, Z=20)\n_pocket = cyl(5.6, 12) | rot(0, 90, 0) | move(17, 0, 20)\n# Crossed V-grooves on sliding jaw face (x=-15)\n_sg_h = extrude2d([(-15.2, 19), (-15.2, 21), (-13.2, 20)], -21, 21, plane=\"xz\")\n_sg_v = extrude2d([(-15.2, -1), (-15.2, 1), (-13.2, 0)], 15, 35, plane=\"xy\")\n# Knob radial flutes (20 cutters around the X axis)\n_flutes = [box(6, 3, 3) | move(77, 13.5, 0) | rot(i * 18, 0, 0) | move(0, 0, 20) for i in range(20)]\n# Tommy-bar transverse hole through knob (along Y, X=77, Z=20)\n_tommy = cyl(2.5, 34) | rot(90, 0, 0) | move(77, 0, 20)\n\nvise_base = box(120, 64, 10, at=(0, 0, 5))\n  | mat(\"cast-iron\", color=(0.22, 0.24, 0.27), metallic=0.85, roughness=0.6)\n  | add(box(20, 40, 34, at=(-50, 0, 25)))\n  | add(box(22, 36, 26, at=(49, 0, 21)))\n  | cut(_channel)\n  | cut(_cb1)\n  | cut(_cb2)\n  | cut(_cb3)\n  | cut(_cb4)\n  | cut(_bore)\n  | cut(_vg_h)\n  | cut(_vg_v)\n\nsliding_jaw = box(37, 52, 24, at=(3.5, 0, 26))\n  | mat(\"satin-steel\", color=(0.75, 0.78, 0.82), metallic=0.9, roughness=0.35)\n  | add(box(37, 17, 3.7, at=(3.5, -19.5, 12.15)))\n  | add(box(37, 17, 3.7, at=(3.5, 19.5, 12.15)))\n  | cut(_pocket)\n  | cut(_sg_h)\n  | cut(_sg_v)\n\nleadscrew = thread(4, 5, 3.5, 16) | rot(0, 90, 0) | move(13, 0, 20)\n  | mat(\"stainless-steel\", color=(0.85, 0.88, 0.90), metallic=1.0, roughness=0.2)\n\nknurled_knob = cyl(14, 14) | rot(0, 90, 0) | move(77, 0, 20)\n  | mat(\"brass\", color=(0.85, 0.65, 0.25), metallic=1.0, roughness=0.3)\n  | cut(_flutes)\n  | cut(_tommy)\n\nassert clearance(vise_base, sliding_jaw) >= 0.15\nassert clearance(vise_base, leadscrew) >= 0.15\nassert clearance(sliding_jaw, leadscrew) >= 0.15\nassert clearance(leadscrew, knurled_knob) >= 0.15\nassert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)\n",
+          "telemetry": {
+            "wall_seconds": 471.84,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 17,
+            "vision_calls": 2,
+            "input_tokens": 694986,
+            "cache_read_tokens": 655954,
+            "output_tokens": 23137,
+            "total_tokens": 718123
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_6.glb",
+            "threemf": "assets/printable/hermes_task_6.3mf",
+            "render": "assets/renders/hermes_task_6.png",
+            "blueprint": "assets/blueprints/hermes_task_6.svg",
+            "script": "scripts/hermes/task_6.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 7,
+      "tier": 2,
+      "title": "Print-in-Place 5-Knuckle Hinged Rugged EDC Case (120\u00b0 swing_clear)",
+      "short": "PIP Hinged EDC Case",
+      "scene": true,
+      "summary": "2-part flat 180\u00b0 print-in-place waterproof pocket organizer resting on Z=0: 5-knuckle captive hinge, perimeter O-ring groove, 4\u00d7 SD + 4\u00d7 microSD + 4\u00d7 1/4\" hex bit sockets, snap latch, and 120\u00b0 rotational swing_clear contract + .3mf export.",
+      "takeaway": "Both scored 100/100 and proved 120\u00b0 collision-free rotational hinge kinematics via swing_clear while grounded flat on Z=0. Helium centered the front snap-latch housing and added interior lid stiffening ribs + side grip flutes; Hermes's latch tab was slightly offset left (213s vs 464s).",
+      "expected_size_mm": null,
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 60.11,
+          "overall_size_mm": [
+            100.0,
+            157.0,
+            18.6
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 2308,
+          "faces": 4624,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "lower_case",
+              "V": 1162,
+              "F": 2328,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 120398.588,
+              "size": [
+                100.0,
+                82.0,
+                18.0
+              ]
+            },
+            {
+              "name": "upper_lid",
+              "V": 1146,
+              "F": 2296,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 28606.736,
+              "size": [
+                100.0,
+                83.8,
+                18.6
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "upper_lid, lower_case",
+              "status": "CLEAR",
+              "min_dist": 0.3991
+            },
+            {
+              "kind": "swing_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3957
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts": true,
+            "glb_and_3mf": true,
+            "hex_and_slots": true,
+            "grounded_pip": true,
+            "swing_clear_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 288,
+          "script_bytes": 10398,
+          "script_text": "units(\"mm\")\n\n# ==============================================================================\n# Task 7: Print-in-Place Hinged Rugged EDC SD & Hex-Bit Field Case\n# Flat 180 deg open build-plate orientation (Z = 0 grounded)\n# Shared hinge axis along X at (Y = 0, Z = 9 mm)\n# ==============================================================================\n\n# --- Global Parametric Dimensions ---\ncase_w = 100.0\ncase_d = 68.0\ncase_r = 8.0\nlower_h = 18.0\nlid_h = 10.0\n\nhinge_z = 9.0\nhinge_body_gap = 7.0      # Body inner faces at Y = -7.0 (lower) and Y = +7.0 (lid)\nlower_yc = -(hinge_body_gap + case_d / 2)   # -41.0 -> Y in [-75.0, -7.0]\nlid_yc   =  (hinge_body_gap + case_d / 2)   # +41.0 -> Y in [+7.0, +75.0]\n\n# --- 5-Knuckle Print-in-Place Hinge Parameters ---\npin_r = 1.80              # \u00d83.6 mm captive hinge pin on lower_case\ngap_rad = 0.40            # 0.35-0.45 mm radial bore clearance\ngap_ax = 0.40             # 0.35-0.45 mm axial knuckle gap\nbore_r = pin_r + gap_rad  # 2.20 mm bore in upper_lid inner knuckles\nknuckle_r = 4.40          # Outer radius of all 5 knuckles (wall = 2.20 mm)\nknuckle_w = 14.0          # Axial length of each knuckle\nknuckle_pitch = knuckle_w + gap_ax          # 14.40 mm\nhinge_span = 5 * knuckle_w + 4 * gap_ax     # 71.60 mm (X in [-35.8, +35.8])\n\n# --- O-Ring Face Gland Parameters ---\noring_land = 2.2          # Outer land from case perimeter to groove outer edge\noring_w = 1.8             # Groove width\noring_depth = 1.4         # Groove depth from Z = 18.0 down to Z = 16.6\n\n# --- Organizer Pocket Dimensions ---\nsd_l = 25.0\nsd_w = 2.6\nsd_d = 12.0\n\nmsd_l = 12.0\nmsd_w = 1.5\nmsd_d = 8.0\n\nhex_af = 6.7              # 1/4\" driver bit across-flats clearance\nhex_r = (hex_af / 2) / cos(pi / 6)   # ~3.868 mm circumradius (radians!)\nhex_d = 11.0\n\n# --- Helper Profiles ---\ndef case_plan(yc, inset=0.0) = rect2d(case_w - 2*inset, case_d - 2*inset, at=(0, yc)) | fillet2d(max_r(case_r - inset), segs=10)\ndef max_r(r) = r if r > 1.0 else 1.0\n\n# Knuckle geometry extruded in YZ plane along X, centered at x_pos\ndef lower_knuckle_at(x_pos) = (\n    circle2d(knuckle_r, at=(0, hinge_z), segs=40)\n    | union2d([\n        (-0.5, hinge_z + knuckle_r - 0.15),\n        (-hinge_body_gap - 2.0, hinge_z + knuckle_r - 0.15),\n        (-hinge_body_gap - 2.0, 0.2),\n        (-hinge_body_gap + 0.0, 0.2),\n        (-1.5, hinge_z - knuckle_r + 0.35),\n        (0.0, hinge_z - knuckle_r + 0.15)\n    ])\n    | extrude2d(x_pos - knuckle_w/2, x_pos + knuckle_w/2, plane=\"yz\")\n)\n\ndef lid_knuckle_at(x_pos) = (\n    circle2d(knuckle_r, at=(0, hinge_z), segs=40)\n    | union2d([\n        (1.5, hinge_z + knuckle_r - 0.50),\n        (hinge_body_gap, lid_h),\n        (hinge_body_gap + 2.0, lid_h),\n        (hinge_body_gap + 2.0, 0.0),\n        (hinge_body_gap, 0.0),\n        (1.5, hinge_z - knuckle_r + 0.50)\n    ])\n    | cut2d(circle2d(bore_r, at=(0, hinge_z), segs=48))\n    | extrude2d(x_pos - knuckle_w/2, x_pos + knuckle_w/2, plane=\"yz\")\n)\n\n# ==============================================================================\n# PART 1: lower_case (Rugged Matte Olive/Charcoal Polymer, Y < 0)\n# ==============================================================================\n_lower_plan = case_plan(lower_yc, 0.0)\n_lower_body = (\n    _lower_plan\n    | extrude2d(0.0, lower_h)\n    | bevel(\"bottom_rim\", 1.0, segs=2)\n)\n\n# Molded front latch housing boss on -Y wall (protects O-ring land continuity)\n_latch_boss = (\n    rect2d(30.0, 4.0, at=(0, lower_yc - case_d/2 - 0.6))\n    | fillet2d(1.5, segs=6)\n    | extrude2d(0.0, lower_h)\n    | bevel(\"bottom_rim\", 0.8, segs=1)\n)\n_latch_catch_cut = (\n    rect2d(22.0, 3.8, at=(0, lower_yc - case_d/2 - 2.3))\n    | fillet2d(0.8, segs=4)\n    | extrude2d(10.5, 14.8)\n)\n# Chamfered thumb recess below the catch lip\n_latch_thumb_cut = (\n    rect2d(18.0, 2.0, at=(0, lower_yc - case_d/2 - 2.4))\n    | fillet2d(0.8, segs=4)\n    | extrude2d(4.0, 10.6)\n)\n\n# Side anti-slip tactical grip flutes (X flanks & front flanking ribs)\n_side_flutes = [\n    box(2.0, 28.0, 1.4, at=(sx * (case_w/2 + 0.2), lower_yc, zc))\n    for sx in [-1, 1]\n    for zc in [4.5, 8.5, 12.5]\n]\n\n# Outer hinge knuckles (1, 3, 5) + solid \u00d83.6 mm captive hinge pin along X\n_lower_knuckles = [lower_knuckle_at(xc) for xc in [-2*knuckle_pitch, 0.0, 2*knuckle_pitch]]\n_hinge_pin = cyl(pin_r, hinge_span, segs=48, axis=x) | move(0.0, 0.0, hinge_z)\n\n# Perimeter O-ring face groove (width 1.8 mm, depth 1.4 mm at Z = 18.0)\n_oring_outer = case_plan(lower_yc, oring_land)\n_oring_inner = case_plan(lower_yc, oring_land + oring_w)\n_oring_cut = _oring_outer | cut2d(_oring_inner) | extrude2d(lower_h - oring_depth, lower_h + 1.0)\n\n# Shallow top organizer deck border divider grooves (visual zone clarity)\n_deck_dividers = [\n    box(0.9, 48.0, 1.0, at=(-10.0, lower_yc, lower_h - 0.1)),\n    box(0.9, 48.0, 1.0, at=(10.5, lower_yc, lower_h - 0.1))\n]\n\n# 4x full-size SD card slots (25 x 2.6 x 12 mm deep) - Left bay\n_sd_y_rows = [lower_yc + 18.0, lower_yc + 6.0, lower_yc - 6.0, lower_yc - 18.0]\n_sd_slots = [\n    box(sd_l, sd_w, sd_d + 1.0, at=(-26.5, yr, lower_h - sd_d/2 + 0.5))\n    for yr in _sd_y_rows\n]\n# Subtle chamfered top lead-in lips on SD slots (0.6 mm deep)\n_sd_leads = [\n    box(sd_l + 1.0, sd_w + 1.0, 1.2, at=(-26.5, yr, lower_h + 0.0))\n    for yr in _sd_y_rows\n]\n\n# 4x microSD card slots (12 x 1.5 x 8 mm deep) - Center bay\n_msd_slots = [\n    box(msd_l, msd_w, msd_d + 1.0, at=(0.25, yr, lower_h - msd_d/2 + 0.5))\n    for yr in _sd_y_rows\n]\n_msd_leads = [\n    box(msd_l + 0.8, msd_w + 0.8, 1.0, at=(0.25, yr, lower_h + 0.0))\n    for yr in _sd_y_rows\n]\n\n# 4x hexagonal 1/4\" driver bit sockets (6.7 mm AF, 11 mm deep) - Right bay\n_hex_pos = [(20.5, lower_yc + 12.0), (34.5, lower_yc + 12.0), (20.5, lower_yc - 12.0), (34.5, lower_yc - 12.0)]\n_hex_sockets = [\n    regpoly2d(6, hex_r, at=p, rot=0) | extrude2d(lower_h - hex_d, lower_h + 1.5)\n    for p in _hex_pos\n]\n_hex_leads = [\n    regpoly2d(6, hex_r + 0.55, at=p, rot=0) | extrude2d(lower_h - 0.6, lower_h + 1.2)\n    for p in _hex_pos\n]\n\n# Shallow corner recessed bolt/rivet accent dimples on outer sealing corners (outside O-ring)\n# (Omitted inside O-ring land to keep sealing rim 100% pure and clean)\n\nlower_case = (\n    _lower_body\n    | add(_latch_boss)\n    | add(_lower_knuckles)\n    | add(_hinge_pin)\n    | cut(_oring_cut)\n    | cut(_latch_catch_cut)\n    | cut(_latch_thumb_cut)\n    | cut(_side_flutes)\n    | cut(_deck_dividers)\n    | cut(_sd_slots)\n    | cut(_sd_leads)\n    | cut(_msd_slots)\n    | cut(_msd_leads)\n    | cut(_hex_sockets)\n    | cut(_hex_leads)\n    | mat(\"olive_charcoal\", color=(0.24, 0.27, 0.23), metallic=0.0, roughness=0.72)\n)\n\n# ==============================================================================\n# PART 2: upper_lid (Rugged Matte Tactical Orange Polymer, Y > 0)\n# ==============================================================================\n_lid_plan = case_plan(lid_yc, 0.0)\n_lid_body = (\n    _lid_plan\n    | extrude2d(0.0, lid_h)\n)\n\n# Hollowed interior ceiling cavity: 3.0 mm perimeter wall, 3.0 mm base (2.2 mm at exterior recesses)\n_lid_cavity = case_plan(lid_yc, 3.0) | extrude2d(3.0, lid_h + 1.0)\n\n# Interior transverse stiffening ribs inside ceiling cavity (visible in quad top/iso view)\n_lid_inner_ribs = [\n    box(case_w - 7.0, 2.2, 2.0, at=(0.0, lid_yc + dy, 3.9))\n    for dy in [-12.0, 12.0]\n]\n_lid_inner_spine = box(2.2, case_d - 7.0, 2.0, at=(0.0, lid_yc, 3.9))\n\n# Subtle sealing lip ridge around inside rim (mates with O-ring region when closed)\n_lid_rim_groove_accent = (\n    case_plan(lid_yc, 1.4)\n    | cut2d(case_plan(lid_yc, 2.0))\n    | extrude2d(lid_h - 0.5, lid_h + 0.5)\n)\n\n# Exterior raised protective stiffening ribs & recessed nameplate pad on Z = 0 face\n# Channels are cut 0.8 mm deep so the raised rib crests & perimeter stay flat on Z = 0!\n# Resulting roof thickness at recessed channels/nameplate = 3.0 - 0.8 = 2.2 mm!\n_nameplate_recess = (\n    rect2d(46.0, 18.0, at=(0.0, lid_yc))\n    | fillet2d(2.5, segs=6)\n    | extrude2d(-0.5, 0.8)\n)\n_ext_rib_channels = [\n    rect2d(78.0, 5.2, at=(0.0, lid_yc + dy))\n    | fillet2d(1.6, segs=5)\n    | extrude2d(-0.5, 0.8)\n    for dy in [-20.5, -13.5, 13.5, 20.5]\n]\n_ext_side_channels = [\n    rect2d(12.0, 18.0, at=(sx * 33.0, lid_yc))\n    | fillet2d(2.0, segs=5)\n    | extrude2d(-0.5, 0.8)\n    for sx in [-1, 1]\n]\n\n# Tactical side bumper flutes on upper_lid flanks (visible in all quad views)\n_lid_side_flutes = [\n    box(2.0, 28.0, 1.3, at=(sx * (case_w/2 + 0.2), lid_yc, zc))\n    for sx in [-1, 1]\n    for zc in [3.4, 6.6]\n]\n\n# 2 interleaved inner hinge knuckles (knuckles 2, 4)\n_lid_knuckles = [lid_knuckle_at(xc) for xc in [-knuckle_pitch, knuckle_pitch]]\n\n# Front cantilever snap-fit latch tab on +Y outer edge (X = 0)\n_latch_y0 = lid_yc + case_d/2    # +75.0\n_latch_profile = [\n    (_latch_y0 - 2.0, 0.0),\n    (_latch_y0 + 2.8, 0.0),\n    (_latch_y0 + 3.4, 4.0),\n    (_latch_y0 + 3.4, 15.8),\n    (_latch_y0 + 4.4, 17.5),     # finger-pull tab flare\n    (_latch_y0 + 3.0, 18.6),\n    (_latch_y0 + 0.8, 16.5),\n    (_latch_y0 - 0.6, 14.8),     # inward snap-fit barb\n    (_latch_y0 + 1.0, 13.6),\n    (_latch_y0 + 1.0, 10.0),\n    (_latch_y0 - 2.0, 10.0)\n]\n_lid_latch_tab = extrude2d(_latch_profile, -10.0, 10.0, plane=\"yz\")\n_lid_latch_grips = [\n    box(16.0, 1.0, 0.9, at=(0.0, _latch_y0 + 3.4, gz))\n    for gz in [12.0, 13.8, 15.6]\n]\n\nupper_lid = (\n    _lid_body\n    | cut(_lid_cavity)\n    | add(_lid_inner_ribs)\n    | add(_lid_inner_spine)\n    | cut(_nameplate_recess)\n    | cut(_ext_rib_channels)\n    | cut(_ext_side_channels)\n    | cut(_lid_side_flutes)\n    | add(_lid_knuckles)\n    | add(_lid_latch_tab)\n    | add(_lid_latch_grips)\n    | cut(_lid_rim_groove_accent)\n    | mat(\"tactical_orange\", color=(0.86, 0.36, 0.12), metallic=0.0, roughness=0.62)\n)\n\n# ==============================================================================\n# Mandatory Kinematic & Printability Assert Contracts\n# ==============================================================================\nassert grounded(lower_case, z=0, tol=0.05), \"lower_case must rest flat on Z=0\"\nassert grounded(upper_lid, z=0, tol=0.05), \"upper_lid must rest flat on Z=0\"\nassert clearance(upper_lid, lower_case) >= 0.25, \"PIP hinge clearance must be >= 0.25 mm\"\nassert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120), \"upper_lid must swing clear 120 deg upward over lower_case\"\nassert volume(lower_case) > 118000, \"lower_case volume sanity check\"\n",
+          "telemetry": {
+            "wall_seconds": 213.0,
+            "sculta_cli_invocations": 22,
+            "self_corrections": 2,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_7.glb",
+            "threemf": "assets/printable/helium_task_7.3mf",
+            "render": "assets/renders/helium_task_7.png",
+            "blueprint": "assets/blueprints/helium_task_7.svg",
+            "script": "scripts/helium/task_7.sculta"
+          }
+        },
+        "hermes": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 34.07,
+          "overall_size_mm": [
+            100.0,
+            140.5,
+            18.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 1162,
+          "faces": 2332,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "lower_case",
+              "V": 661,
+              "F": 1326,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 108777.594,
+              "size": [
+                100.0,
+                73.0,
+                18.0
+              ]
+            },
+            {
+              "name": "upper_lid",
+              "V": 501,
+              "F": 1006,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 23790.158,
+              "size": [
+                100.0,
+                76.5,
+                13.5
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "upper_lid, lower_case",
+              "status": "CLEAR",
+              "min_dist": 0.3483
+            },
+            {
+              "kind": "swing_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3269
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts": true,
+            "glb_and_3mf": true,
+            "hex_and_slots": true,
+            "grounded_pip": true,
+            "swing_clear_pass": true
+          },
+          "failure_reason": null,
+          "script_lines": 43,
+          "script_bytes": 2552,
+          "script_text": "units(\"mm\")\nlower_case = rect2d(100, 68, at=(0, -34.5)) | fillet2d(8) | extrude2d(0, 18)\n  | cut(box(100, 10, 9.9, z0=8.5, at=(0, -4.5, 0)))\n  | cut(cyl(4.85, 7.2, z0=4.15, rot=(0, 90, 0), at=(-6.6, 0, 0)))\n  | cut(cyl(4.85, 7.2, z0=4.15, rot=(0, 90, 0), at=(6.2, 0, 0)))\n  | add(cyl(4.5, 6, z0=4.5, rot=(0, 90, 0), at=(-13, 0, 0)))\n  | add(cyl(4.5, 6, z0=4.5, rot=(0, 90, 0), at=(-0.2, 0, 0)))\n  | add(cyl(4.5, 6, z0=4.5, rot=(0, 90, 0), at=(12.6, 0, 0)))\n  | add(cyl(1.8, 28, z0=7.2, rot=(0, 90, 0), at=(0, 0, 0)))\n  | cut(rect2d(95, 63, at=(0, -34.5)) | fillet2d(5.5) | extrude2d(16.6, 18.4))\n  | add(rect2d(91.4, 59.4, at=(0, -34.5)) | fillet2d(3.7) | extrude2d(16.0, 18.0))\n  | cut(box(25, 2.6, 12.4, z0=6, at=(-25, -18, 0)))\n  | cut(box(25, 2.6, 12.4, z0=6, at=(25, -18, 0)))\n  | cut(box(25, 2.6, 12.4, z0=6, at=(-25, -30, 0)))\n  | cut(box(25, 2.6, 12.4, z0=6, at=(25, -30, 0)))\n  | cut(box(12, 1.5, 8.4, z0=10, at=(-36, -46, 0)))\n  | cut(box(12, 1.5, 8.4, z0=10, at=(-12, -46, 0)))\n  | cut(box(12, 1.5, 8.4, z0=10, at=(12, -46, 0)))\n  | cut(box(12, 1.5, 8.4, z0=10, at=(36, -46, 0)))\n  | cut(regpoly2d(6, 3.87, at=(-36, -58)) | extrude2d(7, 18.4))\n  | cut(regpoly2d(6, 3.87, at=(-12, -58)) | extrude2d(7, 18.4))\n  | cut(regpoly2d(6, 3.87, at=(12, -58)) | extrude2d(7, 18.4))\n  | cut(regpoly2d(6, 3.87, at=(36, -58)) | extrude2d(7, 18.4))\n  | cut(box(12, 4, 3, z0=10.5, at=(-20, -67, 0)))\n  | mat(\"olive\", color=(0.32, 0.34, 0.22), metallic=0.05, roughness=0.85)\nupper_lid = rect2d(100, 68, at=(0, 34.5)) | fillet2d(8) | extrude2d(0, 10)\n  | cut(cyl(4.85, 7.2, z0=4.15, rot=(0, 90, 0), at=(-13, 0, 0)))\n  | cut(cyl(4.85, 7.2, z0=4.15, rot=(0, 90, 0), at=(-0.2, 0, 0)))\n  | cut(cyl(4.85, 7.2, z0=4.15, rot=(0, 90, 0), at=(12.6, 0, 0)))\n  | add(cyl(4.5, 6, z0=4.5, rot=(0, 90, 0), at=(-6.6, 0, 0)))\n  | add(cyl(4.5, 6, z0=4.5, rot=(0, 90, 0), at=(6.2, 0, 0)))\n  | cut(cyl(2.2, 7.2, z0=6.8, rot=(0, 90, 0), at=(-6.6, 0, 0)))\n  | cut(cyl(2.2, 7.2, z0=6.8, rot=(0, 90, 0), at=(6.2, 0, 0)))\n  | cut(rect2d(92, 60, at=(0, 34.5)) | fillet2d(4) | extrude2d(2.2, 10.4))\n  | cut(box(80, 2, 1.0, z0=-0.2, at=(0, 18, 0)))\n  | cut(box(80, 2, 1.0, z0=-0.2, at=(0, 60, 0)))\n  | cut(box(30, 20, 1.0, z0=-0.2, at=(0, 40, 0)))\n  | add(box(12, 6, 2, z0=5, at=(-20, 69, 0)))\n  | mat(\"orange\", color=(0.85, 0.42, 0.08), metallic=0.05, roughness=0.8)\nassert grounded(lower_case, z=0, tol=0.05)\nassert grounded(upper_lid, z=0, tol=0.05)\nassert clearance(upper_lid, lower_case) >= 0.25\nassert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)\n",
+          "telemetry": {
+            "wall_seconds": 464.04,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 23,
+            "vision_calls": 1,
+            "input_tokens": 1065687,
+            "cache_read_tokens": 1022464,
+            "output_tokens": 34443,
+            "total_tokens": 1100130
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_7.glb",
+            "threemf": "assets/printable/hermes_task_7.3mf",
+            "render": "assets/renders/hermes_task_7.png",
+            "blueprint": "assets/blueprints/hermes_task_7.svg",
+            "script": "scripts/hermes/task_7.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 8,
+      "tier": 2,
+      "title": "Studio Broadcast Condenser Mic & Elastic Shock-Mount Rig",
+      "short": "Studio Mic + Rig",
+      "scene": true,
+      "summary": "Complex 7+ part multi-material visual hero asset (--profile visual): revolved condenser chassis, translucent/emissive cyan status ring, visible gold dual-diaphragm capsule inside open chrome headbasket, XLR pins, conformal-knurled clamp, 3D bezier/sweep elastic cords, and contoured U-yoke.",
+      "takeaway": "The Tier-2 complexity frontier (100 vs 28). Helium delivered a 17-part, 8-material studio broadcast rig across 6 glTF groups (0 lint warnings, 329s). Hermes authored all features in model.sculta but hit max_iterations_reached(35/35) fighting a -0.000001 mm grazing contact on its own elastic-cord clearance assert (497s, auto-rolled back).",
+      "expected_size_mm": null,
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 161.0,
+          "overall_size_mm": [
+            151.0,
+            92.0,
+            246.4
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 28151,
+          "faces": 53687,
+          "part_count": 17,
+          "parts": [
+            {
+              "name": "clamp_sleeve",
+              "V": 3958,
+              "F": 7583,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 27284.702,
+              "size": [
+                65.67,
+                65.67,
+                34.0
+              ]
+            },
+            {
+              "name": "elastic_cords_lower",
+              "V": 3936,
+              "F": 7783,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 2622.113,
+              "size": [
+                80.54,
+                80.54,
+                38.15
+              ]
+            },
+            {
+              "name": "elastic_cords_upper",
+              "V": 3936,
+              "F": 7872,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 2622.113,
+              "size": [
+                80.54,
+                80.54,
+                38.15
+              ]
+            },
+            {
+              "name": "headbasket_grille",
+              "V": 7720,
+              "F": 15520,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 32,
+              "vol": 8649.508,
+              "size": [
+                52.04,
+                50.6,
+                63.4
+              ]
+            },
+            {
+              "name": "internal_capsule",
+              "V": 1667,
+              "F": 3306,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 12,
+              "vol": 9527.386,
+              "size": [
+                32.6,
+                22.0,
+                46.3
+              ]
+            },
+            {
+              "name": "mic_body",
+              "V": 1227,
+              "F": 1588,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 193764.426,
+              "size": [
+                49.6,
+                49.6,
+                115.0
+              ]
+            },
+            {
+              "name": "stand_adapter",
+              "V": 882,
+              "F": 1360,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 13237.82,
+              "size": [
+                32.4,
+                32.4,
+                24.0
+              ]
+            },
+            {
+              "name": "status_ring",
+              "V": 384,
+              "F": 384,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1646.408,
+              "size": [
+                48.84,
+                48.84,
+                4.64
+              ]
+            },
+            {
+              "name": "suspension_frame",
+              "V": 1866,
+              "F": 3277,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 4,
+              "vol": 33952.03,
+              "size": [
+                107.8,
+                92.0,
+                55.2
+              ]
+            },
+            {
+              "name": "switch_controls",
+              "V": 337,
+              "F": 670,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 255.607,
+              "size": [
+                17.6,
+                2.4,
+                9.2
+              ]
+            },
+            {
+              "name": "swivel_yoke",
+              "V": 519,
+              "F": 1038,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 56615.163,
+              "size": [
+                125.0,
+                33.6,
+                97.0
+              ]
+            },
+            {
+              "name": "xlr_connector",
+              "V": 443,
+              "F": 882,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 5159.381,
+              "size": [
+                29.6,
+                29.6,
+                18.0
+              ]
+            },
+            {
+              "name": "xlr_pin_1",
+              "V": 56,
+              "F": 72,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 28.693,
+              "size": [
+                2.36,
+                2.32,
+                7.0
+              ]
+            },
+            {
+              "name": "xlr_pin_2",
+              "V": 56,
+              "F": 72,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 28.693,
+              "size": [
+                2.36,
+                2.32,
+                7.0
+              ]
+            },
+            {
+              "name": "xlr_pin_3",
+              "V": 56,
+              "F": 72,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 28.693,
+              "size": [
+                2.36,
+                2.32,
+                7.0
+              ]
+            },
+            {
+              "name": "yoke_knob_left",
+              "V": 554,
+              "F": 1104,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 5934.824,
+              "size": [
+                13.0,
+                27.02,
+                27.02
+              ]
+            },
+            {
+              "name": "yoke_knob_right",
+              "V": 554,
+              "F": 1104,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 5934.824,
+              "size": [
+                13.0,
+                27.02,
+                27.02
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "mic_body, clamp_sleeve",
+              "status": "CLEAR",
+              "min_dist": 0.1598
+            },
+            {
+              "kind": "clearance",
+              "args": "mic_body, suspension_frame",
+              "status": "CLEAR",
+              "min_dist": 13.3
+            },
+            {
+              "kind": "clearance",
+              "args": "headbasket_grille, internal_capsule",
+              "status": "CLEAR",
+              "min_dist": 5.1154
+            },
+            {
+              "kind": "clearance",
+              "args": "elastic_cords_upper, elastic_cords_lower",
+              "status": "CLEAR",
+              "min_dist": 1.3285
+            }
+          ],
+          "feature_checks": {
+            "seven_plus_parts": true,
+            "gltf_groups": true,
+            "revolve_and_curves": true,
+            "translucent_or_emissive": true,
+            "conformal_detail": true
+          },
+          "failure_reason": null,
+          "script_lines": 338,
+          "script_bytes": 20475,
+          "script_text": "units(\"mm\")\n\n# ==============================================================================\n# Task 8: Studio Broadcast Condenser Microphone & Elastic Shock-Mount Rig\n# Hierarchy:\n#   mic/chassis:    mic_body, status_ring, switch_controls\n#   mic/head:       internal_capsule, headbasket_grille\n#   mic/tail:       xlr_connector, xlr_pins\n#   mount/core:     clamp_sleeve\n#   mount/suspension: suspension_frame, elastic_cords\n#   mount/yoke:     swivel_yoke, yoke_knobs, stand_adapter\n# ==============================================================================\n\n# --- Parametric dimensions (mm) ---\nz_mic_bot     = 68.0\nmic_h         = 115.0\nz_mic_top     = z_mic_bot + mic_h          # 183.0\nr_mic         = 24.0                       # \u00d848 mm body\n\nz_ring_bot    = 155.0\nz_ring_top    = 160.0\n\nz_clamp_bot   = 92.0\nz_clamp_top   = 126.0\nr_clamp_in    = r_mic + 0.16               # 0.16 mm radial clearance (>= 0.08 mm)\nr_clamp_out   = 28.4\n\nz_susp_lo     = 86.0                       # lower suspension ring center\nz_susp_hi     = 132.0                      # upper suspension ring center\nz_pivot       = (z_susp_lo + z_susp_hi) / 2.0  # 109.0\nr_susp_in     = 40.5\nr_susp_out    = 46.0                       # \u00d892 mm outer suspension ring\nh_susp_ring   = 8.0\n\n# --- Helper macros ---\ndef _polar(r, deg, z) = (r * cos(deg * pi / 180.0), r * sin(deg * pi / 180.0), z)\n\ndef _cord_span(r_out, z_out, a0, r_in, z_in, a1, r_cord, bulge=1.6) = sweep(circle2d(r_cord, segs=10), bezier([_polar(r_out, a0, z_out), _polar((r_out * 2.0 + r_in) / 3.0 + bulge, (a0 * 2.0 + a1) / 3.0, (z_out * 2.0 + z_in) / 3.0), _polar((r_out + r_in * 2.0) / 3.0 + bulge * 0.5, (a0 + a1 * 2.0) / 3.0, (z_out + z_in * 2.0) / 3.0), _polar(r_in, a1, z_in)], segs=14), cap=\"round\")\n\n# ==============================================================================\n# 1. MIC CHASSIS: mic_body (contoured revolve + waist groove + switch recess)\n# ==============================================================================\n_mic_profile = [(0.0, z_mic_bot), (15.5, z_mic_bot), (18.0, z_mic_bot + 1.2), (20.6, z_mic_bot + 5.0), (22.2, z_mic_bot + 12.0), (23.4, z_mic_bot + 20.0), (24.0, z_mic_bot + 25.0), (24.0, z_ring_bot - 1.2), (23.5, z_ring_bot - 0.3), (21.8, z_ring_bot + 0.1), (21.8, z_ring_top - 0.1), (23.5, z_ring_top + 0.3), (24.0, z_ring_top + 1.2), (24.0, z_mic_top - 9.0), (24.8, z_mic_top - 7.5), (24.8, z_mic_top - 1.0), (23.8, z_mic_top), (0.0, z_mic_top)]\n\n# Recessed low-cut / pad switch pocket on front (-Y) between upper ring (136) and status_ring (155)\n_sw_pocket = rect2d(18.0, 9.6, at=(0.0, 0.0)) | fillet2d(2.4, segs=6) | extrude2d(-25.6, -21.9, plane=\"xz\") | move(0, 0, 145.5)\n# Bottom XLR recessed cavity\n_xlr_recess = cyl(11.3, 14.0, segs=36, z0=z_mic_bot - 1.0)\n# Subtle vertical grip flutes / decorative side channels near bottom\n_body_chamf_ring = pipe(24.3, 22.8, 0.9, segs=48, z0=z_mic_bot + 21.0)\n\nmic_body = revolve(_mic_profile, segs=64)\n  | cut(_sw_pocket)\n  | cut(_xlr_recess)\n  | mat(\"midnight_enamel\", color=(0.11, 0.13, 0.16), metallic=0.35, roughness=0.34)\n  | smooth(35)\n  | group(\"mic/chassis\")\n\n# ==============================================================================\n# 2. STATUS RING: translucent / softly emissive acrylic LED halo\n# ==============================================================================\n_status_prof = [(21.95, z_ring_bot + 0.18), (24.22, z_ring_bot + 0.18), (24.42, z_ring_bot + 0.85), (24.42, z_ring_top - 0.85), (24.22, z_ring_top - 0.18), (21.95, z_ring_top - 0.18), (21.95, z_ring_bot + 0.18)]\nstatus_ring = revolve(_status_prof, segs=64)\n  | mat(\"cyan_led_acrylic\", color=(0.18, 0.86, 0.98), metallic=0.02, roughness=0.08, transmission=0.72, emissive=(0.10, 0.72, 0.92))\n  | smooth(40)\n  | group(\"mic/chassis\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 3. SWITCH CONTROLS: recessed bezel + two toggle switches (HPF low-cut & -10dB pad)\n# ==============================================================================\n_sw_bezel = (rect2d(17.6, 9.2) | fillet2d(2.2, segs=6)) | cut2d(rect2d(13.6, 5.4) | fillet2d(1.2, segs=4)) | extrude2d(-24.25, -21.95, plane=\"xz\") | move(0, 0, 145.5)\n_sw_left_slot = rect2d(4.4, 3.0, at=(-3.6, 0.0)) | fillet2d(0.8, segs=4) | extrude2d(-22.8, -22.25, plane=\"xz\") | move(0, 0, 145.5)\n_sw_right_slot = rect2d(4.4, 3.0, at=(3.6, 0.0)) | fillet2d(0.8, segs=4) | extrude2d(-22.8, -22.25, plane=\"xz\") | move(0, 0, 145.5)\n_sw_toggle_l = box(1.8, 2.2, 3.0, at=(-4.2, -22.95, 145.5)) | bevel(\"sharp\", 0.3, segs=2)\n_sw_toggle_r = box(1.8, 2.2, 3.0, at=(3.0, -22.95, 145.5)) | bevel(\"sharp\", 0.3, segs=2)\n_sw_plate = rect2d(14.8, 6.4) | fillet2d(1.2, segs=4) | extrude2d(-22.45, -21.85, plane=\"xz\") | move(0, 0, 145.5)\n\nswitch_controls = _sw_bezel\n  | add(_sw_plate)\n  | cut(_sw_left_slot)\n  | cut(_sw_right_slot)\n  | add(_sw_toggle_l)\n  | add(_sw_toggle_r)\n  | mat(\"satin_chrome\", color=(0.84, 0.86, 0.89), metallic=0.92, roughness=0.20)\n  | smooth(28)\n  | group(\"mic/chassis\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 4. INTERNAL CAPSULE: dual-diaphragm polished brass/gold condenser capsule\n# ==============================================================================\n_cap_z = 213.0\n_cap_r = 16.0\n# Mounting base & post rising from mic_body top (z = 183.0)\n_cap_base = revolve([(0.0, z_mic_top), (11.0, z_mic_top), (11.0, z_mic_top + 2.6), (6.2, z_mic_top + 4.4), (4.4, z_mic_top + 6.5), (3.6, _cap_z - _cap_r + 1.5), (0.0, _cap_z - _cap_r + 1.5)], segs=36)\n# Saddle cradle yoke holding capsule bottom\n_cap_saddle = box(12.0, 7.6, 5.5, at=(0, 0, _cap_z - _cap_r + 0.5)) | bevel(\"sharp\", 0.8, segs=2)\n# Capsule outer clamping ring & dual gold diaphragms (axis along Y, centered cleanly at y=0, facing -Y/+Y)\n_cap_body = cyl(_cap_r, 9.2, segs=48, axis=\"y\") | move(0, 0, _cap_z)\n_cap_groove_f = pipe(_cap_r - 1.6, _cap_r - 3.0, 1.1, segs=48) | rot(90, 0, 0) | move(0, -4.1, _cap_z)\n_cap_groove_b = pipe(_cap_r - 1.6, _cap_r - 3.0, 1.1, segs=48) | rot(90, 0, 0) | move(0, 4.1, _cap_z)\n# Center electrode rings & terminal buttons on both sides\n_cap_el_f = cyl(5.6, 1.4, segs=32, axis=\"y\") | move(0, -4.6, _cap_z)\n_cap_el_b = cyl(5.6, 1.4, segs=32, axis=\"y\") | move(0, 4.6, _cap_z)\n_cap_screws_f = [cyl(0.95, 1.2, segs=12, axis=\"y\") | move((_cap_r - 2.3) * cos(i * 60.0 * pi / 180.0), -4.6, _cap_z + (_cap_r - 2.3) * sin(i * 60.0 * pi / 180.0)) for i in range(6)]\n_cap_screws_b = [cyl(0.95, 1.2, segs=12, axis=\"y\") | move((_cap_r - 2.3) * cos(i * 60.0 * pi / 180.0), 4.6, _cap_z + (_cap_r - 2.3) * sin(i * 60.0 * pi / 180.0)) for i in range(6)]\n# Center brass terminal stud\n_cap_pin_f = cyl(1.4, 2.2, segs=16, axis=\"y\") | move(0, -5.2, _cap_z)\n_cap_pin_b = cyl(1.4, 2.2, segs=16, axis=\"y\") | move(0, 5.2, _cap_z)\n# Side insulating ring detail (brass lip)\n_cap_rim_f = pipe(_cap_r + 0.3, _cap_r - 1.4, 1.8, segs=48) | rot(90, 0, 0) | move(0, -3.5, _cap_z)\n_cap_rim_b = pipe(_cap_r + 0.3, _cap_r - 1.4, 1.8, segs=48) | rot(90, 0, 0) | move(0, 3.5, _cap_z)\n\ninternal_capsule = _cap_base\n  | add(_cap_saddle)\n  | add(_cap_body)\n  | cut(_cap_groove_f)\n  | cut(_cap_groove_b)\n  | add(_cap_rim_f)\n  | add(_cap_rim_b)\n  | add(_cap_el_f)\n  | add(_cap_el_b)\n  | add(_cap_pin_f)\n  | add(_cap_pin_b)\n  | add(_cap_screws_f)\n  | add(_cap_screws_b)\n  | mat(\"polished_gold\", color=(0.95, 0.76, 0.28), metallic=0.97, roughness=0.13)\n  | smooth(35)\n  | group(\"mic/head\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 5. HEADBASKET GRILLE: open domed studio cage (clear sightlines to gold capsule)\n# ==============================================================================\n_hb_base = revolve([(21.4, z_mic_top), (25.1, z_mic_top), (25.3, z_mic_top + 4.8), (24.6, z_mic_top + 6.4), (22.2, z_mic_top + 6.4), (21.4, z_mic_top + 4.8), (21.4, z_mic_top)], segs=64)\n\n# 12 slender curved radial ribs rising from z=189 to domed crown at z=244.5\ndef _hb_rib_path(deg) = bezier([_polar(23.7, deg, 188.6), _polar(24.1, deg, 206.0), _polar(24.0, deg, 224.0), _polar(19.2, deg, 237.8), _polar(9.2, deg, 243.8)], segs=22)\n\n# Skip angles near +/-90 deg? No, ribs at 15, 45, 75... leave center -Y (270 deg) completely open!\n_hb_ribs = [sweep(circle2d(1.05, segs=10), _hb_rib_path(15.0 + i * 30.0), cap=\"round\") for i in range(12)]\n\n# Two classic side spine rails along X (0 deg and 180 deg)\ndef _hb_spine_path(deg) = bezier([_polar(24.1, deg, 188.2), _polar(24.5, deg, 208.0), _polar(24.4, deg, 226.0), _polar(19.6, deg, 239.2), _polar(9.0, deg, 244.4)], segs=24)\n\n_hb_spines = [sweep(rect2d(2.3, 3.6) | fillet2d(0.7, segs=4), _hb_spine_path(deg), cap=\"flat\") for deg in [0.0, 180.0]]\n\n# Horizontal hoop rings (3 open hoops leaving wide sightlines around capsule center z=213)\n_hb_hoop_lo = torus(23.85, 1.05, segs=64, rings=14) | move(0, 0, 198.5)\n_hb_hoop_mid = torus(23.95, 0.95, segs=64, rings=14) | move(0, 0, 227.5)\n_hb_hoop_hi = torus(17.85, 1.05, segs=56, rings=14) | move(0, 0, 238.2)\n# Top domed cap medallion closing the crown ribs\n_hb_crown = revolve([(0.0, 242.6), (9.6, 242.6), (10.0, 243.4), (9.4, 244.8), (5.0, 246.0), (0.0, 246.4)], segs=48)\n\nheadbasket_grille = _hb_base\n  | add(_hb_ribs)\n  | add(_hb_spines)\n  | add(_hb_hoop_lo)\n  | add(_hb_hoop_mid)\n  | add(_hb_hoop_hi)\n  | add(_hb_crown)\n  | mat(\"satin_nickel\", color=(0.76, 0.75, 0.72), metallic=0.92, roughness=0.25)\n  | smooth(35)\n  | group(\"mic/head\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 6. XLR-3M CONNECTOR: recessed bottom barrel + insulator + 3 gold contact pins\n# ==============================================================================\n_xlr_shell = revolve([(9.1, 52.0), (11.1, 52.0), (11.2, 53.0), (11.2, 68.5), (14.8, 68.5), (14.8, 70.0), (9.1, 70.0), (9.1, 52.0)], segs=48)\n# Small front keyway notch on bottom lip\n_xlr_keyway = box(2.4, 2.2, 4.0, at=(0.0, -9.8, 53.5))\n# Dark recessed insert cylinder inside barrel (welded into _xlr_shell ri=9.1)\n_xlr_insert = cyl(9.35, 9.0, segs=36, z0=59.5)\n\nxlr_connector = _xlr_shell\n  | cut(_xlr_keyway)\n  | add(_xlr_insert)\n  | mat(\"satin_chrome\", color=(0.72, 0.74, 0.78), metallic=0.88, roughness=0.26)\n  | smooth(30)\n  | group(\"mic/tail\")\n  | intent(\"seated\")\n\n# 3 gold-plated XLR-3 contact pins in standard triangular pattern (separate named shells for clean topology)\n_xlr_pin_prof = [(0.0, 53.2), (0.65, 53.2), (1.18, 54.0), (1.18, 60.2), (0.0, 60.2)]\nxlr_pin_1 = revolve(_xlr_pin_prof, segs=18) | move(-4.2, 2.4, 0.0) | mat(\"polished_gold\", color=(0.95, 0.76, 0.28), metallic=0.97, roughness=0.13) | smooth(30) | group(\"mic/tail\") | intent(\"seated\")\nxlr_pin_2 = revolve(_xlr_pin_prof, segs=18) | move(4.2, 2.4, 0.0) | mat(\"polished_gold\", color=(0.95, 0.76, 0.28), metallic=0.97, roughness=0.13) | smooth(30) | group(\"mic/tail\") | intent(\"seated\")\nxlr_pin_3 = revolve(_xlr_pin_prof, segs=18) | move(0.0, -4.4, 0.0) | mat(\"polished_gold\", color=(0.95, 0.76, 0.28), metallic=0.97, roughness=0.13) | smooth(30) | group(\"mic/tail\") | intent(\"seated\")\n\n# ==============================================================================\n# 7. CLAMP SLEEVE: shock-mount collar with conformal knurling via map_surface()\n# ==============================================================================\n_clamp_prof = [(r_clamp_in, z_clamp_bot), (r_clamp_out + 0.9, z_clamp_bot), (r_clamp_out + 1.2, z_clamp_bot + 1.6), (r_clamp_out + 0.6, z_clamp_bot + 4.2), (r_clamp_out, z_clamp_bot + 5.2), (r_clamp_out, z_clamp_top - 5.2), (r_clamp_out + 0.6, z_clamp_top - 4.2), (r_clamp_out + 1.2, z_clamp_top - 1.6), (r_clamp_out + 0.9, z_clamp_top), (r_clamp_in, z_clamp_top), (r_clamp_in, z_clamp_bot)]\n_clamp_base = revolve(_clamp_prof, segs=64)\n\n# Conformal vertical grip ribs wrapped cleanly around the clamp waist using map_surface(..., mode=\"wrap\")\n# Note: in wrap mode around axis=\"z\", local X wraps circumferentially, local Y runs along Z, and local Z maps radially outward.\n_clamp_wrap_ref = cyl(r_clamp_out, z_clamp_top - z_clamp_bot - 10.4, segs=64, z0=z_clamp_bot + 5.2)\n_rib_strip = [box(1.75, 17.6, 2.1, at=((i - 11.5) * 7.2, 0.0, 0.0)) for i in range(24)]\n_knurl_band = _rib_strip | map_surface(_clamp_wrap_ref, mode=\"wrap\", axis=\"z\", offset=-0.65, anchor=\"base\", span=350)\n\n# 6 upper & 6 lower shock-cord anchor lugs at phase 45, 105, 165, 225, 285, 345 deg (lower) and 15, 75, 135, 195, 255, 315 deg (upper)\n_lug_angles_lo = [45.0 + i * 60.0 for i in range(6)]\n_lug_angles_hi = [15.0 + i * 60.0 for i in range(6)]\n\ndef _clamp_lug(deg, zz) = (box(4.8, 3.6, 4.4) | bevel(\"sharp\", 0.7, segs=2) | add(cyl(1.6, 5.2, segs=16, axis=\"y\") | move(2.2, -2.6, 0.0))) | move(r_clamp_out + 0.4, 0.0, zz) | rot(0, 0, deg)\n\n_clamp_lugs_lo = [_clamp_lug(a, 96.5) for a in _lug_angles_lo]\n_clamp_lugs_hi = [_clamp_lug(a, 121.5) for a in _lug_angles_hi]\n\nclamp_sleeve = _clamp_base\n  | add(_knurl_band)\n  | add(_clamp_lugs_lo)\n  | add(_clamp_lugs_hi)\n  | mat(\"gunmetal_anodized\", color=(0.22, 0.24, 0.28), metallic=0.84, roughness=0.32)\n  | smooth(30)\n  | group(\"mount/core\")\n\n# ==============================================================================\n# 8. SUSPENSION FRAME: dual \u00d892 mm rings, bridge struts, pivot hubs & eyelets\n# ==============================================================================\ndef _outer_ring(zc) = revolve([(r_susp_in, zc - h_susp_ring / 2.0), (r_susp_out - 0.8, zc - h_susp_ring / 2.0), (r_susp_out, zc - h_susp_ring / 2.0 + 1.0), (r_susp_out, zc + h_susp_ring / 2.0 - 1.0), (r_susp_out - 0.8, zc + h_susp_ring / 2.0), (r_susp_in, zc + h_susp_ring / 2.0), (r_susp_in, zc - h_susp_ring / 2.0)], segs=72)\n\n_ring_lo = _outer_ring(z_susp_lo)\n_ring_hi = _outer_ring(z_susp_hi)\n\n# Vertical side bridge struts at +/-X connecting both outer rings + pivot bearing bosses\n_bridge_r = rect2d(16.0, z_susp_hi - z_susp_lo + h_susp_ring) | fillet2d(2.8, segs=6) | extrude2d(r_susp_out - 3.6, r_susp_out + 1.2, plane=\"yz\") | move(0, 0, z_pivot)\n_bridge_l = _bridge_r | mirror(x)\n# Side pivot axle pins (centered symmetrically at +/-49.5, engaging swivel_yoke inner wall at x = +/-53.5)\n_hub_r = cyl(7.2, 8.8, segs=32, axis=\"x\") | move(49.5, 0.0, z_pivot)\n_hub_l = _hub_r | mirror(x)\n\n# Two subtle rear/front quarter vertical stiffening ribs at +90 deg (back) for visual balance\n_rear_strut = box(4.2, 4.6, z_susp_hi - z_susp_lo, at=(0.0, r_susp_out - 2.3, z_pivot)) | bevel(\"sharp\", 0.6, segs=2)\n\n# Cord anchor eyelet tabs on inner faces of upper & lower rings\ndef _ring_eyelet(deg, zz) = (cyl(2.6, 5.2, segs=16, axis=\"z\") | move(0, 0, -2.6) | add(box(4.6, 4.4, 5.2, at=(2.1, 0, 0)))) | move(r_susp_in - 0.6, 0.0, zz) | rot(0, 0, deg)\n_eyelets_hi = [_ring_eyelet(a, z_susp_hi) for a in _lug_angles_hi]\n_eyelets_lo = [_ring_eyelet(a, z_susp_lo) for a in _lug_angles_lo]\n\nsuspension_frame = _ring_lo\n  | add(_ring_hi)\n  | add(_bridge_r)\n  | add(_bridge_l)\n  | add(_hub_r)\n  | add(_hub_l)\n  | add(_rear_strut)\n  | add(_eyelets_hi)\n  | add(_eyelets_lo)\n  | mat(\"gunmetal_anodized\", color=(0.22, 0.24, 0.28), metallic=0.84, roughness=0.32)\n  | smooth(30)\n  | group(\"mount/suspension\")\n\n# ==============================================================================\n# 9. ELASTIC CORDS: 3D bezier + sweep zig-zag elastomer suspension cradle\n#    Set A: upper ring (15,75,...,315) <-> lower clamp lug (45,105,...,345)\n#    Set B: lower ring (45,105,...,345) <-> upper clamp lug (75,135,...,375)\n# ==============================================================================\n_r_cord_outer = r_susp_in - 0.2\n_r_cord_inner = r_clamp_out + 2.2\n_r_cord       = 1.35\n\n_cords_a1 = [_cord_span(_r_cord_outer, z_susp_hi, 15.0 + i * 60.0, _r_cord_inner, 96.5, 45.0 + i * 60.0, _r_cord, 1.3) for i in range(6)]\n_cords_a2 = [_cord_span(_r_cord_outer, z_susp_hi, 75.0 + i * 60.0, _r_cord_inner, 96.5, 45.0 + i * 60.0, _r_cord, 1.3) for i in range(6)]\n\n_cords_b1 = [_cord_span(_r_cord_outer, z_susp_lo, 45.0 + i * 60.0, _r_cord_inner, 121.5, 75.0 + i * 60.0, _r_cord, 1.3) for i in range(6)]\n_cords_b2 = [_cord_span(_r_cord_outer, z_susp_lo, 45.0 + i * 60.0, _r_cord_inner, 121.5, 15.0 + i * 60.0, _r_cord, 1.3) for i in range(6)]\n\nelastic_cords_upper = union(_cords_a1 + _cords_a2)\n  | mat(\"shock_elastomer\", color=(0.72, 0.16, 0.13), metallic=0.02, roughness=0.76)\n  | smooth(35)\n  | group(\"mount/suspension\")\n  | intent(\"seated\")\n\nelastic_cords_lower = union(_cords_b1 + _cords_b2)\n  | mat(\"shock_elastomer\", color=(0.72, 0.16, 0.13), metallic=0.02, roughness=0.76)\n  | smooth(35)\n  | group(\"mount/suspension\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 10. SWIVEL YOKE: contoured U-bracket (fillet2d + extrude2d)\n# ==============================================================================\n_yoke_outer_2d = [(-18.0, 24.0, 3.0), (18.0, 24.0, 3.0), (60.5, 38.0, 18.0), (62.5, 121.0, 10.5), (53.5, 121.0, 0.5), (53.5, 46.5, 13.0), (14.0, 35.5, 4.0), (-14.0, 35.5, 4.0), (-53.5, 46.5, 13.0), (-53.5, 121.0, 0.5), (-62.5, 121.0, 10.5), (-60.5, 38.0, 18.0)]\n\n_yoke_main = fillet2d(_yoke_outer_2d, segs=8, closed=true) | extrude2d(-11.0, 11.0, plane=\"xz\")\n# Rounded top pivot bosses matching hub cylinder at z_pivot = 109 (symmetric across x=0)\n_yoke_boss_r = cyl(11.0, 9.0, segs=36, axis=\"x\") | move(58.0, 0.0, z_pivot)\n_yoke_boss_l = _yoke_boss_r | mirror(x)\n# Bottom mounting boss collar receiving stand_adapter\n_yoke_base_pad = cyl(16.8, 4.5, segs=48, z0=24.0)\n# Axle through-holes\n_yoke_bore = cyl(4.6, 132.0, segs=24, axis=\"x\") | move(-66.0, 0.0, z_pivot)\n\nswivel_yoke = _yoke_main\n  | add(_yoke_boss_r)\n  | add(_yoke_boss_l)\n  | add(_yoke_base_pad)\n  | cut(_yoke_bore)\n  | mat(\"slate_metal\", color=(0.17, 0.19, 0.22), metallic=0.80, roughness=0.36)\n  | smooth(30)\n  | group(\"mount/yoke\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# 11. YOKE KNOBS: dual side locking thumbwheels with radial grip notches + copper-bronze accent\n# ==============================================================================\ndef _make_knob(side) = revolve([(0.0, 0.0), (8.6, 0.0), (8.6, 2.2), (12.8, 2.8), (13.6, 4.0), (13.6, 10.6), (12.6, 11.8), (9.0, 12.2), (7.8, 13.0), (0.0, 13.0)], segs=48) | cut([cyl(1.4, 10.0, segs=12, z0=2.2) | move(13.7 * cos(i * 30.0 * pi / 180.0), 13.7 * sin(i * 30.0 * pi / 180.0), 0.0) for i in range(12)]) | rot(0, side * 90.0, 0) | move(side * 62.5, 0.0, z_pivot)\n\nyoke_knob_right = _make_knob(1.0) | mat(\"copper_bronze\", color=(0.82, 0.50, 0.26), metallic=0.92, roughness=0.22) | smooth(32) | group(\"mount/yoke\") | intent(\"seated\")\nyoke_knob_left = _make_knob(-1.0) | mat(\"copper_bronze\", color=(0.82, 0.50, 0.26), metallic=0.92, roughness=0.22) | smooth(32) | group(\"mount/yoke\") | intent(\"seated\")\n\n# ==============================================================================\n# 12. STAND ADAPTER: bottom knurled threaded adapter grounded at z = 0\n# ==============================================================================\n_adapter_prof = [(0.0, 12.5), (7.9, 12.5), (7.9, 0.0), (13.6, 0.0), (15.2, 1.4), (15.2, 13.2), (13.6, 14.8), (12.6, 15.8), (12.6, 20.8), (15.8, 22.0), (16.2, 24.0), (0.0, 24.0)]\n_adapter_flutes = [box(1.5, 1.6, 10.6, at=(15.4, 0.0, 7.3)) | rot(0, 0, i * 15.0) for i in range(24)]\n\nstand_adapter = revolve(_adapter_prof, segs=64)\n  | cut(_adapter_flutes)\n  | mat(\"brushed_steel\", color=(0.64, 0.66, 0.70), metallic=0.90, roughness=0.28)\n  | smooth(30)\n  | group(\"mount/yoke\")\n  | intent(\"seated\")\n\n# ==============================================================================\n# ASSERTION CONTRACTS\n# ==============================================================================\nassert grounded(stand_adapter, z=0.0, tol=0.05), \"stand_adapter must sit on z=0\"\nassert clearance(mic_body, clamp_sleeve) >= 0.08, \"clamp_sleeve needs >= 0.08 mm radial clearance around mic_body\"\nassert clearance(mic_body, suspension_frame) >= 12.0, \"mic_body must have generous clearance inside outer suspension rings\"\nassert clearance(headbasket_grille, internal_capsule) >= 1.0, \"internal_capsule must clear headbasket_grille\"\nassert clearance(elastic_cords_upper, elastic_cords_lower) >= 0.5, \"upper and lower zig-zag elastomer cord sets must clear each other\"\nassert size_z(mic_body) >= 114.5, \"mic_body height >= 114.5 mm\"\nassert size_z(mic_body) <= 115.5, \"mic_body height <= 115.5 mm\"\nassert size_y(suspension_frame) >= 91.5, \"suspension_frame outer diameter >= 91.5 mm\"\n",
+          "telemetry": {
+            "wall_seconds": 329.0,
+            "sculta_cli_invocations": 23,
+            "self_corrections": 8,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_8.glb",
+            "threemf": null,
+            "render": "assets/renders/helium_task_8.png",
+            "blueprint": "assets/blueprints/helium_task_8.svg",
+            "script": "scripts/helium/task_8.sculta"
+          }
+        },
+        "hermes": {
+          "score": 28,
+          "eval_rc": 3,
+          "all_wt": false,
+          "lint_warnings": 0,
+          "eval_ms": null,
+          "overall_size_mm": null,
+          "max_dim_err_mm": null,
+          "vertices": 0,
+          "faces": 0,
+          "part_count": 0,
+          "parts": [],
+          "cylinder_count": 0,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "seven_plus_parts": false,
+            "gltf_groups": true,
+            "revolve_and_curves": true,
+            "translucent_or_emissive": true,
+            "conformal_detail": true
+          },
+          "failure_reason": "max_iterations_reached(35/35): ERR: line 68: invariant violation on 'assert': cords vs clamp clearance (expected -0.000001 >= 0.080000 (delta=-0.080001)) (auto-rolled back)",
+          "script_lines": 72,
+          "script_bytes": 6532,
+          "script_text": "units(\"mm\")\n# Studio Broadcast Condenser Microphone & Elastic Shock-Mount Rig\n# Mic body: contoured revolve with waist groove and recessed top well for capsule.\nmic_body = revolve([(0, 0), (18, 0), (23, 4), (24, 10), (24, 70), (23.5, 85), (21.5, 88), (23.5, 92), (23, 105), (17, 115), (12, 113), (12, 88), (0, 88)], segs=64) | move(0, 0, 90) | cut(box(4, 6, 3), at=(24, 0, 110)) | mat(\"midnight_enamel\", color=(0.08, 0.09, 0.12), metallic=0.35, roughness=0.45) | group(\"mic/chassis\")\n\n# Translucent emissive LED halo ring around waist groove.\nstatus_ring = revolve([(24.2, 176), (28.5, 176), (28.5, 181), (24.2, 181), (24.2, 176)], segs=64) | mat(\"cyan_acrylic\", color=(0.1, 0.85, 1.0), metallic=0.0, roughness=0.2, transmission=0.85, emissive=(0.0, 0.7, 0.9)) | group(\"mic/chassis\")\n\n# Internal brass capsule on a post inside the headbasket well.\ninternal_capsule = cyl(4, 10, z0=179) | add(cyl(11, 22, z0=188)) | add(cone(11, 6, 6, z0=209)) | mat(\"brass\", color=(0.85, 0.62, 0.22), metallic=0.95, roughness=0.25) | group(\"mic/head\")\n\n# Headbasket grille: base ring + 12 radial ribs + 3 hoops, fused into one part.\n_gr_base = pipe(27, 24.5, 10, z0=190)\n_r0 = box(4, 2, 32) | rot(0, 0, 0) | move(26.0, 0.0, 214)\n_r1 = box(4, 2, 32) | rot(0, 0, 30) | move(22.52, 13.0, 214)\n_r2 = box(4, 2, 32) | rot(0, 0, 60) | move(13.0, 22.52, 214)\n_r3 = box(4, 2, 32) | rot(0, 0, 90) | move(0.0, 26.0, 214)\n_r4 = box(4, 2, 32) | rot(0, 0, 120) | move(-13.0, 22.52, 214)\n_r5 = box(4, 2, 32) | rot(0, 0, 150) | move(-22.52, 13.0, 214)\n_r6 = box(4, 2, 32) | rot(0, 0, 180) | move(-26.0, 0.0, 214)\n_r7 = box(4, 2, 32) | rot(0, 0, 210) | move(-22.52, -13.0, 214)\n_r8 = box(4, 2, 32) | rot(0, 0, 240) | move(-13.0, -22.52, 214)\n_r9 = box(4, 2, 32) | rot(0, 0, 270) | move(0.0, -26.0, 214)\n_r10 = box(4, 2, 32) | rot(0, 0, 300) | move(13.0, -22.52, 214)\n_r11 = box(4, 2, 32) | rot(0, 0, 330) | move(22.52, -13.0, 214)\nheadbasket_grille = _gr_base | add(_r0) | add(_r1) | add(_r2) | add(_r3) | add(_r4) | add(_r5) | add(_r6) | add(_r7) | add(_r8) | add(_r9) | add(_r10) | add(_r11) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 208)) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 220)) | add(torus(26.5, 2, segs=64, rings=16), at=(0, 0, 230)) | mat(\"satin_nickel\", color=(0.75, 0.77, 0.8), metallic=0.95, roughness=0.35) | group(\"mic/head\")\n\n# Bottom XLR-3M connector barrel with recessed socket.\nxlr_connector = cyl(16, 19.5, z0=70) | add(cyl(19, 3.5, z0=86)) | cut(cyl(11, 14, z0=76)) | mat(\"dark_metal\", color=(0.2, 0.2, 0.23), metallic=0.85, roughness=0.35) | group(\"mic/tail\")\n\n# Three gold-plated pins on a common base inside the socket.\nxlr_pins = cyl(6, 2, z0=77) | add(cyl(1.5, 7, z0=78), at=(4.5, 0, 0)) | add(cyl(1.5, 7, z0=78), at=(-2.25, 3.9, 0)) | add(cyl(1.5, 7, z0=78), at=(-2.25, -3.9, 0)) | mat(\"gold_pins\", color=(0.95, 0.75, 0.25), metallic=1.0, roughness=0.2) | group(\"mic/tail\")\n\n# Shock-mount clamp sleeve with conformal map_surface knurling (8 ribs).\n_sleeve_base = pipe(30, 25.2, 30, z0=118)\n_k0 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=0)\n_k1 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=45)\n_k2 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=90)\n_k3 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=135)\n_k4 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=180)\n_k5 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=225)\n_k6 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=270)\n_k7 = box(4, 2, 5) | map_surface(_sleeve_base, mode=\"wrap\", offset=0.0, angle=315)\nclamp_sleeve = _sleeve_base | add(_k0) | add(_k1) | add(_k2) | add(_k3) | add(_k4) | add(_k5) | add(_k6) | add(_k7) | mat(\"rubber_sleeve\", color=(0.12, 0.14, 0.18), metallic=0.1, roughness=0.85) | group(\"mount/core\")\n\n# Dual outer suspension rings (diameter 92 mm) joined by a back bridge.\nsuspension_frame = torus(46, 3, segs=64, rings=16) | move(0, 0, 95) | add(torus(46, 3, segs=64, rings=16), at=(0, 0, 185)) | add(box(6, 6, 90), at=(0, -46, 140)) | mat(\"anodized_orange\", color=(0.85, 0.25, 0.1), metallic=0.3, roughness=0.4) | group(\"mount/suspension\")\n\n# Elastic cords: one continuous chain of 8 bezier tube segments, zig-zagging\n# between the two rings and the clamp sleeve.\n_c0 = tube(bezier([(41.0, 0.0, 189), (37.17, 8.97, 158.5), (29.44, 17.0, 128)], segs=24), r=2.2)\n_c1 = tube(bezier([(29.44, 17.0, 128), (22.97, 29.34, 109.5), (14.02, 38.53, 91)], segs=24), r=2.2)\n_c2 = tube(bezier([(14.02, 38.53, 91), (1.26, 37.24, 117.5), (-11.63, 31.95, 144)], segs=24), r=2.2)\n_c3 = tube(bezier([(-11.63, 31.95, 144), (-24.9, 27.71, 166.5), (-35.51, 20.5, 189)], segs=24), r=2.2)\n_c4 = tube(bezier([(-35.51, 20.5, 189), (-36.45, 7.71, 158.5), (-33.48, -5.9, 128)], segs=24), r=2.2)\n_c5 = tube(bezier([(-33.48, -5.9, 128), (-31.62, -19.71, 109.5), (-26.35, -31.41, 91)], segs=24), r=2.2)\n_c6 = tube(bezier([(-26.35, -31.41, 91), (-13.92, -34.56, 117.5), (0.0, -34.0, 144)], segs=24), r=2.2)\n_c7 = tube(bezier([(0.0, -34.0, 144), (13.92, -34.56, 166.5), (26.35, -31.41, 189)], segs=24), r=2.2)\nelastic_cords = _c0 | add(_c1) | add(_c2) | add(_c3) | add(_c4) | add(_c5) | add(_c6) | add(_c7) | mat(\"elastomer\", color=(0.65, 0.1, 0.35), metallic=0.0, roughness=0.9) | group(\"mount/suspension\")\n\n# U-shaped swivel yoke (fillet2d + extrude2d, plane xz) with thumbwheel\n# knobs and a stepped stand-mount adapter.\nswivel_yoke = fillet2d([(-60, 130), (-60, 22), (60, 22), (60, 130), (50, 130), (50, 34), (-50, 34), (-50, 130)], r=6, closed=true) | extrude2d(-5, 5, plane=\"xz\") | add(cyl(13, 16, z0=8)) | add(cyl(9, 6, z0=4)) | add(cyl(10, 8) | rot(90, 0, 0) | move(55, 7, 110)) | add(cyl(10, 8) | rot(90, 0, 0) | move(-55, 7, 110)) | mat(\"yoke_black\", color=(0.1, 0.1, 0.11), metallic=0.6, roughness=0.5) | group(\"mount/suspension\")\n\nassert clearance(clamp_sleeve, mic_body) >= 0.08, \"clamp clearance\"\nassert clearance(status_ring, mic_body) >= 0.08, \"status ring clearance\"\nassert clearance(suspension_frame, mic_body) >= 0.08, \"suspension clearance\"\nassert clearance(elastic_cords, clamp_sleeve) >= 0.08, \"cords vs clamp clearance\"\nassert clearance(elastic_cords, mic_body) >= 0.08, \"cords vs mic clearance\"\nassert clearance(swivel_yoke, suspension_frame) >= 0.08, \"yoke vs suspension clearance\"\nassert clearance(headbasket_grille, internal_capsule) >= 0.08, \"grille vs capsule clearance\"\nassert clearance(xlr_pins, xlr_connector) >= 0.08, \"pins vs connector clearance\"\n",
+          "telemetry": {
+            "wall_seconds": 497.29,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 35,
+            "vision_calls": 0,
+            "input_tokens": 2360669,
+            "cache_read_tokens": 2302473,
+            "output_tokens": 47897,
+            "total_tokens": 2408566
+          },
+          "files": {
+            "glb": null,
+            "threemf": null,
+            "render": null,
+            "blueprint": null,
+            "script": "scripts/hermes/task_8.sculta"
+          }
+        }
+      }
     }
   ],
   "summary": {
-    "helium_avg_score": 100.0,
-    "hermes_avg_score": 96.25,
-    "helium_total_wall_s": 271.0,
-    "hermes_total_wall_s": 667.34,
-    "speedup_ratio": 2.46,
-    "hermes_total_input_tokens": 1454412,
-    "hermes_total_cache_read_tokens": 1345746,
-    "hermes_cache_hit_pct": 92.5,
-    "hermes_total_output_tokens": 26378,
-    "hermes_total_api_calls": 55,
-    "hermes_total_vision_calls": 2
+    "all": {
+      "count": 8,
+      "helium_avg_score": 100.0,
+      "hermes_avg_score": 89.12,
+      "helium_pass": 8,
+      "hermes_pass": 7,
+      "helium_total_wall_s": 1126.0,
+      "hermes_total_wall_s": 2498.8,
+      "speedup_ratio": 2.22,
+      "hermes_total_input_tokens": 6315391,
+      "hermes_total_cache_read_tokens": 6021793,
+      "hermes_cache_hit_pct": 95.4,
+      "hermes_total_output_tokens": 157637,
+      "hermes_total_api_calls": 148,
+      "hermes_total_vision_calls": 6
+    },
+    "tier1": {
+      "count": 4,
+      "helium_avg_score": 100.0,
+      "hermes_avg_score": 96.25,
+      "helium_pass": 4,
+      "hermes_pass": 4,
+      "helium_total_wall_s": 271.0,
+      "hermes_total_wall_s": 667.3,
+      "speedup_ratio": 2.46,
+      "hermes_total_input_tokens": 1454412,
+      "hermes_total_cache_read_tokens": 1345746,
+      "hermes_cache_hit_pct": 92.5,
+      "hermes_total_output_tokens": 26378,
+      "hermes_total_api_calls": 55,
+      "hermes_total_vision_calls": 2
+    },
+    "tier2": {
+      "count": 4,
+      "helium_avg_score": 100.0,
+      "hermes_avg_score": 82.0,
+      "helium_pass": 4,
+      "hermes_pass": 3,
+      "helium_total_wall_s": 855.0,
+      "hermes_total_wall_s": 1831.5,
+      "speedup_ratio": 2.14,
+      "hermes_total_input_tokens": 4860979,
+      "hermes_total_cache_read_tokens": 4676047,
+      "hermes_cache_hit_pct": 96.2,
+      "hermes_total_output_tokens": 131259,
+      "hermes_total_api_calls": 93,
+      "hermes_total_vision_calls": 4
+    }
   }
 }
