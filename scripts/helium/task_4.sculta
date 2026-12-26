@@ -1,0 +1,62 @@
+units("mm")
+
+# Parametric dimensions (mm)
+ped_x = 60
+ped_y = 40
+ped_z = 44
+
+flange_x = 84
+flange_y = 40
+flange_z = 8
+
+hole_r = 3
+hole_x = 36
+
+bore_r = 11
+bore_z = 24
+
+journal_r = 10
+journal_len = 64
+
+collar_r = 14
+collar_len = 8
+collar_gap = 1
+collar_y0 = ped_y / 2 + collar_gap
+collar_yc = collar_y0 + collar_len / 2
+
+# Segment count for circular geometry (chord error < 0.01 mm at R=14 mm)
+segs = 96
+
+# Part 1: housing
+_pedestal = box(ped_x, ped_y, ped_z, at=(0, 0, ped_z / 2))
+_flange = box(flange_x, flange_y, flange_z, at=(0, 0, flange_z / 2))
+_mount_hole_l = cyl(hole_r, flange_z + 2, segs=64, at=(-hole_x, 0, flange_z / 2))
+_mount_hole_r = cyl(hole_r, flange_z + 2, segs=64, at=(hole_x, 0, flange_z / 2))
+_bore_cut = cyl(bore_r, ped_y + 4, segs=segs, axis="y", at=(0, 0, bore_z))
+
+housing = _pedestal
+  | add(_flange)
+  | cut(_mount_hole_l)
+  | cut(_mount_hole_r)
+  | cut(_bore_cut)
+  | mat("anodized_aluminum", color=(0.16, 0.19, 0.24), metallic=0.82, roughness=0.36)
+  | smooth(angle=35)
+
+# Part 2: shaft
+_journal = cyl(journal_r, journal_len, segs=segs, axis="y", at=(0, 0, bore_z))
+_collar = cyl(collar_r, collar_len, segs=segs, axis="y", at=(0, collar_yc, bore_z))
+
+shaft = _journal
+  | add(_collar)
+  | mat("polished_brass", color=(0.88, 0.69, 0.26), metallic=0.94, roughness=0.16)
+  | smooth(angle=35)
+
+# Spatial contracts
+assert grounded(housing, z=0, tol=0.01), "housing must sit grounded on z=0"
+assert abs(size_x(housing) - 84) < 0.05, "housing X width must be 84 mm"
+assert abs(size_y(housing) - 40) < 0.05, "housing Y depth must be 40 mm"
+assert abs(size_z(housing) - 44) < 0.05, "housing Z height must be 44 mm"
+assert abs(size_x(shaft) - 28) < 0.05, "shaft collar diameter must be 28 mm"
+assert abs(size_y(shaft) - 64) < 0.05, "shaft total length must be 64 mm"
+assert abs(size_z(shaft) - 28) < 0.05, "shaft collar Z diameter must be 28 mm"
+assert clearance(housing, shaft) >= 0.9, "housing and shaft must not intersect and maintain >= 0.9 mm clearance"

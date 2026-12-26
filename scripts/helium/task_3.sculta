@@ -1,0 +1,85 @@
+units("mm")
+
+# Parametric dimensions — Gimbal L-Bracket (all in mm)
+base_len = 60
+arm_w = 36
+arm_t = 8
+upright_h = 60
+
+# Structural reinforcement gusset (centered in Y, 7 mm thick)
+# Clear of bolt holes (X=42, r=4 -> min X=38) and pivot bore (Z=44, r=6 -> min Z=38)
+gusset_t = 7
+gusset_x = 32
+gusset_z = 30
+
+# Mounting bolt through-holes (Ø8 mm at X=42, Y=±10)
+bolt_x = 42
+bolt_y = 10
+bolt_r = 4
+
+# Horizontal pivot bore (Ø12 mm along X, centered at Y=0, Z=44)
+pivot_z = 44
+pivot_r = 6
+
+# Smooth SDF blend parameters
+arm_blend_r = 4.5
+gusset_blend_r = 3.5
+sdf_vox = 0.4
+_pad = 0.25
+
+# Horizontal base arm: nominal X=0..60, Y=-18..+18, Z=0..8
+# Slightly oversized on outer datum planes (-X, -Z, ±Y) so post-SDF trim yields crisp flat faces
+_base_profile = fillet2d([
+    (-_pad, -arm_w / 2 - _pad, 0),
+    (base_len, -arm_w / 2 - _pad, 6.25),
+    (base_len, arm_w / 2 + _pad, 6.25),
+    (-_pad, arm_w / 2 + _pad, 0)
+], segs=20)
+_base = extrude2d(_base_profile, -_pad, arm_t, plane="xy")
+
+# Vertical upright arm: nominal X=0..8, Y=-18..+18, Z=0..60
+# Rounded gimbal yoke top (r=14.25 -> exact r=14 feel after ±Y trim)
+_upright_profile = fillet2d([
+    (-arm_w / 2 - _pad, -_pad, 0),
+    (arm_w / 2 + _pad, -_pad, 0),
+    (arm_w / 2 + _pad, upright_h, 14.25),
+    (-arm_w / 2 - _pad, upright_h, 14.25)
+], segs=24)
+_upright = extrude2d(_upright_profile, -_pad, arm_t, plane="yz")
+
+# Diagonal reinforcement gusset centered in Y (thickness 7 mm, Y=-3.5..+3.5)
+# Slightly recessed into both arms for clean C1 smooth_add blending
+_gusset_profile = [
+    (4, 4),
+    (gusset_x, 4),
+    (gusset_x, arm_t),
+    (arm_t, gusset_z),
+    (4, gusset_z)
+]
+_gusset = extrude2d(_gusset_profile, -gusset_t / 2, gusset_t / 2, plane="xz") | bevel("all", 1.2, segs=3)
+
+# C1 smooth SDF blend of base arm, upright arm, and diagonal gusset
+_blended = (
+    _base
+    | smooth_add(_upright, arm_blend_r, voxel_size=sdf_vox)
+    | smooth_add(_gusset, gusset_blend_r, voxel_size=sdf_vox)
+)
+
+# Trim outer datum planes (X=0, Z=0, Y=±18) dead flat to exact 60 x 36 x 60 mm envelope
+_envelope = box(base_len, arm_w, upright_h, at=(base_len / 2, 0, upright_h / 2))
+_trimmed = _blended | intersect(_envelope)
+
+# Precision machined through-holes (cut post-SDF for exact Ø8 and Ø12 bores)
+_bolt_holes = [
+    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, bolt_y, 0)),
+    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, -bolt_y, 0))
+]
+_pivot_bore = cyl(pivot_r, arm_t + 8, axis=x, segs=48, at=(arm_t / 2, 0, pivot_z))
+
+gimbal_bracket = (
+    _trimmed
+    | cut(_bolt_holes)
+    | cut(_pivot_bore)
+    | mat("anodized_aluminum", color=(0.72, 0.75, 0.80), metallic=0.90, roughness=0.26)
+    | smooth(62)
+)

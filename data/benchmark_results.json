@@ -1,0 +1,607 @@
+{
+  "benchmark": {
+    "name": "Sculta v0.5.1 3D CAD Agent Benchmark: Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)",
+    "date": "2026-12-26",
+    "sculta_version": "0.5.1",
+    "sculta_repo": "https://github.com/wrong-nebula/sculta",
+    "arms": {
+      "helium": {
+        "label": "Gemini Helium (High)",
+        "runtime": "Antigravity Subagent (Cloud)",
+        "model": "Gemini Helium (High)",
+        "cost_note": "Cloud API"
+      },
+      "hermes": {
+        "label": "Hermes Agent (Muse-Glimmer-1.5-30B)",
+        "runtime": "Local Headless RTX 3090 24 GB Server (OpenAI-compatible HTTP endpoint, custom:basement-glimmer, Q4_K, 1M context)",
+        "model": "muse-glimmer-1.5-30b",
+        "cost_note": "$0.00 local inference"
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Precision 4-Bolt Mounting Flange",
+      "short": "4-Bolt Flange",
+      "scene": false,
+      "summary": "80x40x8 mm brushed-steel rectangular flange with \u00d820 mm central bore, 4\u00d7 \u00d86 mm corner mounting holes, top outer rim bevel, and mid-plane section query.",
+      "takeaway": "Dead heat (100 vs 100). Both models produced identical 80\u00d740\u00d78 mm watertight geometry with crisp top rim chamfers and 5 verified through-bores; Gemini Helium (High) finished 2.1\u00d7 faster (60.0s vs 124.9s).",
+      "expected_size_mm": [
+        80.0,
+        40.0,
+        8.0
+      ],
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 4.57,
+          "overall_size_mm": [
+            80.0,
+            40.0,
+            8.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 524,
+          "faces": 1064,
+          "parts": [
+            {
+              "name": "flange",
+              "V": 524,
+              "F": 1064,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 22092.336,
+              "size": [
+                80.0,
+                40.0,
+                8.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "clearance": null,
+          "feature_checks": {
+            "has_bevel": true,
+            "has_section": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 27,
+          "script_bytes": 646,
+          "script_text": "units(\"mm\")\n\n# Task 1: Precision 4-Bolt Rectangular Mounting Flange\n_L = 80.0\n_W = 40.0\n_H = 8.0\n_bore_r = 10.0\n_bolt_r = 3.0\n_bolt_x = 28.0\n_bolt_y = 12.0\n_bevel_w = 0.9\n\n_bolt_positions = [\n    (_bolt_x, _bolt_y, 0.0),\n    (_bolt_x, -_bolt_y, 0.0),\n    (-_bolt_x, _bolt_y, 0.0),\n    (-_bolt_x, -_bolt_y, 0.0),\n]\n\nflange = box(_L, _W, _H, z0=0)\n    | bevel(top_rim, _bevel_w, segs=1)\n    | cut(cyl(_bore_r, _H + 2.0, segs=64, z0=-1.0), at=(0, 0, 0))\n    | cut(cyl(_bolt_r, _H + 2.0, segs=48, z0=-1.0), at=_bolt_positions)\n    | smooth(35)\n    | mat(\"brushed_steel\", color=(0.76, 0.78, 0.80), metallic=0.92, roughness=0.22)\n\nsection(flange, 4.0)\n",
+          "telemetry": {
+            "wall_seconds": 60.0,
+            "sculta_cli_invocations": 7,
+            "self_corrections": 1,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_1.glb",
+            "render": "assets/renders/helium_task_1.png",
+            "blueprint": "assets/blueprints/helium_task_1.svg",
+            "script": "scripts/helium/task_1.sculta"
+          }
+        },
+        "hermes": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 2.77,
+          "overall_size_mm": [
+            80.0,
+            40.0,
+            8.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 332,
+          "faces": 680,
+          "parts": [
+            {
+              "name": "flange",
+              "V": 332,
+              "F": 680,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 22107.64,
+              "size": [
+                80.0,
+                40.0,
+                8.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "clearance": null,
+          "feature_checks": {
+            "has_bevel": true,
+            "has_section": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 7,
+          "script_bytes": 278,
+          "script_text": "units(\"mm\")\nflange = box(80, 40, 8, z0=0)\n  | mat(\"steel\", color=(0.65, 0.67, 0.70), metallic=0.9, roughness=0.25)\n  | bevel(\"top_rim\", 0.9)\n  | cut(cyl(10, 10, z0=-1))\n  | cut(cyl(3, 10, z0=-1), at=[(28, 12, 0), (28, -12, 0), (-28, 12, 0), (-28, -12, 0)])\nsection(flange, 4.0)\n",
+          "telemetry": {
+            "wall_seconds": 124.87,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 8,
+            "vision_calls": 1,
+            "input_tokens": 185410,
+            "cache_read_tokens": 161248,
+            "output_tokens": 3183,
+            "total_tokens": 188593
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_1.glb",
+            "render": "assets/renders/hermes_task_1.png",
+            "blueprint": "assets/blueprints/hermes_task_1.svg",
+            "script": "scripts/hermes/task_1.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "2D-Extruded Electronics Project Enclosure",
+      "short": "Electronics Enclosure",
+      "scene": false,
+      "summary": "100x68x28 mm rounded-corner (R6) open-top enclosure via 2D sketch + extrude, 2.5 mm walls/floor, 4 internal PCB standoffs with \u00d82.5 mm blind pilot holes, and centered -Y USB-C cutout.",
+      "takeaway": "Both nailed exact 100\u00d768\u00d728 mm outer dimensions, 2.5 mm walls, and 4 blind-hole standoffs (8 cylinders detected). Helium earned 100/100 by using a true rounded stadium slot2d for the USB-C port, while Hermes (95/100) cut a rectangular USB-C aperture.",
+      "expected_size_mm": [
+        100.0,
+        68.0,
+        28.0
+      ],
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 8.77,
+          "overall_size_mm": [
+            100.0,
+            68.0,
+            28.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 856,
+          "faces": 1712,
+          "parts": [
+            {
+              "name": "enclosure",
+              "V": 856,
+              "F": 1712,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 37696.451,
+              "size": [
+                100.0,
+                68.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 8,
+          "clearance": null,
+          "feature_checks": {
+            "uses_2d_sketch": true,
+            "uses_stadium_usbc": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 73,
+          "script_bytes": 2079,
+          "script_text": "# Parametric 2D-Extruded Electronics Project Enclosure (mm)\nunits(\"mm\")\n\n# Primary envelope & wall parameters\nouter_w = 100.0\nouter_d = 68.0\nouter_h = 28.0\ncorner_r = 6.0\nwall_t = 2.5\nfloor_t = 2.5\narc_segs = 16\n\n# PCB mounting standoff parameters\nstandoff_x = 40.0\nstandoff_y = 24.0\nstandoff_r = 3.0\nstandoff_h = 6.0\npilot_r = 1.25\npilot_depth = 4.5\nhole_segs = 32\n\n# Front-wall USB-C cutout parameters (-Y wall)\nusbc_w = 9.2\nusbc_h = 3.4\nusbc_z = 13.5\nusbc_segs = 16\n\n# Derived values\ninner_w = outer_w - 2.0 * wall_t\ninner_d = outer_d - 2.0 * wall_t\ninner_r = corner_r - wall_t\nstandoff_top_z = floor_t + standoff_h\npilot_bottom_z = standoff_top_z - pilot_depth\nembed_z = 1.0\n\n# 2D parametric rounded-rectangle profiles\n_outer_prof = rect2d(outer_w, outer_d) | fillet2d(corner_r, segs=arc_segs)\n_inner_prof = rect2d(inner_w, inner_d) | fillet2d(inner_r, segs=arc_segs)\n\n# Outer shell and hollow open-top cavity (leaves 2.5 mm wall & floor)\n_body = extrude2d(_outer_prof, 0.0, outer_h)\n_cavity = extrude2d(_inner_prof, floor_t, outer_h + 2.0)\n\n# Four PCB mounting standoffs embedded into the floor (Z = floor_t .. floor_t + 6)\n_standoff_pos = [\n    (standoff_x, standoff_y),\n    (standoff_x, -standoff_y),\n    (-standoff_x, standoff_y),\n    (-standoff_x, -standoff_y),\n]\n_standoffs = [\n    cyl(standoff_r, standoff_h + embed_z, segs=hole_segs, z0=floor_t - embed_z, at=(px, py, 0.0))\n    for (px, py) in _standoff_pos\n]\n_pilot_holes = [\n    cyl(pilot_r, pilot_depth + 1.0, segs=hole_segs, z0=pilot_bottom_z, at=(px, py, 0.0))\n    for (px, py) in _standoff_pos\n]\n\n# Front-wall (-Y) centered USB-C stadium cutout\n_usbc_prof = slot2d(usbc_w, usbc_h, at=(0.0, usbc_z), segs=usbc_segs)\n_usbc_cut = extrude2d(_usbc_prof, -outer_d / 2.0 - 2.0, -inner_d / 2.0 + 2.0, plane=\"xz\")\n\n# Combine enclosure geometry and apply matte dark-slate/charcoal polymer PBR finish\nenclosure = (\n    _body\n    | cut(_cavity)\n    | add(_standoffs)\n    | cut(_pilot_holes)\n    | cut(_usbc_cut)\n    | mat(\"charcoal_polymer\", color=(0.14, 0.16, 0.19), metallic=0.0, roughness=0.78)\n    | smooth(angle=35)\n)\n",
+          "telemetry": {
+            "wall_seconds": 54.0,
+            "sculta_cli_invocations": 7,
+            "self_corrections": 0,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_2.glb",
+            "render": "assets/renders/helium_task_2.png",
+            "blueprint": "assets/blueprints/helium_task_2.svg",
+            "script": "scripts/helium/task_2.sculta"
+          }
+        },
+        "hermes": {
+          "score": 95,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 6.59,
+          "overall_size_mm": [
+            100.0,
+            68.0,
+            28.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 728,
+          "faces": 1456,
+          "parts": [
+            {
+              "name": "enclosure",
+              "V": 728,
+              "F": 1456,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 37687.376,
+              "size": [
+                100.0,
+                68.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 8,
+          "clearance": null,
+          "feature_checks": {
+            "uses_2d_sketch": true,
+            "uses_stadium_usbc": false,
+            "cylinders_ok": true
+          },
+          "script_lines": 2,
+          "script_bytes": 410,
+          "script_text": "units(\"mm\")\nenclosure = rect2d(100, 68) | fillet2d(6, segs=12) | extrude2d(0, 28) | shell(2.5, open_top=true) | add(cyl(3, 6, z0=2.5), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(cyl(1.25, 5.5, z0=4.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(box(9.2, 6, 3.4, at=(0, -33, 13.5))) | mat(\"charcoal_polymer\", color=(0.14, 0.16, 0.19), metallic=0, roughness=0.85)\n",
+          "telemetry": {
+            "wall_seconds": 155.48,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 12,
+            "vision_calls": 1,
+            "input_tokens": 294148,
+            "cache_read_tokens": 268484,
+            "output_tokens": 5620,
+            "total_tokens": 299768
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_2.glb",
+            "render": "assets/renders/hermes_task_2.png",
+            "blueprint": "assets/blueprints/hermes_task_2.svg",
+            "script": "scripts/hermes/task_2.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Smooth SDF Organic-Mechanical Gimbal L-Bracket",
+      "short": "Smooth SDF L-Bracket",
+      "scene": false,
+      "summary": "60x36x60 mm load-bearing L-bracket joining 8 mm horizontal/vertical arms and a centered gusset via C1 smooth_add SDF blending, with 2\u00d7 \u00d88 mm base holes and 1\u00d7 \u00d812 mm upper pivot bore.",
+      "takeaway": "Strongest differentiator (100 vs 90). Both generated watertight C1 smooth-blended gussets and all 3 precision bores. Helium caught the classic SDF outer-corner bulge and trimmed the outer datums back to an exact 60\u00d736\u00d760 mm envelope with a rounded yoke top; Hermes left a 1.14\u20131.5 mm outer-corner SDF bulge (61.14\u00d737.5\u00d761.14 mm).",
+      "expected_size_mm": [
+        60.0,
+        36.0,
+        60.0
+      ],
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 448.77,
+          "overall_size_mm": [
+            60.0,
+            36.0,
+            60.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 10027,
+          "faces": 20062,
+          "parts": [
+            {
+              "name": "gimbal_bracket",
+              "V": 10027,
+              "F": 20062,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 32801.882,
+              "size": [
+                60.0,
+                36.0,
+                60.0
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "clearance": null,
+          "feature_checks": {
+            "uses_smooth_sdf": true,
+            "zero_sdf_bulge_exact_bbox": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 85,
+          "script_bytes": 2685,
+          "script_text": "units(\"mm\")\n\n# Parametric dimensions \u2014 Gimbal L-Bracket (all in mm)\nbase_len = 60\narm_w = 36\narm_t = 8\nupright_h = 60\n\n# Structural reinforcement gusset (centered in Y, 7 mm thick)\n# Clear of bolt holes (X=42, r=4 -> min X=38) and pivot bore (Z=44, r=6 -> min Z=38)\ngusset_t = 7\ngusset_x = 32\ngusset_z = 30\n\n# Mounting bolt through-holes (\u00d88 mm at X=42, Y=\u00b110)\nbolt_x = 42\nbolt_y = 10\nbolt_r = 4\n\n# Horizontal pivot bore (\u00d812 mm along X, centered at Y=0, Z=44)\npivot_z = 44\npivot_r = 6\n\n# Smooth SDF blend parameters\narm_blend_r = 4.5\ngusset_blend_r = 3.5\nsdf_vox = 0.4\n_pad = 0.25\n\n# Horizontal base arm: nominal X=0..60, Y=-18..+18, Z=0..8\n# Slightly oversized on outer datum planes (-X, -Z, \u00b1Y) so post-SDF trim yields crisp flat faces\n_base_profile = fillet2d([\n    (-_pad, -arm_w / 2 - _pad, 0),\n    (base_len, -arm_w / 2 - _pad, 6.25),\n    (base_len, arm_w / 2 + _pad, 6.25),\n    (-_pad, arm_w / 2 + _pad, 0)\n], segs=20)\n_base = extrude2d(_base_profile, -_pad, arm_t, plane=\"xy\")\n\n# Vertical upright arm: nominal X=0..8, Y=-18..+18, Z=0..60\n# Rounded gimbal yoke top (r=14.25 -> exact r=14 feel after \u00b1Y trim)\n_upright_profile = fillet2d([\n    (-arm_w / 2 - _pad, -_pad, 0),\n    (arm_w / 2 + _pad, -_pad, 0),\n    (arm_w / 2 + _pad, upright_h, 14.25),\n    (-arm_w / 2 - _pad, upright_h, 14.25)\n], segs=24)\n_upright = extrude2d(_upright_profile, -_pad, arm_t, plane=\"yz\")\n\n# Diagonal reinforcement gusset centered in Y (thickness 7 mm, Y=-3.5..+3.5)\n# Slightly recessed into both arms for clean C1 smooth_add blending\n_gusset_profile = [\n    (4, 4),\n    (gusset_x, 4),\n    (gusset_x, arm_t),\n    (arm_t, gusset_z),\n    (4, gusset_z)\n]\n_gusset = extrude2d(_gusset_profile, -gusset_t / 2, gusset_t / 2, plane=\"xz\") | bevel(\"all\", 1.2, segs=3)\n\n# C1 smooth SDF blend of base arm, upright arm, and diagonal gusset\n_blended = (\n    _base\n    | smooth_add(_upright, arm_blend_r, voxel_size=sdf_vox)\n    | smooth_add(_gusset, gusset_blend_r, voxel_size=sdf_vox)\n)\n\n# Trim outer datum planes (X=0, Z=0, Y=\u00b118) dead flat to exact 60 x 36 x 60 mm envelope\n_envelope = box(base_len, arm_w, upright_h, at=(base_len / 2, 0, upright_h / 2))\n_trimmed = _blended | intersect(_envelope)\n\n# Precision machined through-holes (cut post-SDF for exact \u00d88 and \u00d812 bores)\n_bolt_holes = [\n    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, bolt_y, 0)),\n    cyl(bolt_r, arm_t + 6, z0=-3, segs=48, at=(bolt_x, -bolt_y, 0))\n]\n_pivot_bore = cyl(pivot_r, arm_t + 8, axis=x, segs=48, at=(arm_t / 2, 0, pivot_z))\n\ngimbal_bracket = (\n    _trimmed\n    | cut(_bolt_holes)\n    | cut(_pivot_bore)\n    | mat(\"anodized_aluminum\", color=(0.72, 0.75, 0.80), metallic=0.90, roughness=0.26)\n    | smooth(62)\n)\n",
+          "telemetry": {
+            "wall_seconds": 109.0,
+            "sculta_cli_invocations": 12,
+            "self_corrections": 2,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_3.glb",
+            "render": "assets/renders/helium_task_3.png",
+            "blueprint": "assets/blueprints/helium_task_3.svg",
+            "script": "scripts/helium/task_3.sculta"
+          }
+        },
+        "hermes": {
+          "score": 90,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 118.06,
+          "overall_size_mm": [
+            61.14,
+            37.5,
+            61.14
+          ],
+          "max_dim_err_mm": 1.5,
+          "vertices": 13608,
+          "faces": 14630,
+          "parts": [
+            {
+              "name": "bracket",
+              "V": 13608,
+              "F": 14630,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 32660.176,
+              "size": [
+                61.14,
+                37.5,
+                61.14
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "clearance": null,
+          "feature_checks": {
+            "uses_smooth_sdf": true,
+            "zero_sdf_bulge_exact_bbox": false,
+            "cylinders_ok": true
+          },
+          "script_lines": 2,
+          "script_bytes": 380,
+          "script_text": "units(\"mm\")\nbracket = box(60, 36, 8, z0=0) | move(30, 0, 0) | mat(\"anodized_aluminum\", color=(0.62, 0.65, 0.68), metallic=0.9, roughness=0.35) | smooth_add(box(8, 36, 60, z0=0) | move(4, 0, 0), 1.5) | smooth_add(extrude2d([(0, 0), (28, 8), (8, 28)], -3.5, 3.5, plane=\"xz\"), 1.5) | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)]) | cut(cyl(6, 14, rot=(0, 90, 0)), at=[(4, 0, 44)])\n",
+          "telemetry": {
+            "wall_seconds": 137.71,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 15,
+            "vision_calls": 0,
+            "input_tokens": 417898,
+            "cache_read_tokens": 388876,
+            "output_tokens": 10658,
+            "total_tokens": 428556
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_3.glb",
+            "render": "assets/renders/hermes_task_3.png",
+            "blueprint": "assets/blueprints/hermes_task_3.svg",
+            "script": "scripts/hermes/task_3.sculta"
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Multi-Part Bearing Block + Stepped Brass Shaft",
+      "short": "Bearing + Shaft Assembly",
+      "scene": true,
+      "summary": "2-part --scene GLB assembly (dark anodized aluminum flanged housing + polished brass stepped shaft) with 1.0 mm radial bore clearance, 1.0 mm axial collar gap, and explicit Sculta assert contracts.",
+      "takeaway": "Impressive parity (100 vs 100). Both exported two distinct named GLB mesh nodes (housing and shaft), verified 1.0 mm radial/axial clearance with explicit assert statements, and passed strict critique with zero warnings. Helium completed in 48.0s (0 retries) vs 249.3s for Hermes on the local RTX 3090.",
+      "expected_size_mm": [
+        84.0,
+        64.0,
+        44.0
+      ],
+      "arms": {
+        "helium": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 6.95,
+          "overall_size_mm": [
+            84.0,
+            64.0,
+            44.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 1044,
+          "faces": 2092,
+          "parts": [
+            {
+              "name": "housing",
+              "V": 468,
+              "F": 944,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 97633.882,
+              "size": [
+                84.0,
+                40.0,
+                44.0
+              ]
+            },
+            {
+              "name": "shaft",
+              "V": 576,
+              "F": 1148,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22502.862,
+              "size": [
+                28.0,
+                64.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "clearance": {
+            "status": "CLEAR",
+            "min_dist": 0.9995
+          },
+          "feature_checks": {
+            "two_named_parts_eval": true,
+            "two_named_parts_glb": true,
+            "has_assert": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 62,
+          "script_bytes": 1976,
+          "script_text": "units(\"mm\")\n\n# Parametric dimensions (mm)\nped_x = 60\nped_y = 40\nped_z = 44\n\nflange_x = 84\nflange_y = 40\nflange_z = 8\n\nhole_r = 3\nhole_x = 36\n\nbore_r = 11\nbore_z = 24\n\njournal_r = 10\njournal_len = 64\n\ncollar_r = 14\ncollar_len = 8\ncollar_gap = 1\ncollar_y0 = ped_y / 2 + collar_gap\ncollar_yc = collar_y0 + collar_len / 2\n\n# Segment count for circular geometry (chord error < 0.01 mm at R=14 mm)\nsegs = 96\n\n# Part 1: housing\n_pedestal = box(ped_x, ped_y, ped_z, at=(0, 0, ped_z / 2))\n_flange = box(flange_x, flange_y, flange_z, at=(0, 0, flange_z / 2))\n_mount_hole_l = cyl(hole_r, flange_z + 2, segs=64, at=(-hole_x, 0, flange_z / 2))\n_mount_hole_r = cyl(hole_r, flange_z + 2, segs=64, at=(hole_x, 0, flange_z / 2))\n_bore_cut = cyl(bore_r, ped_y + 4, segs=segs, axis=\"y\", at=(0, 0, bore_z))\n\nhousing = _pedestal\n  | add(_flange)\n  | cut(_mount_hole_l)\n  | cut(_mount_hole_r)\n  | cut(_bore_cut)\n  | mat(\"anodized_aluminum\", color=(0.16, 0.19, 0.24), metallic=0.82, roughness=0.36)\n  | smooth(angle=35)\n\n# Part 2: shaft\n_journal = cyl(journal_r, journal_len, segs=segs, axis=\"y\", at=(0, 0, bore_z))\n_collar = cyl(collar_r, collar_len, segs=segs, axis=\"y\", at=(0, collar_yc, bore_z))\n\nshaft = _journal\n  | add(_collar)\n  | mat(\"polished_brass\", color=(0.88, 0.69, 0.26), metallic=0.94, roughness=0.16)\n  | smooth(angle=35)\n\n# Spatial contracts\nassert grounded(housing, z=0, tol=0.01), \"housing must sit grounded on z=0\"\nassert abs(size_x(housing) - 84) < 0.05, \"housing X width must be 84 mm\"\nassert abs(size_y(housing) - 40) < 0.05, \"housing Y depth must be 40 mm\"\nassert abs(size_z(housing) - 44) < 0.05, \"housing Z height must be 44 mm\"\nassert abs(size_x(shaft) - 28) < 0.05, \"shaft collar diameter must be 28 mm\"\nassert abs(size_y(shaft) - 64) < 0.05, \"shaft total length must be 64 mm\"\nassert abs(size_z(shaft) - 28) < 0.05, \"shaft collar Z diameter must be 28 mm\"\nassert clearance(housing, shaft) >= 0.9, \"housing and shaft must not intersect and maintain >= 0.9 mm clearance\"\n",
+          "telemetry": {
+            "wall_seconds": 48.0,
+            "sculta_cli_invocations": 5,
+            "self_corrections": 0,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_4.glb",
+            "render": "assets/renders/helium_task_4.png",
+            "blueprint": "assets/blueprints/helium_task_4.svg",
+            "script": "scripts/helium/task_4.sculta"
+          }
+        },
+        "hermes": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 2.18,
+          "overall_size_mm": [
+            84.0,
+            64.0,
+            44.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 404,
+          "faces": 812,
+          "parts": [
+            {
+              "name": "housing",
+              "V": 212,
+              "F": 432,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 97722.717,
+              "size": [
+                84.0,
+                40.0,
+                44.0
+              ]
+            },
+            {
+              "name": "shaft",
+              "V": 192,
+              "F": 380,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22374.519,
+              "size": [
+                28.0,
+                64.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "clearance": {
+            "status": "CLEAR",
+            "min_dist": 0.9952
+          },
+          "feature_checks": {
+            "two_named_parts_eval": true,
+            "two_named_parts_glb": true,
+            "has_assert": true,
+            "cylinders_ok": true
+          },
+          "script_lines": 4,
+          "script_bytes": 497,
+          "script_text": "units(\"mm\")\nhousing = box(60, 40, 44, z0=0) | add(box(84, 40, 8, z0=0)) | cut(cyl(3, 10, z0=-1), at=[(-36, 0, 0), (36, 0, 0)]) | cut(cyl(11, 50, rot=(90, 0, 0)), at=(0, 0, 24)) | mat(\"aluminum\", color=(0.15, 0.17, 0.20), metallic=0.85, roughness=0.4)\nshaft = cyl(10, 64, rot=(90, 0, 0), at=(0, 0, 24)) | add(cyl(14, 8, rot=(90, 0, 0), at=(0, 25, 24))) | mat(\"brass\", color=(0.8, 0.6, 0.25), metallic=0.95, roughness=0.2)\nassert clearance(housing, shaft) >= 0.9, \"housing/shaft clearance < 0.9 mm\"\n",
+          "telemetry": {
+            "wall_seconds": 249.28,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": 20,
+            "vision_calls": 0,
+            "input_tokens": 556956,
+            "cache_read_tokens": 527138,
+            "output_tokens": 6917,
+            "total_tokens": 563873
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_4.glb",
+            "render": "assets/renders/hermes_task_4.png",
+            "blueprint": "assets/blueprints/hermes_task_4.svg",
+            "script": "scripts/hermes/task_4.sculta"
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "helium_avg_score": 100.0,
+    "hermes_avg_score": 96.25,
+    "helium_total_wall_s": 271.0,
+    "hermes_total_wall_s": 667.34,
+    "speedup_ratio": 2.46,
+    "hermes_total_input_tokens": 1454412,
+    "hermes_total_cache_read_tokens": 1345746,
+    "hermes_cache_hit_pct": 92.5,
+    "hermes_total_output_tokens": 26378,
+    "hermes_total_api_calls": 55,
+    "hermes_total_vision_calls": 2
+  }
+}

@@ -1,0 +1,2 @@
+units("mm")
+enclosure = rect2d(100, 68) | fillet2d(6, segs=12) | extrude2d(0, 28) | shell(2.5, open_top=true) | add(cyl(3, 6, z0=2.5), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(cyl(1.25, 5.5, z0=4.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]) | cut(box(9.2, 6, 3.4, at=(0, -33, 13.5))) | mat("charcoal_polymer", color=(0.14, 0.16, 0.19), metallic=0, roughness=0.85)

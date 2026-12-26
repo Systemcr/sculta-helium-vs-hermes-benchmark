@@ -1,0 +1,73 @@
+# Parametric 2D-Extruded Electronics Project Enclosure (mm)
+units("mm")
+
+# Primary envelope & wall parameters
+outer_w = 100.0
+outer_d = 68.0
+outer_h = 28.0
+corner_r = 6.0
+wall_t = 2.5
+floor_t = 2.5
+arc_segs = 16
+
+# PCB mounting standoff parameters
+standoff_x = 40.0
+standoff_y = 24.0
+standoff_r = 3.0
+standoff_h = 6.0
+pilot_r = 1.25
+pilot_depth = 4.5
+hole_segs = 32
+
+# Front-wall USB-C cutout parameters (-Y wall)
+usbc_w = 9.2
+usbc_h = 3.4
+usbc_z = 13.5
+usbc_segs = 16
+
+# Derived values
+inner_w = outer_w - 2.0 * wall_t
+inner_d = outer_d - 2.0 * wall_t
+inner_r = corner_r - wall_t
+standoff_top_z = floor_t + standoff_h
+pilot_bottom_z = standoff_top_z - pilot_depth
+embed_z = 1.0
+
+# 2D parametric rounded-rectangle profiles
+_outer_prof = rect2d(outer_w, outer_d) | fillet2d(corner_r, segs=arc_segs)
+_inner_prof = rect2d(inner_w, inner_d) | fillet2d(inner_r, segs=arc_segs)
+
+# Outer shell and hollow open-top cavity (leaves 2.5 mm wall & floor)
+_body = extrude2d(_outer_prof, 0.0, outer_h)
+_cavity = extrude2d(_inner_prof, floor_t, outer_h + 2.0)
+
+# Four PCB mounting standoffs embedded into the floor (Z = floor_t .. floor_t + 6)
+_standoff_pos = [
+    (standoff_x, standoff_y),
+    (standoff_x, -standoff_y),
+    (-standoff_x, standoff_y),
+    (-standoff_x, -standoff_y),
+]
+_standoffs = [
+    cyl(standoff_r, standoff_h + embed_z, segs=hole_segs, z0=floor_t - embed_z, at=(px, py, 0.0))
+    for (px, py) in _standoff_pos
+]
+_pilot_holes = [
+    cyl(pilot_r, pilot_depth + 1.0, segs=hole_segs, z0=pilot_bottom_z, at=(px, py, 0.0))
+    for (px, py) in _standoff_pos
+]
+
+# Front-wall (-Y) centered USB-C stadium cutout
+_usbc_prof = slot2d(usbc_w, usbc_h, at=(0.0, usbc_z), segs=usbc_segs)
+_usbc_cut = extrude2d(_usbc_prof, -outer_d / 2.0 - 2.0, -inner_d / 2.0 + 2.0, plane="xz")
+
+# Combine enclosure geometry and apply matte dark-slate/charcoal polymer PBR finish
+enclosure = (
+    _body
+    | cut(_cavity)
+    | add(_standoffs)
+    | cut(_pilot_holes)
+    | cut(_usbc_cut)
+    | mat("charcoal_polymer", color=(0.14, 0.16, 0.19), metallic=0.0, roughness=0.78)
+    | smooth(angle=35)
+)

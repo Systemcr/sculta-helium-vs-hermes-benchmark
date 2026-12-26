@@ -1,0 +1,4 @@
+units("mm")
+housing = box(60, 40, 44, z0=0) | add(box(84, 40, 8, z0=0)) | cut(cyl(3, 10, z0=-1), at=[(-36, 0, 0), (36, 0, 0)]) | cut(cyl(11, 50, rot=(90, 0, 0)), at=(0, 0, 24)) | mat("aluminum", color=(0.15, 0.17, 0.20), metallic=0.85, roughness=0.4)
+shaft = cyl(10, 64, rot=(90, 0, 0), at=(0, 0, 24)) | add(cyl(14, 8, rot=(90, 0, 0), at=(0, 25, 24))) | mat("brass", color=(0.8, 0.6, 0.25), metallic=0.95, roughness=0.2)
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance < 0.9 mm"

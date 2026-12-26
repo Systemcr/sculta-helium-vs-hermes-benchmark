@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)</title>
+  <meta name="description" content="Interactive 3D GLB viewer and head-to-head Sculta v0.5.1 mechanical CAD benchmark comparing Gemini Helium (High) vs. Hermes Agent running locally on Muse-Glimmer-1.5-30B (RTX 3090 24 GB)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">Sculta v0.5.1 · 3D CAD Agent Benchmark</div>
+          <div class="brand-sub">Gemini Helium (High) vs. Hermes Agent · Muse-Glimmer-1.5-30B (RTX 3090 24 GB)</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn-ghost" href="#arena3d">3D Arena</a>
+        <a class="btn-ghost" href="#tasks">Task Deep-Dives</a>
+        <a class="btn-ghost" href="data/benchmark_results.json" download>JSON ↓</a>
+        <a class="btn-primary" href="https://github.com/Systemcr/sculta-helium-vs-hermes-benchmark" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & KPIs -->
+    <section class="hero">
+      <div class="hero-badges">
+        <span class="pill pill-helium">Cloud: Gemini Helium (High)</span>
+        <span class="pill pill-hermes">Local 3090: Hermes Agent · Muse-Glimmer-1.5-30B (Q4_K, 1M ctx)</span>
+        <span class="pill pill-neutral">Engine: Sculta v0.5.1 (Pure Rust)</span>
+      </div>
+      <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD</h1>
+      <p class="hero-lead">
+        Four tiered, strict-watertight mechanical CAD tasks evaluated head-to-head with identical prompts, isolated workspaces,
+        and zero-tolerance manifold verification (<code>WT=ok NM=0 B=0</code>, zero <code>--critique</code> lint warnings).
+        Orbit both outputs side-by-side in real-time PBR WebGL below, or inspect quad-view studio renders, 3-view SVG blueprints, and <code>Sculta-Pipe</code> source code.
+      </p>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <!-- Dual Synchronized 3D WebGL Arena -->
+    <section id="arena3d" class="arena-section">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Dual WebGL 3D Arena</h2>
+          <p class="muted">Real-time PBR metallic/roughness rendering with synchronized 1:1 orbit cameras, wireframe inspection, and multi-part toggles.</p>
+        </div>
+        <div class="task-tabs" id="arenaTaskTabs" role="tablist"></div>
+      </div>
+
+      <div class="arena-toolbar">
+        <div class="toolbar-group">
+          <button class="tool-btn active" id="btnSync" type="button" title="Mirror camera orbit/zoom between both viewports">🔗 Sync Cameras</button>
+          <button class="tool-btn" id="btnAutoRotate" type="button">↻ Auto-Rotate</button>
+          <button class="tool-btn" id="btnWireframe" type="button">▦ Wireframe</button>
+          <button class="tool-btn active" id="btnGrid" type="button">⊞ Grid</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="tool-btn" data-cam="iso" type="button">Iso</button>
+          <button class="tool-btn" data-cam="front" type="button">Front</button>
+          <button class="tool-btn" data-cam="right" type="button">Right</button>
+          <button class="tool-btn" data-cam="top" type="button">Top</button>
+          <button class="tool-btn" id="btnResetCam" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="arena-spec-bar" id="arenaSpecBar"></div>
+
+      <div class="dual-viewport">
+        <div class="vp-card">
+          <div class="vp-header helium-bar">
+            <span class="vp-title">Gemini Helium (High)</span>
+            <span class="vp-score" id="vpScoreHelium">—</span>
+          </div>
+          <div class="vp-canvas-wrap">
+            <canvas id="canvasHelium"></canvas>
+            <div class="vp-overlay-top" id="vpPartsHelium"></div>
+            <div class="vp-loading" id="vpLoadHelium">Loading GLB…</div>
+          </div>
+          <div class="vp-footer" id="vpStatsHelium"></div>
+        </div>
+
+        <div class="vp-card">
+          <div class="vp-header hermes-bar">
+            <span class="vp-title">Hermes Agent · Muse-Glimmer-1.5-30B (RTX 3090)</span>
+            <span class="vp-score" id="vpScoreHermes">—</span>
+          </div>
+          <div class="vp-canvas-wrap">
+            <canvas id="canvasHermes"></canvas>
+            <div class="vp-overlay-top" id="vpPartsHermes"></div>
+            <div class="vp-loading" id="vpLoadHermes">Loading GLB…</div>
+          </div>
+          <div class="vp-footer" id="vpStatsHermes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Summary Table -->
+    <section class="table-section">
+      <h2>Quantitative Summary</h2>
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Helium Score</th>
+              <th>Hermes Score</th>
+              <th>Helium Time</th>
+              <th>Hermes Time</th>
+              <th>Helium BBox (mm)</th>
+              <th>Hermes BBox (mm)</th>
+              <th>Watertight / Lint</th>
+              <th>Hermes 3090 Tokens (Cache Hit)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Per-Task Deep-Dive Cards -->
+    <section id="tasks" class="tasks-section">
+      <h2>Per-Task Visual, Blueprint &amp; Source Comparison</h2>
+      <div id="taskCards"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>Built with <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener">Sculta v0.5.1</a> &amp; Three.js · Published 2026-12-26</span>
+      <span><a href="https://github.com/Systemcr/sculta-helium-vs-hermes-benchmark" target="_blank" rel="noopener">Systemcr/sculta-helium-vs-hermes-benchmark</a></span>
+    </div>
+  </footer>
+
+  <!-- Click-to-zoom Lightbox Modal -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lightbox-backdrop" id="lightboxCloseBg"></div>
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <span id="lightboxTitle">Preview</span>
+        <button id="lightboxClose" class="btn-ghost" type="button">Close ✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Enlarged preview" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
