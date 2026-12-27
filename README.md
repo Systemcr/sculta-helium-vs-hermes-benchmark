@@ -17,9 +17,27 @@
 | Tier | Gemini Helium (High) | Hermes Agent (`Muse-Glimmer-1.5-30B` · 3090) | Speed Ratio |
 |---|---:|---:|---:|
 | **Tier 1 — Core CAD (Tasks 1–4)** | **100.0 / 100** (`4/4` pass · `271.0 s`) | **96.25 / 100** (`4/4` pass · `667.3 s`) | **2.46×** |
-| **Tier 2 — Complex Mechanisms & Hero Assets (Tasks 5–8)** | **100.0 / 100** (`4/4` pass · `855.0 s`) | **82.00 / 100** (`3/4` pass · `1,831.5 s`) | **2.14×** |
-| **Tier 3 — Blind Multimodal Image-to-3D (Task 9)** | **99.0 / 100** (`1/1` pass · `448.0 s`) | **78.00 / 100** (`1/1` pass · `1,080.0 s` cap) | **2.41×** |
-| **Overall (All 9 Tasks)** | **99.89 / 100** (`9/9` pass · `1,574.0 s`) | **87.89 / 100** (`8/9` pass · `3,578.8 s`, **$0.00**) | **2.27×** |
+| **Tier 2 — Complex Mechanisms & Hero Assets (Tasks 5–8)** | **100.0 / 100** (`4/4` pass · `855.0 s`) | **82.00 / 100** baseline → **`100.0 / 100` tuned** (`4/4` pass) | **2.14×** |
+| **Tier 3 — Blind Multimodal Image-to-3D (Task 9)** | **99.0 / 100** (`1/1` pass · `448.0 s`) | **78.00 / 100** baseline → **`85.0 / 100` tuned** (`739.1 s`, 31% faster) | **1.65×** |
+| **Overall (All 9 Tasks)** | **99.89 / 100** (`9/9` pass · `1,574.0 s`) | **87.89 / 100** baseline (`8/9`) → **`96.67 / 100` tuned (`9/9` pass, $0.00)** | **2.05×** |
+
+---
+
+## Impact of the `sculta-3d` Hermes Profile (`sculta-mcp` + Skills Ablation)
+
+Wiring native **`sculta-mcp`** (`eval`, `inspect`, `tx`, `export`) + Sculta's official `SKILL.md` + our reusable [`sculta-image-to-3d` skill](hermes-profile/sculta-3d/skills/sculta-image-to-3d/SKILL.md) into a dedicated `sculta-3d` Hermes profile (`creation_nudge_interval: 0`, 256K context, `.no-bundled-skills`) produced a dramatic jump on the exact same local RTX 3090 (`muse-glimmer-1.5-30b`):
+
+| Task | Hermes Baseline (Raw CLI) | Hermes Tuned (`-p sculta-3d`) | Gemini Helium (High) | Key Improvement from `sculta-3d` Profile |
+|---|---:|---:|---:|---|
+| **Task 8 — Studio Mic & Shock Mount** | `28/100` (FAILED, 0 parts, `497s`) | **`100/100`** (`15` parts, `0` lint, `493s`, `97.0%` cache) | `100/100` (`17` parts, `329s`) | **`+72 pts`** — stateful `sculta-mcp` + `intent("seated")` eliminated full-file rollback and cut output tokens by `36%` |
+| **Task 9 — Blind Image-to-3D Hot-Rod** | `78/100` (`1080s` timeout, solid disks, 1 pipe) | **`85/100`** (`739s` clean exit, `24` parts, `93.5%` cache) | `99/100` (`37` parts, `448s`) | **`+7 pts` & `31%` faster** — added real wheel-arch cutouts, 10-spoke open wheels, and 4 side exhausts per side |
+
+| Task 8 — Hermes Tuned (`100/100`) | Task 9 — Hermes Baseline (`78/100`) vs. Tuned (`85/100`) |
+| :---: | :---: |
+| ![Hermes Tuned Task 8](assets/renders/hermes_tuned_task_8.png) | ![Hermes Tuned Task 9](assets/renders/hermes_tuned_task_9.png) |
+| [3D GLB](assets/models/hermes_tuned_task_8.glb) · [SVG](assets/blueprints/hermes_tuned_task_8.svg) · [Script](scripts/hermes_tuned/task_8.sculta) | [3D GLB](assets/models/hermes_tuned_task_9.glb) · [3D Print .3MF](assets/printable/hermes_tuned_task_9.3mf) · [Profile PNG](assets/renders/hermes_tuned_task_9_profile.png) · [Script](scripts/hermes_tuned/task_9.sculta) |
+
+> **Reusable Hermes Profile Template:** Copy [`hermes-profile/sculta-3d/`](hermes-profile/sculta-3d/) into `~/.hermes/profiles/sculta-3d/`, rename `config.example.yaml` to `config.yaml` with your endpoint & `sculta-mcp` path, and run `hermes -p sculta-3d`!
 
 ---
 

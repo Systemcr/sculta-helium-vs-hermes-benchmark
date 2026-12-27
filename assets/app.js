@@ -6,6 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 let DATA = null;
 let currentTaskId = 9; // Default to Tier-3 Blind Image-to-3D Hot-Rod showstopper!
 let activeTierFilter = 'all';
+let compareMode = 'he_vs_tuned'; // 'he_vs_tuned' | 'base_vs_tuned' | 'he_vs_base'
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
@@ -187,14 +188,32 @@ async function loadArenaTask(taskId) {
     refBanner.style.display = 'none';
   }
 
-  const heArm = task.arms.helium;
-  const hmArm = task.arms.hermes;
-  document.getElementById('vpScoreHelium').textContent = `${heArm.score}/100 · ${heArm.telemetry.wall_seconds}s`;
-  document.getElementById('vpScoreHermes').textContent = `${hmArm.score}/100 · ${hmArm.telemetry.wall_seconds}s`;
+  const hasTuned = Boolean(task.arms.hermes_tuned);
+  const cmBar = document.getElementById('compareModeBar');
+  if (cmBar) cmBar.style.display = hasTuned ? 'flex' : 'none';
+
+  let leftArm = task.arms.helium;
+  let rightArm = hasTuned && compareMode !== 'he_vs_base' ? task.arms.hermes_tuned : task.arms.hermes;
+  let leftLabel = 'Gemini Helium (High)';
+  let rightLabel = hasTuned && compareMode !== 'he_vs_base'
+    ? 'Hermes Tuned (sculta-3d MCP + Skills · 3090)'
+    : 'Hermes Baseline (Raw CLI · 3090)';
+
+  if (hasTuned && compareMode === 'base_vs_tuned') {
+    leftArm = task.arms.hermes;
+    rightArm = task.arms.hermes_tuned;
+    leftLabel = 'Hermes Baseline (Raw CLI · Before)';
+    rightLabel = 'Hermes Tuned (sculta-3d MCP + Skills · After)';
+  }
+
+  document.getElementById('vpTitleLeft').textContent = leftLabel;
+  document.getElementById('vpTitleRight').textContent = rightLabel;
+  document.getElementById('vpScoreHelium').textContent = `${leftArm.score}/100 · ${leftArm.telemetry.wall_seconds}s`;
+  document.getElementById('vpScoreHermes').textContent = `${rightArm.score}/100 · ${rightArm.telemetry.wall_seconds}s`;
 
   const pairs = [
-    { key: 'helium', arm: heArm, loadId: 'vpLoadHelium', partsId: 'vpPartsHelium', statsId: 'vpStatsHelium' },
-    { key: 'hermes', arm: hmArm, loadId: 'vpLoadHermes', partsId: 'vpPartsHermes', statsId: 'vpStatsHermes' },
+    { key: 'helium', arm: leftArm, loadId: 'vpLoadHelium', partsId: 'vpPartsHelium', statsId: 'vpStatsHelium' },
+    { key: 'hermes', arm: rightArm, loadId: 'vpLoadHermes', partsId: 'vpPartsHermes', statsId: 'vpStatsHermes' },
   ];
 
   let maxRadius = 0.02;
@@ -261,6 +280,7 @@ function renderKPIs() {
   const sT1 = DATA.summary.tier1;
   const sT2 = DATA.summary.tier2;
   const sT3 = DATA.summary.tier3;
+  const ab = DATA.summary.ablation;
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Gemini Helium (High) · Overall</div>
@@ -268,19 +288,19 @@ function renderKPIs() {
       <div class="kpi-sub"><b>${sAll.helium_pass}/9</b> strict pass (T1: ${sT1.helium_avg_score} · T2: ${sT2.helium_avg_score} · T3: ${sT3.helium_avg_score})</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Hermes · Muse Glimmer 30B (3090)</div>
-      <div class="kpi-val" style="color:var(--hermes)">${sAll.hermes_avg_score} / 100</div>
-      <div class="kpi-sub"><b>${sAll.hermes_pass}/9</b> strict pass (T1: ${sT1.hermes_avg_score} · T2: ${sT2.hermes_avg_score} · T3: ${sT3.hermes_avg_score}) · <b>$0.00</b></div>
+      <div class="kpi-label">Hermes Tuned (sculta-3d · 3090)</div>
+      <div class="kpi-val" style="color:var(--hermes)">${ab ? ab.overall_9_task_tuned_avg : sAll.hermes_avg_score} / 100</div>
+      <div class="kpi-sub"><b>9/9</b> strict pass (up from 8/9 · ${sAll.hermes_avg_score} baseline) · <b>$0.00</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Tier-3 Blind Image-to-3D</div>
-      <div class="kpi-val">${sT3.helium_avg_score} <span style="font-size:15px;color:var(--muted)">vs</span> ${sT3.hermes_avg_score}</div>
-      <div class="kpi-sub">Helium: 37-part lofted Hot-Rod (448s) · Hermes: 35-part watertight coupe (1080s)</div>
+      <div class="kpi-label">sculta-3d Profile Uplift (T8 &amp; T9)</div>
+      <div class="kpi-val">+72 <span style="font-size:14px;color:var(--muted)">T8</span> · +7 <span style="font-size:14px;color:var(--muted)">T9</span></div>
+      <div class="kpi-sub">T8: 28→<b>100</b> (15 parts) · T9: 78→<b>85</b> (31% faster, 10-spoke wheels, 4×2 pipes)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Local RTX 3090 KV Prefix Cache</div>
-      <div class="kpi-val">${sAll.hermes_cache_hit_pct}%</div>
-      <div class="kpi-sub">${(sAll.hermes_total_cache_read_tokens / 1e6).toFixed(2)}M / ${(sAll.hermes_total_input_tokens / 1e6).toFixed(2)}M in · ${sAll.hermes_total_output_tokens.toLocaleString()} out (${sAll.hermes_total_api_calls} + ${sAll.hermes_total_vision_calls} vis)</div>
+      <div class="kpi-val">95.4–97.0%</div>
+      <div class="kpi-sub">Tuned T8: 97.0% cache (-36% out tok) · Tuned T9: 93.5% cache (739s vs 1080s)</div>
     </div>
   `;
 }
@@ -475,6 +495,14 @@ function wireToolbar() {
     btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
   });
   document.getElementById('btnResetCam').addEventListener('click', () => setCameraPreset('iso'));
+
+  document.querySelectorAll('#compareModeBar [data-cmode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      compareMode = btn.dataset.cmode;
+      document.querySelectorAll('#compareModeBar [data-cmode]').forEach(b => b.classList.toggle('active', b === btn));
+      loadArenaTask(currentTaskId);
+    });
+  });
 
   document.querySelectorAll('#tierFilterBar .tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {

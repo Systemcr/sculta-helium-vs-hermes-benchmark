@@ -71,6 +71,11 @@
           <button class="tool-btn" id="btnWireframe" type="button">▦ Wireframe</button>
           <button class="tool-btn active" id="btnGrid" type="button">⊞ Grid</button>
         </div>
+        <div class="toolbar-group" id="compareModeBar" style="display:none">
+          <button class="tool-btn active" data-cmode="he_vs_tuned" type="button">Helium vs. Hermes Tuned</button>
+          <button class="tool-btn" data-cmode="base_vs_tuned" type="button">Hermes Before vs. After</button>
+          <button class="tool-btn" data-cmode="he_vs_base" type="button">Helium vs. Hermes Baseline</button>
+        </div>
         <div class="toolbar-group">
           <button class="tool-btn" data-cam="iso" type="button">Iso</button>
           <button class="tool-btn" data-cam="front" type="button">Front</button>
@@ -94,7 +99,7 @@
       <div class="dual-viewport">
         <div class="vp-card">
           <div class="vp-header helium-bar">
-            <span class="vp-title">Gemini Helium (High)</span>
+            <span class="vp-title" id="vpTitleLeft">Gemini Helium (High)</span>
             <span class="vp-score" id="vpScoreHelium">—</span>
           </div>
           <div class="vp-canvas-wrap">
@@ -107,7 +112,7 @@
 
         <div class="vp-card">
           <div class="vp-header hermes-bar">
-            <span class="vp-title">Hermes Agent · Muse-Glimmer-1.5-30B (RTX 3090)</span>
+            <span class="vp-title" id="vpTitleRight">Hermes Agent · Muse-Glimmer-1.5-30B (RTX 3090)</span>
             <span class="vp-score" id="vpScoreHermes">—</span>
           </div>
           <div class="vp-canvas-wrap">

@@ -1,0 +1,47 @@
+units("mm")
+
+# Task 8 - Studio Broadcast Condenser Microphone & Elastic Shock-Mount Rig
+# Mic axis is vertical (Z). Body: z 35..150 (115 mm, R24 max).
+# Headbasket: z 150..170. Stand adapter: z 0..12.
+
+# --- Mic chassis ---
+mic_body = revolve([(0, 35), (20, 35), (23.5, 36), (24, 40), (24, 55), (23.8, 60), (22.4, 64), (22.3, 67), (22.3, 70), (23.0, 73), (23.5, 78), (23.6, 95), (23.2, 115), (22.5, 135), (21.5, 145), (20, 149), (0, 150)], segs=64) | cut(box(6, 8, 5, at=(24, 0, 94.5))) | mat("charcoal_enamel", color=(0.07, 0.08, 0.10), metallic=0.25, roughness=0.42) | group("mic/chassis")
+
+# Translucent emissive halo in the waist groove (body R22.3 there, ring ID 22.6)
+status_ring = revolve([(22.6, 64.5), (26.5, 64.5), (26.5, 70.5), (22.6, 70.5), (22.6, 64.5)], segs=64) | mat("cyan_acrylic", color=(0.15, 0.85, 0.95), metallic=0.05, roughness=0.15, emissive=(0.0, 0.8, 0.9), emissive_strength=1.2) | group("mic/chassis")
+
+# --- Mic head ---
+internal_capsule = revolve([(4, 158), (11, 158), (14, 161), (14.5, 164), (12, 166), (0, 166)], segs=48) | add(cyl(4, 8, z0=150)) | mat("polished_brass", color=(0.82, 0.62, 0.22), metallic=0.95, roughness=0.18) | group("mic/head") | intent("seated")
+
+headbasket_grille = pipe(26, 21, 3, z0=150) | add(pipe(25, 20, 3, z0=167)) | add([box(7, 2.2, 18, at=(23, 0, 160)) | rot(0, 0, 30 * i) for i in range(12)]) | mat("satin_nickel", color=(0.78, 0.80, 0.82), metallic=0.92, roughness=0.28) | group("mic/head") | intent("seated")
+
+# --- Mic tail ---
+xlr_connector = cyl(16, 10, z0=25) | cut(cyl(9, 4, z0=25)) | add([cyl(1.6, 4.5, at=(0, 5, 0), z0=25), cyl(1.6, 4.5, at=(-4.33, -2.5, 0), z0=25), cyl(1.6, 4.5, at=(4.33, -2.5, 0), z0=25)]) | mat("gold_xlr", color=(0.88, 0.70, 0.30), metallic=0.9, roughness=0.25) | group("mic/tail") | intent("seated")
+
+# --- Mount core: clamp with radial knurl ribs ---
+clamp_sleeve = revolve([(25.2, 87), (32, 87), (32, 111), (25.2, 111), (25.2, 87)], segs=64) | add([box(2, 2.2, 18, at=(32, 0, 99)) | rot(0, 0, 22.5 * i) for i in range(16)]) | mat("rubber", color=(0.12, 0.12, 0.13), metallic=0.05, roughness=0.85) | group("mount/core")
+
+# --- Suspension frame: dual R46 rings joined by struts ---
+suspension_frame = torus(46, 4, segs=64, rings=24) | move(0, 0, 68) | add(torus(46, 4, segs=64, rings=24) | move(0, 0, 123)) | add(cyl(4, 55, at=(46, 0, 0), z0=68)) | add(cyl(4, 55, at=(-46, 0, 0), z0=68)) | mat("frame_steel", color=(0.55, 0.57, 0.59), metallic=0.9, roughness=0.35) | group("mount/suspension")
+
+# Elastic cords: individual cubic-bezier tubes from upper ring to lower ring,
+# each passing through the clamp. Kept as separate single-shell parts.
+elastic_cords = tube(bezier([(46, 0, 123), (30, -15, 105), (15, -32, 80), (0, -46, 68)], segs=24), r=2.8) | mat("elastomer", color=(0.65, 0.15, 0.18), metallic=0.0, roughness=0.7) | group("mount/suspension") | intent("seated")
+elastic_cord_1 = tube(bezier([(0, 46, 123), (-15, 30, 105), (-32, 15, 80), (-46, 0, 68)], segs=24), r=2.8) | mat("elastomer", color=(0.65, 0.15, 0.18), metallic=0.0, roughness=0.7) | group("mount/suspension") | intent("seated")
+elastic_cord_2 = tube(bezier([(-46, 0, 123), (-30, 15, 105), (-15, 32, 80), (0, 46, 68)], segs=24), r=2.8) | mat("elastomer", color=(0.65, 0.15, 0.18), metallic=0.0, roughness=0.7) | group("mount/suspension") | intent("seated")
+elastic_cord_3 = tube(bezier([(0, -46, 123), (15, -30, 105), (32, -15, 80), (46, 0, 68)], segs=24), r=2.8) | mat("elastomer", color=(0.65, 0.15, 0.18), metallic=0.0, roughness=0.7) | group("mount/suspension") | intent("seated")
+
+# --- Yoke ---
+swivel_yoke = extrude2d(fillet2d([(-58, 12, 2), (58, 12, 2), (58, 128, 6), (52, 128, 4), (52, 22, 4), (-52, 22, 4), (-52, 128, 4), (-58, 128, 6)], segs=6), -7, 7, plane="xz") | mat("yoke_black", color=(0.15, 0.15, 0.17), metallic=0.6, roughness=0.45) | group("mount/yoke") | intent("seated")
+
+thumbwheel_left = cyl(13, 8, segs=24) | rot(90, 0, 0) | move(-55, 7, 70) | mat("knob_plastic", color=(0.08, 0.08, 0.09), metallic=0.1, roughness=0.8) | group("mount/yoke") | intent("seated")
+thumbwheel_right = cyl(13, 8, segs=24) | rot(90, 0, 0) | move(55, 7, 70) | mat("knob_plastic", color=(0.08, 0.08, 0.09), metallic=0.1, roughness=0.8) | group("mount/yoke") | intent("seated")
+
+stand_adapter = revolve([(0, 0), (11, 0), (12, 2), (11, 4), (12, 6), (11, 8), (12, 10), (11, 12), (0, 12)], segs=48) | mat("adapter_steel", color=(0.70, 0.72, 0.74), metallic=0.95, roughness=0.22) | group("mount/yoke") | intent("seated")
+
+# --- Contracts ---
+assert clearance(mic_body, clamp_sleeve) >= 0.08, "clamp must clear mic_body by >= 0.08 mm"
+assert clearance(mic_body, status_ring) >= 0.08, "status_ring must clear mic_body groove by >= 0.08 mm"
+assert clearance(internal_capsule, headbasket_grille) >= 0.08, "capsule must clear grille"
+assert clearance(mic_body, suspension_frame) >= 0.08, "suspension frame must clear mic_body"
+assert clearance(xlr_connector, swivel_yoke) >= 0.08, "xlr must clear yoke base"

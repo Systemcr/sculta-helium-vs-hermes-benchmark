@@ -1,0 +1,42 @@
+_config_version: 61
+model:
+  provider: custom
+  base_url: http://127.0.0.1:8080/v1
+  api_key: "<YOUR_LOCAL_OR_CUSTOM_API_KEY>"
+  default: muse-glimmer-1.5-30b
+  api_mode: chat_completions
+  context_length: 262144
+agent:
+  max_turns: 60
+  reasoning_effort: high
+  verbose: false
+skills:
+  creation_nudge_interval: 0
+  external_dirs:
+    - "<PATH_TO_SCULTA_REPO>/skills"
+terminal:
+  backend: local
+  timeout: 600
+compression:
+  enabled: true
+  threshold: 0.90
+  target_ratio: 0.25
+auxiliary:
+  background_review:
+    enabled: false
+  vision:
+    provider: custom
+    base_url: http://127.0.0.1:8080/v1
+    api_key: "<YOUR_LOCAL_OR_CUSTOM_API_KEY>"
+    model: muse-glimmer-1.5-30b
+    api_mode: chat_completions
+    reasoning_effort: high
+  title_generation:
+    enabled: false
+    model_upgrade_enabled: false
+mcp_servers:
+  sculta:
+    command: "<PATH_TO_SCULTA_REPO>/target/release/sculta-mcp"
+    args: []
+    timeout: 120
+    connect_timeout: 30
