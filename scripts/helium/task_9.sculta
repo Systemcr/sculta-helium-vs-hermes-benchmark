@@ -1,0 +1,654 @@
+units("mm")
+
+# =============================================================================
+# TASK 9: Die-Cast Blown Muscle Car (Hot Wheels '70 Barracuda / Challenger style)
+# Orientation: Nose +X, Tail -X, Right side -Y, Left side +Y, Ground Z = 0
+# Overall length: ~82 mm (X: -41.0 to +41.0), Width: ~32.6 mm, Roof: ~22.0 mm
+# =============================================================================
+
+# --- Materials (one-line macros) ---
+def _mat_white(m)   = m | mat("body_white",    color=(0.94, 0.94, 0.95), metallic=0.06, roughness=0.14)
+def _mat_chrome(m)  = m | mat("chrome_mirror", color=(0.91, 0.93, 0.96), metallic=0.92, roughness=0.11)
+def _mat_grey(m)    = m | mat("chassis_grey",  color=(0.54, 0.56, 0.59), metallic=0.14, roughness=0.44)
+def _mat_tire(m)    = m | mat("tire_rubber",   color=(0.08, 0.08, 0.09), metallic=0.00, roughness=0.62)
+def _mat_dark(m)    = m | mat("dark_trim",     color=(0.11, 0.11, 0.13), metallic=0.18, roughness=0.72)
+def _mat_belt(m)    = m | mat("belt_rubber",   color=(0.13, 0.13, 0.15), metallic=0.10, roughness=0.58)
+def _mat_glass(m)   = m | mat("glass_lime",    color=(0.56, 0.86, 0.24), metallic=0.00, roughness=0.06, alpha=0.52, transmission=0.62)
+def _mat_int(m)     = m | mat("interior_lime", color=(0.44, 0.72, 0.22), metallic=0.00, roughness=0.55)
+def _mat_green(m)   = m | mat("decal_green",   color=(0.48, 0.80, 0.18), metallic=0.05, roughness=0.22)
+def _mat_orange(m)  = m | mat("decal_orange",  color=(0.96, 0.34, 0.06), metallic=0.05, roughness=0.18)
+def _mat_yellow(m)  = m | mat("decal_yellow",  color=(0.99, 0.78, 0.08), metallic=0.05, roughness=0.16)
+
+# --- Key Parametric Dimensions ---
+L_HALF   = 41.0
+XR       = -23.0   # Rear axle X
+ZR       = 7.3     # Rear tire radius / axle Z
+RR_TIRE  = 7.3
+WR_TIRE  = 6.6
+YR_OUT   = 16.0    # Rear tire outer face Y
+
+XF       = 25.0    # Front axle X
+ZF       = 6.0     # Front tire radius / axle Z
+RF_TIRE  = 6.0
+WF_TIRE  = 5.2
+YF_OUT   = 15.4    # Front tire outer face Y
+
+SILL_Z   = 4.5
+BLOWER_X = 22.5    # Center X of supercharger
+
+# --- Helpers for X-axis lofted cross sections ---
+# Under rot(0, 90, 0): local (u, v, w) -> world (w, v, -u)
+# So u = -z_car, v = y_car, w = x_car.
+# CCW in (u, v) = (-z, y): bottom(max u, 0) -> right(-v) -> top(min u, 0) -> left(+v)
+def _body_sec(zb, zm, zs, zd, wb, wm, ws, wd, crown=0.45) = [(-zb, 0.0), (-zb, -wb * 0.72), (-(zb+0.5), -wb), (-zm, -wm), (-zs, -ws), (-(zd-0.6), -wd), (-(zd+crown*0.5), -wd * 0.62), (-(zd+crown), 0.0), (-(zd+crown*0.5), wd * 0.62), (-(zd-0.6), wd), (-zs, ws), (-zm, wm), (-(zb+0.5), wb), (-zb, wb * 0.72)]
+
+# --- 1. BODY SHELL (sculpted fastback muscle car) ---
+_lower_hull = loft([
+    (-40.6, _body_sec( 8.8, 11.2, 14.0, 15.8, 13.0, 14.2, 14.4, 13.6, 0.25)),
+    (-38.0, _body_sec( 7.6, 10.6, 14.4, 15.9, 13.8, 15.4, 15.5, 14.6, 0.35)),
+    (-32.0, _body_sec( 5.8, 10.2, 14.8, 16.0, 14.8, 16.4, 16.3, 15.2, 0.40)),
+    (-23.0, _body_sec( 4.9, 10.6, 15.5, 16.7, 15.2, 16.9, 16.7, 15.6, 0.45)),
+    (-14.0, _body_sec( 4.5, 10.2, 15.0, 16.2, 14.6, 16.3, 16.2, 15.1, 0.40)),
+    ( -4.0, _body_sec( 4.5,  9.6, 14.2, 15.2, 14.1, 15.6, 15.6, 14.6, 0.35)),
+    (  8.0, _body_sec( 4.5,  9.2, 13.5, 14.3, 14.0, 15.5, 15.5, 14.5, 0.35)),
+    ( 16.0, _body_sec( 4.8,  9.2, 13.3, 14.0, 14.2, 15.6, 15.5, 14.6, 0.40)),
+    ( 25.0, _body_sec( 5.4,  9.6, 13.4, 14.0, 14.3, 15.7, 15.5, 14.5, 0.42)),
+    ( 33.0, _body_sec( 6.6,  9.4, 12.6, 13.3, 13.8, 15.1, 14.9, 14.0, 0.32)),
+    ( 39.2, _body_sec( 8.2,  9.8, 11.8, 12.4, 12.8, 14.0, 13.9, 13.2, 0.20)),
+    ( 40.9, _body_sec( 9.6, 10.6, 11.6, 12.0, 11.8, 12.8, 12.8, 12.2, 0.12)),
+]) | rot(0, 90, 0)
+
+def _cab_sec(zb, zm, zt, wb, wm, wt, crown=0.55) = [(-zb, 0.0), (-zb, -wb), (-zm, -wm), (-zt, -wt), (-(zt+crown), -wt*0.48), (-(zt+crown+0.12), 0.0), (-(zt+crown), wt*0.48), (-zt, wt), (-zm, wm), (-zb, wb)]
+
+# Sculpted fastback cabin greenhouse (smoothly blended into rear deck and windshield)
+_cabin = loft([
+    (-31.5, _cab_sec(14.5, 15.3, 15.9, 13.4, 12.6, 11.0, 0.25)),
+    (-26.0, _cab_sec(14.6, 16.2, 17.5, 13.8, 12.8, 11.2, 0.35)),
+    (-19.5, _cab_sec(14.2, 17.4, 19.8, 14.2, 12.9, 10.9, 0.45)),
+    (-12.5, _cab_sec(13.6, 18.0, 21.3, 14.4, 13.0, 10.6, 0.52)),
+    ( -4.5, _cab_sec(13.2, 17.8, 21.3, 14.3, 12.9, 10.6, 0.52)),
+    ( -0.5, _cab_sec(13.0, 17.4, 20.6, 14.1, 12.8, 10.6, 0.46)),
+    (  5.2, _cab_sec(12.8, 15.8, 17.6, 13.9, 13.0, 11.4, 0.32)),
+    ( 10.6, _cab_sec(12.6, 13.6, 14.2, 13.8, 13.4, 12.4, 0.16)),
+]) | rot(0, 90, 0)
+
+# Integrated ducktail spoiler lip across the rear edge
+_ducktail = fillet2d([
+    (-34.0, 15.4, 2.0),
+    (-39.6, 16.0, 1.5),
+    (-40.8, 16.5, 0.7),
+    (-40.6, 15.1, 0.7),
+    (-34.5, 14.6, 1.5),
+], segs=6) | extrude2d(-13.8, 13.8, plane="xz")
+
+# Subtle fender eyebrow lip flares over front & rear wheel arches
+_arch_cut_r = cyl(RR_TIRE + 1.05, 13.0, segs=36, axis="y") | move(XR, -17.5, ZR - 0.1)
+_arch_cut_r2 = cyl(RR_TIRE + 1.05, 13.0, segs=36, axis="y") | move(XR,  17.5, ZR - 0.1)
+_arch_cut_f = cyl(RF_TIRE + 0.95, 12.5, segs=36, axis="y") | move(XF, -17.0, ZF - 0.1)
+_arch_cut_f2 = cyl(RF_TIRE + 0.95, 12.5, segs=36, axis="y") | move(XF,  17.0, ZF - 0.1)
+
+# Clean side-window through-cutout profile (classic 'Cuda/Challenger trapezoidal arch)
+_side_win_cut = fillet2d([
+    (-10.2, 15.8, 1.2),
+    ( -4.2, 15.1, 1.0),
+    (  4.8, 14.8, 0.9),
+    (  7.2, 15.2, 0.9),
+    ( -0.8, 19.7, 1.4),
+    ( -7.8, 19.9, 1.4),
+    (-11.2, 17.6, 1.3),
+], segs=6) | extrude2d(-18.5, 18.5, plane="xz")
+
+# Hollow cabin interior pocket (so looking through side windows reveals lime interior, not white wall)
+_cab_cavity = fillet2d([
+    (-16.0, 14.2, 1.0),
+    (  7.0, 14.0, 1.0),
+    (  0.2, 19.8, 1.2),
+    (-10.5, 19.9, 1.2),
+], segs=6) | extrude2d(-10.0, 10.0, plane="xz")
+
+# Windshield opening recess (slanted down toward +X cowl: Ry = +33 deg)
+_ws_cut = box(13.6, 20.6, 3.8) | rot(0, 33, 0) | move(5.0, 0, 18.2)
+# Rear fastback window opening recess (slanted down toward -X tail: Ry = -19.5 deg)
+_rw_cut = box(13.2, 19.0, 3.4) | rot(0, -19.5, 0) | move(-19.5, 0, 19.1)
+# Front grille fascia cutout under the sharp white nose brow
+_grille_cut = fillet2d([
+    (36.2,  6.8, 0.8),
+    (42.0,  6.8, 0.8),
+    (42.0, 11.4, 0.5),
+    (38.0, 11.3, 0.6),
+    (36.0,  9.5, 0.6),
+], segs=5) | extrude2d(-13.8, 13.8, plane="xz")
+# Rear bumper/taillight fascia cutout below ducktail
+_rear_cut = fillet2d([
+    (-42.0,  6.5, 0.8),
+    (-37.2,  6.5, 0.8),
+    (-36.4, 10.2, 0.8),
+    (-38.0, 13.4, 0.6),
+    (-42.0, 13.6, 0.6),
+], segs=5) | extrude2d(-14.6, 14.6, plane="xz")
+
+# C-pillar louver vents (3 crisp angled slots per side)
+_louver_cuts = [
+    box(0.65, 2.5, 2.1) | rot(0, -24, 0) | move(-15.5 + i * 1.9, s * 11.8, 18.6 - i * 0.25)
+    for i in range(3) for s in (-1, 1)
+]
+
+# Hood opening cutout for engine bay / blower
+_hood_cut = rect2d(15.2, 11.4, r=1.4, segs=6) | extrude2d(11.0, 16.5) | move(BLOWER_X, 0, 0)
+
+# Subtle door shutlines + molded door handles
+_shut_l = [
+    box(0.28, 0.8, 8.8) | move(11.0, s * 15.75, 9.2) for s in (-1, 1)
+]
+_shut_r = [
+    box(0.28, 0.8, 8.8) | rot(0, 14, 0) | move(-10.8, s * 16.25, 9.4) for s in (-1, 1)
+]
+_door_handles = [
+    rect2d(2.0, 0.48, r=0.18, segs=3) | extrude2d(-0.35, 0.35, plane="xz") | move(-6.8, s * 16.0, 13.7)
+    for s in (-1, 1)
+]
+
+# Inner under-body carve so lower chassis shows cleanly
+_belly_cut = box(60.0, 22.0, 3.0) | move(-1.0, 0, 3.8)
+
+# Assemble body shell
+body_shell = (
+    _lower_hull
+    | add(_cabin)
+    | add(_ducktail)
+    | add(_door_handles)
+    | cut(_arch_cut_r)
+    | cut(_arch_cut_r2)
+    | cut(_arch_cut_f)
+    | cut(_arch_cut_f2)
+    | cut(_side_win_cut)
+    | cut(_cab_cavity)
+    | cut(_ws_cut)
+    | cut(_rw_cut)
+    | cut(_grille_cut)
+    | cut(_rear_cut)
+    | cut(_hood_cut)
+    | cut(_louver_cuts)
+    | cut(_shut_l)
+    | cut(_shut_r)
+    | cut(_belly_cut)
+    | _mat_white()
+    | smooth(40)
+    | group("body")
+)
+
+# --- 2. INTERIOR & LIME-GREEN TINTED WINDOWS ---
+_int_floor = box(24.0, 21.0, 2.2) | move(-4.0, 0, 13.0)
+_int_dash  = fillet2d([
+    (5.2, 13.4, 0.5),
+    (9.0, 13.4, 0.5),
+    (9.0, 15.4, 0.5),
+    (5.8, 15.8, 0.5),
+], segs=4) | extrude2d(-10.2, 10.2, plane="xz")
+_int_seat_l = fillet2d([(-5.2, 13.5, 0.4), (-0.8, 13.5, 0.4), (-1.4, 15.0, 0.4), (-4.0, 18.2, 0.6), (-5.8, 18.0, 0.5)], segs=4) | extrude2d(-7.2, -1.8, plane="xz")
+_int_seat_r = _int_seat_l | mirror("y")
+_int_rear_shelf = box(10.0, 19.6, 1.8) | move(-13.5, 0, 14.5)
+# Inner roof liner rim in olive-lime visible around top of side windows (authentic Hot Wheels detail!)
+_int_liner = fillet2d([
+    (-11.4, 17.5, 1.1),
+    (-7.8, 20.1, 1.1),
+    (-0.7, 20.0, 1.1),
+    ( 6.6, 15.2, 0.8),
+    ( 4.8, 14.9, 0.8),
+    (-1.0, 19.2, 1.0),
+    (-7.4, 19.3, 1.0),
+    (-10.5, 17.2, 0.9),
+], segs=5) | extrude2d(-10.8, 10.8, plane="xz")
+# Internal A-pillar struts tying roof liner cleanly to dash (single connected interior solid!)
+_int_pillars = [box(1.4, 1.4, 4.5) | move(5.8, s * 9.5, 14.8) for s in (-1, 1)]
+
+interior_tub = (
+    _int_floor
+    | add(_int_dash)
+    | add(_int_seat_l)
+    | add(_int_seat_r)
+    | add(_int_rear_shelf)
+    | add(_int_liner)
+    | add(_int_pillars)
+    | _mat_int()
+    | smooth(30)
+    | intent("seated")
+    | group("interior")
+)
+
+# Flush raked translucent lime-green windshield (Ry = +33 deg slopes down toward +X)
+window_windshield = (
+    box(11.4, 21.4, 0.65)
+    | rot(0, 33, 0)
+    | move(4.8, 0, 17.25)
+    | _mat_glass()
+    | smooth(30)
+    | intent("seated")
+    | group("interior")
+)
+
+# Flush sloped translucent lime-green fastback rear window (Ry = -19.5 deg slopes down toward -X)
+window_rear = (
+    box(11.6, 19.2, 0.65)
+    | rot(0, -19.5, 0)
+    | move(-19.5, 0, 17.95)
+    | _mat_glass()
+    | smooth(30)
+    | intent("seated")
+    | group("interior")
+)
+
+# --- 3. GREY CHASSIS, BUMPERS & DARK WHEEL WELLS ---
+# Contoured floorpan tucked strictly between wheel arches (no flat slabs poking under bumpers!)
+_pan_main = fillet2d([
+    (-30.5, 4.4, 0.6),
+    ( 30.5, 4.4, 0.6),
+    ( 33.5, 5.6, 0.8),
+    (-33.5, 5.6, 0.8),
+], segs=4) | extrude2d(-13.8, 13.8, plane="xz")
+_pan_mid  = rect2d(34.0, 29.0, r=1.2, segs=4) | extrude2d(3.95, 5.25) | move(1.0, 0, 0)
+# Front lower chin valance / apron tucking neatly under nose
+_chin = fillet2d([
+    (30.5, 4.8, 0.6),
+    (36.8, 6.2, 0.8),
+    (39.4, 8.2, 0.7),
+    (39.4, 9.8, 0.4),
+    (31.0, 9.4, 0.6),
+], segs=5) | extrude2d(-13.6, 13.6, plane="xz")
+# Rear underbody diffuser / apron leading up to rear bumper
+_rear_apron = fillet2d([
+    (-30.5, 4.8, 0.6),
+    (-36.2, 5.8, 0.8),
+    (-39.4, 8.4, 0.8),
+    (-39.2, 9.8, 0.4),
+    (-31.0, 9.4, 0.6),
+], segs=5) | extrude2d(-14.2, 14.2, plane="xz")
+
+chassis_underbody = (
+    _pan_main
+    | add(_pan_mid)
+    | add(_chin)
+    | add(_rear_apron)
+    | cut(_arch_cut_r)
+    | cut(_arch_cut_r2)
+    | cut(_arch_cut_f)
+    | cut(_arch_cut_f2)
+    | _mat_grey()
+    | smooth(30)
+    | intent("seated")
+    | group("chassis")
+)
+
+# Front grille & recessed bumper fascia (properly horizontal along Y via plane="yz"!)
+_fg_base = rect2d(27.6, 4.2, r=0.6, segs=4) | extrude2d(-2.2, 2.2, plane="yz") | move(38.1, 0, 9.6)
+_fg_nose = box(3.4, 1.9, 3.6) | move(39.4, 0, 9.7)
+_fg_lip  = rect2d(28.0, 1.2, r=0.35, segs=4) | extrude2d(-2.5, 2.5, plane="yz") | move(39.1, 0, 8.4)
+_fg_pkt_l = box(2.4, 9.2, 1.85) | move(39.8,  7.5, 9.8)
+_fg_pkt_r = box(2.4, 9.2, 1.85) | move(39.8, -7.5, 9.8)
+_fg_rib   = box(1.0, 26.8, 0.45) | move(40.1, 0, 9.8)
+bumper_front = (
+    _fg_base
+    | add(_fg_nose)
+    | add(_fg_lip)
+    | add(_fg_rib)
+    | cut(_fg_pkt_l)
+    | cut(_fg_pkt_r)
+    | _mat_grey()
+    | smooth(25)
+    | intent("seated")
+    | group("chassis")
+)
+
+# Rear wrap-around bumper & taillight fascia (tucked nicely under white ducktail lip!)
+_rb_panel = rect2d(28.4, 5.2, r=0.9, segs=5) | extrude2d(-2.2, 2.2, plane="yz") | move(-38.2, 0, 10.6)
+_rb_bar   = rect2d(29.4, 2.2, r=0.55, segs=5) | extrude2d(-1.9, 1.9, plane="yz") | move(-39.3, 0, 9.3)
+_rb_bump_l = box(1.7, 3.8, 2.2) | move(-40.1,  6.4, 9.1)
+_rb_bump_r = box(1.7, 3.8, 2.2) | move(-40.1, -6.4, 9.1)
+_rb_recess = box(1.6, 23.2, 1.55) | move(-40.1, 0, 11.4)
+bumper_rear = (
+    _rb_panel
+    | add(_rb_bar)
+    | add(_rb_bump_l)
+    | add(_rb_bump_r)
+    | cut(_rb_recess)
+    | _mat_grey()
+    | smooth(25)
+    | intent("seated")
+    | group("chassis")
+)
+
+# Dark inner wheel-well arch liners (cleanly clipped above Z = 4.3 so nothing hangs under tires!)
+_well_clip = box(80.0, 40.0, 10.0) | move(0, 0, -0.7)
+_well_rl = pipe(RR_TIRE + 0.9, 1.0, 6.2, segs=28) | rot(90, 0, 0) | move(XR,  9.5, ZR)
+_well_rr = pipe(RR_TIRE + 0.9, 1.0, 6.2, segs=28) | rot(90, 0, 0) | move(XR, -9.5, ZR)
+_well_fl = pipe(RF_TIRE + 0.8, 1.0, 5.8, segs=28) | rot(90, 0, 0) | move(XF,  9.8, ZF)
+_well_fr = pipe(RF_TIRE + 0.8, 1.0, 5.8, segs=28) | rot(90, 0, 0) | move(XF, -9.8, ZF)
+_ax_r    = cyl(1.2, 26.0, segs=16, axis="y") | move(XR, 0, ZR)
+_ax_f    = cyl(1.1, 25.0, segs=16, axis="y") | move(XF, 0, ZF)
+# Center driveshaft connecting front & rear axle assemblies inside underbody!
+_dshaft  = cyl(0.95, 49.0, segs=14, axis="x") | move(1.0, 0, 6.6)
+wheel_wells_dark = (
+    ((_well_rl | add(_well_rr) | add(_well_fl) | add(_well_fr)) | cut(_well_clip))
+    | add(_ax_r) | add(_ax_f) | add(_dshaft)
+    | _mat_dark()
+    | smooth(30)
+    | intent("seated")
+    | group("chassis")
+)
+
+# --- 4. HERO CHROME SUPERCHARGER / V8 BLOWER ---
+# Lower manifold & V8 valve covers emerging through hood
+_eng_base = rect2d(14.8, 10.6, r=1.0, segs=4) | extrude2d(12.2, 16.3) | move(BLOWER_X, 0, 0)
+_vc_l = box(13.2, 2.4, 3.2) | rot(24, 0, 0) | move(BLOWER_X,  5.0, 14.8)
+_vc_r = box(13.2, 2.4, 3.2) | rot(-24, 0, 0) | move(BLOWER_X, -5.0, 14.8)
+_vc_ribs = [
+    box(1.15, 0.95, 3.1) | rot(s * 24, 0, 0) | move(BLOWER_X - 4.8 + i * 3.1, s * 6.1, 14.9)
+    for i in range(4) for s in (-1, 1)
+]
+# Base blower flange plate
+_bl_flange = rect2d(14.2, 10.6, r=0.8, segs=4) | extrude2d(15.7, 16.8) | move(BLOWER_X - 0.3, 0, 0)
+
+engine_manifold = (
+    _eng_base
+    | add(_vc_l)
+    | add(_vc_r)
+    | add(_vc_ribs)
+    | add(_bl_flange)
+    | _mat_chrome()
+    | smooth(35)
+    | intent("seated")
+    | group("engine")
+)
+
+# Roots twin-lobe blower housing with vertical cooling fins/ribs
+_bl_core = rect2d(12.2, 8.2, r=1.2, segs=5) | extrude2d(16.5, 22.8) | move(BLOWER_X - 0.8, 0, 0)
+_bl_lobe_l = cyl(2.6, 12.2, segs=24, axis="x") | move(BLOWER_X - 0.8,  2.6, 19.6)
+_bl_lobe_r = cyl(2.6, 12.2, segs=24, axis="x") | move(BLOWER_X - 0.8, -2.6, 19.6)
+_bl_fins = [
+    box(1.0, 10.6, 5.6) | move(BLOWER_X - 5.2 + i * 2.1, 0, 19.6)
+    for i in range(5)
+]
+_bl_nose = cyl(2.0, 4.0, segs=24, axis="x") | move(BLOWER_X + 6.4, 0, 19.6)
+_bl_rear = rect2d(1.6, 9.2, r=0.8, segs=4) | extrude2d(16.5, 23.0) | move(BLOWER_X - 7.1, 0, 0)
+
+engine_blower_case = (
+    _bl_core
+    | add(_bl_lobe_l)
+    | add(_bl_lobe_r)
+    | add(_bl_fins)
+    | add(_bl_nose)
+    | add(_bl_rear)
+    | _mat_chrome()
+    | smooth(38)
+    | intent("seated")
+    | group("engine")
+)
+
+# Dark blower mid-case accent + ribbed drive belt connecting upper & lower front pulleys
+_belt_top = cyl(2.25, 1.4, segs=24, axis="x") | move(BLOWER_X + 7.2, 0, 19.3)
+_belt_bot = cyl(2.45, 1.4, segs=24, axis="x") | move(BLOWER_X + 7.2, 0, 14.8)
+_belt_mid = box(1.4, 4.4, 4.6) | move(BLOWER_X + 7.2, 0, 17.05)
+_belt_band = rect2d(4.4, 9.6, r=0.5, segs=4) | extrude2d(16.6, 21.4) | move(BLOWER_X + 3.0, 0, 0)
+_belt_link = box(6.0, 2.4, 2.2) | move(BLOWER_X + 5.2, 0, 19.3)
+engine_blower_belt = (
+    _belt_top | add(_belt_bot) | add(_belt_mid) | add(_belt_band) | add(_belt_link)
+    | _mat_belt()
+    | smooth(25)
+    | intent("seated")
+    | group("engine")
+)
+
+# Stacked chrome front drive pulleys (crank + supercharger)
+_pul_top = cyl(2.65, 1.1, segs=28, axis="x") | move(BLOWER_X + 7.7, 0, 19.3)
+_pul_bot = cyl(2.85, 1.1, segs=28, axis="x") | move(BLOWER_X + 7.7, 0, 14.8)
+_pul_hub_t = cyl(1.15, 1.9, segs=20, axis="x") | move(BLOWER_X + 8.2, 0, 19.3)
+_pul_hub_b = cyl(1.25, 1.9, segs=20, axis="x") | move(BLOWER_X + 8.2, 0, 14.8)
+engine_pulleys = (
+    _pul_top | add(_pul_bot) | add(_pul_hub_t) | add(_pul_hub_b)
+    | _mat_chrome()
+    | smooth(35)
+    | intent("seated")
+    | group("engine")
+)
+
+# Iconic tall chrome bug-catcher injector hat / air scoop (sculpted rounded crown!)
+_sc_neck = rect2d(11.4, 8.6, r=1.1, segs=5) | extrude2d(21.8, 24.4) | move(BLOWER_X - 0.8, 0, 0)
+_sc_body = fillet2d([
+    (BLOWER_X - 6.6, 24.2, 1.4),
+    (BLOWER_X + 7.8, 24.2, 0.9),
+    (BLOWER_X + 8.4, 28.4, 1.0),
+    (BLOWER_X - 6.0, 29.0, 1.8),
+], segs=6) | extrude2d(-5.1, 5.1, plane="xz") | bevel("top_rim", 0.32, segs=2)
+# Horizontal flared chrome snout lip (plane="yz"!)
+_sc_lip = rect2d(11.2, 4.4, r=1.2, segs=5) | extrude2d(-0.9, 0.9, plane="yz") | move(BLOWER_X + 8.2, 0, 26.5)
+# Ribbed side scoop accent fins + sculpted rear ridge
+_sc_rib = box(13.8, 10.8, 0.65) | move(BLOWER_X + 0.6, 0, 26.5)
+_sc_cap = cyl(2.2, 9.6, segs=20, axis="y") | move(BLOWER_X - 5.2, 0, 26.8)
+engine_scoop = (
+    _sc_neck
+    | add(_sc_body)
+    | add(_sc_lip)
+    | add(_sc_rib)
+    | add(_sc_cap)
+    | _mat_chrome()
+    | smooth(38)
+    | intent("seated")
+    | group("engine")
+)
+
+# Dark triple throttle-body intake bores recessed inside the front mouth of the scoop (connected inside backplate)
+engine_scoop_bores = (
+    ([cyl(1.30, 1.4, segs=20, axis="x") | move(BLOWER_X + 8.5, -2.85 + i * 2.85, 26.5) for i in range(3)])
+    | add(box(0.5, 6.2, 1.2) | move(BLOWER_X + 7.9, 0, 26.5))
+    | _mat_dark()
+    | smooth(25)
+    | intent("seated")
+    | group("engine")
+)
+
+# --- 5. SIDE-EXIT 4-PIPE EXHAUST HEADERS ---
+def _make_side_headers(side) = [sweep(circle2d(1.18, segs=18), bezier([(11.6 - i * 2.6, side * 10.8, 5.8), (9.8 - i * 2.6, side * 13.6, 4.2), (7.6 - i * 2.6, side * 15.2, 2.9), (4.6 - i * 2.6, side * 15.6, 2.8)], segs=14), cap="flat") for i in range(4)]
+
+exhaust_right = _make_side_headers(-1) | _mat_chrome() | smooth(40) | intent("seated") | group("exhaust")
+exhaust_left  = _make_side_headers( 1) | _mat_chrome() | smooth(40) | intent("seated") | group("exhaust")
+
+exhaust_bores_r = (
+    ([cyl(0.86, 0.6, segs=18, axis="x") | move(4.45 - i * 2.6, -15.65, 2.8) for i in range(4)])
+    | add(box(8.2, 0.5, 0.6) | move(0.6, -15.2, 2.8))
+    | _mat_dark()
+    | smooth(25)
+    | intent("seated")
+    | group("exhaust")
+)
+exhaust_bores_l = (
+    ([cyl(0.86, 0.6, segs=18, axis="x") | move(4.45 - i * 2.6,  15.65, 2.8) for i in range(4)])
+    | add(box(8.2, 0.5, 0.6) | move(0.6,  15.2, 2.8))
+    | _mat_dark()
+    | smooth(25)
+    | intent("seated")
+    | group("exhaust")
+)
+
+# --- 6. STAGGERED 5-SPLIT-SPOKE (Y5) WHEELS & TIRES ---
+# Closed hollow ring revolve profile so the chrome 5-split-spoke rims shine right through!
+def _make_wheel_tire(cx, cy_out, cz, r_outer, width, side) = revolve([(r_outer * 0.79, -width * 0.50), (r_outer - 0.55, -width * 0.50), (r_outer, -width * 0.36), (r_outer, width * 0.36), (r_outer - 0.55, width * 0.50), (r_outer * 0.79, width * 0.50), (r_outer * 0.79, -width * 0.50)], segs=40) | rot(90, 0, 0) | move(cx, cy_out - side * width * 0.5, cz)
+
+# 5 distinct paired Y-split horseshoe twin-spokes (tight hub V -> curved outer petal!)
+def _make_wheel_spokes(cx, cy_out, cz, r_outer, side) = [sweep(rect2d(0.62, 0.56, r=0.14), bezier([(cx + (r_outer * 0.22 * 0.90) * cos((k * 72.0 + s_off * 6.5) * pi / 180.0), cy_out - side * 0.88, cz + (r_outer * 0.22 * 0.90) * sin((k * 72.0 + s_off * 6.5) * pi / 180.0)), (cx + (r_outer * 0.72 * 0.58) * cos((k * 72.0 + s_off * 18.0) * pi / 180.0), cy_out - side * 0.62, cz + (r_outer * 0.72 * 0.58) * sin((k * 72.0 + s_off * 18.0) * pi / 180.0)), (cx + (r_outer * 0.72 * 1.03) * cos((k * 72.0 + s_off * 23.0) * pi / 180.0), cy_out - side * 0.42, cz + (r_outer * 0.72 * 1.03) * sin((k * 72.0 + s_off * 23.0) * pi / 180.0))], segs=8), cap="flat") for k in range(5) for s_off in (-1, 1)]
+
+def _make_wheel_rim(cx, cy_out, cz, r_outer, width, side) = (pipe(r_outer * 0.80, r_outer * 0.72, 1.45, segs=36) | rot(90, 0, 0) | move(cx, cy_out - side * 0.68, cz)) | add(pipe(r_outer * 0.24, r_outer * 0.13, 1.4, segs=24) | rot(90, 0, 0) | move(cx, cy_out - side * 0.94, cz)) | add(_make_wheel_spokes(cx, cy_out, cz, r_outer, side))
+
+def _make_wheel_hub(cx, cy_out, cz, r_outer, width, side) = (cyl(r_outer * 0.74, width * 0.62, segs=32, axis="y") | move(cx, cy_out - side * width * 0.60, cz)) | add(cyl(r_outer * 0.14, 3.2, segs=18, axis="y") | move(cx, cy_out - side * 1.80, cz))
+
+tire_rr = _make_wheel_tire(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_tire() | smooth(40) | intent("seated") | group("wheels")
+tire_rl = _make_wheel_tire(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_tire() | smooth(40) | intent("seated") | group("wheels")
+tire_fr = _make_wheel_tire(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_tire() | smooth(40) | intent("seated") | group("wheels")
+tire_fl = _make_wheel_tire(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_tire() | smooth(40) | intent("seated") | group("wheels")
+
+rim_rr = _make_wheel_rim(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_chrome() | smooth(40) | intent("seated") | group("wheels")
+rim_rl = _make_wheel_rim(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_chrome() | smooth(40) | intent("seated") | group("wheels")
+rim_fr = _make_wheel_rim(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_chrome() | smooth(40) | intent("seated") | group("wheels")
+rim_fl = _make_wheel_rim(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_chrome() | smooth(40) | intent("seated") | group("wheels")
+
+hub_rr = _make_wheel_hub(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_dark() | smooth(30) | intent("seated") | group("wheels")
+hub_rl = _make_wheel_hub(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_dark() | smooth(30) | intent("seated") | group("wheels")
+hub_fr = _make_wheel_hub(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_dark() | smooth(30) | intent("seated") | group("wheels")
+hub_fl = _make_wheel_hub(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_dark() | smooth(30) | intent("seated") | group("wheels")
+
+# --- 7. CONFORMAL SIDE FLAME GRAPHICS & HOT WHEELS BADGE ---
+# Layered thin conformal strips projected cleanly onto both curved sides of body_shell!
+# Seamless flowing flame tongues (no blocky collar!) + rich golden-yellow inner glow
+_flame_arch_2d = fillet2d([
+    (-11.2,  8.6, 0.3), (-13.2, 11.8, 0.4), (-16.2, 14.5, 0.4),
+    (-20.2, 15.8, 0.4), (-25.0, 16.0, 0.4), (-30.5, 15.3, 0.4),
+    (-36.2, 14.6, 0.3), (-39.4, 15.1, 0.15), (-35.2, 13.8, 0.3),
+    (-29.8, 14.5, 0.4), (-24.6, 15.1, 0.4), (-19.8, 14.9, 0.4),
+    (-15.5, 13.3, 0.4), (-12.5,  8.2, 0.3),
+], segs=3)
+# Upper main sweeping flame tongue (front fender nose to upper door)
+_flame_t1_2d = fillet2d([
+    (29.0, 12.4, 0.25), (22.0, 13.1, 0.4), (14.8, 12.4, 0.4),
+    ( 7.5, 13.3, 0.4), ( 0.0, 12.8, 0.4), (-7.2, 13.7, 0.2),
+    (-1.5, 12.1, 0.4), ( 6.5, 12.3, 0.4), (13.8, 11.3, 0.4),
+    (21.2, 12.0, 0.4),
+], segs=3)
+# Middle sinuous flame tongue across door sweeping gracefully into rear arch crescent
+_flame_t2_2d = fillet2d([
+    (26.8, 11.7, 0.25), (19.0, 11.6, 0.4), (12.0, 10.6, 0.4),
+    ( 4.0, 11.4, 0.4), (-3.8, 10.6, 0.4), (-11.6, 11.6, 0.3),
+    (-13.8, 10.2, 0.3), (-6.0,  9.5, 0.4), ( 3.2, 10.2, 0.4),
+    (11.2,  9.3, 0.4), (18.8, 10.4, 0.4),
+], segs=3)
+# Lower sweeping flame tongue kissing the rocker/headers
+_flame_t3_2d = fillet2d([
+    (20.0, 10.2, 0.25), (12.5,  8.9, 0.4), ( 4.8,  8.6, 0.4),
+    (-3.2,  9.1, 0.4), (-10.8,  8.3, 0.2), (-4.0,  7.6, 0.4),
+    ( 4.5,  7.5, 0.4), (12.2,  8.0, 0.4),
+], segs=3)
+
+# Rich inner golden-yellow bright flame cores extending across fender AND door!
+_flame_y1_2d = fillet2d([
+    (27.0, 12.2, 0.2), (19.5, 12.5, 0.3), (12.5, 11.8, 0.3),
+    ( 4.5, 12.8, 0.3), (-2.8, 13.0, 0.15), ( 4.5, 12.1, 0.3),
+    (12.2, 11.3, 0.3), (19.5, 11.7, 0.3),
+], segs=3)
+_flame_y2_2d = fillet2d([
+    (24.5, 11.4, 0.2), (16.5, 10.9, 0.3), ( 8.5, 10.4, 0.3),
+    ( 0.5, 10.9, 0.3), (-7.8, 10.5, 0.15), ( 0.5, 10.0, 0.3),
+    ( 8.2,  9.7, 0.3), (16.0, 10.1, 0.3),
+], segs=3)
+_flame_y3_2d = fillet2d([
+    (16.5,  9.4, 0.2), ( 8.8,  8.4, 0.3), ( 1.0,  8.2, 0.3),
+    (-6.8,  8.3, 0.15), ( 1.2,  7.8, 0.3), ( 9.0,  7.9, 0.3),
+], segs=3)
+# Lime-green rear quarter Hot Wheels logo badge (crisp flame pill)
+_hw_logo_2d = fillet2d([
+    (-38.4, 12.9, 0.2), (-33.5, 13.3, 0.2),
+    (-31.6, 12.5, 0.2), (-34.0, 11.8, 0.2),
+    (-38.4, 11.9, 0.2),
+], segs=3)
+# Lime-green crisp pinstripe accents licking along top & bottom edges of flames
+_flame_g1_2d = fillet2d([
+    (20.5, 13.2, 0.2), (13.0, 12.7, 0.3), ( 5.5, 13.6, 0.3),
+    (-2.2, 13.6, 0.15), ( 5.6, 13.1, 0.3), (13.2, 12.2, 0.3),
+], segs=3)
+_flame_g2_2d = fillet2d([
+    (14.0,  9.2, 0.2), ( 6.2,  8.9, 0.25), (-1.8,  9.4, 0.15),
+    ( 6.0,  8.4, 0.25),
+], segs=3)
+
+# Conformal side-flank projection via scaled shells of body_shell (thickened INWARD so zero THIN_WALL!)
+_shell_in  = body_shell | scale(1.0, 0.976, 1.0)
+_shell_o1  = body_shell | scale(1.0, 1.008, 1.0)
+_shell_o2  = body_shell | scale(1.0, 1.012, 1.0)
+_shell_o3  = body_shell | scale(1.0, 1.011, 1.0)
+
+def _flank_extrude_r(p2d) = p2d | extrude2d(-18.5, -12.0, plane="xz")
+def _flank_extrude_l(p2d) = p2d | extrude2d( 12.0,  18.5, plane="xz")
+
+# Split rear haunch orange arch from door flames for clean zero-warning single-shell parts (no bars across wheel wells!)
+decal_flames_orange = (
+    ((_flank_extrude_r(_flame_t1_2d) | add(_flank_extrude_r(_flame_t2_2d)) | add(_flank_extrude_r(_flame_t3_2d)))
+    | add(_flank_extrude_l(_flame_t1_2d) | add(_flank_extrude_l(_flame_t2_2d)) | add(_flank_extrude_l(_flame_t3_2d))))
+    | intersect(_shell_o1)
+    | cut(_shell_in)
+    | add(box(1.6, 1.4, 6.2) | move(8.0, -14.65, 10.5))
+    | add(box(1.6, 1.4, 6.2) | move(8.0,  14.65, 10.5))
+    | add(box(1.6, 1.4, 4.8) | move(14.0, -14.70, 10.5))
+    | add(box(1.6, 1.4, 4.8) | move(14.0,  14.70, 10.5))
+    | add(box(8.0, 1.4, 1.0) | move(11.0, -14.70, 10.5))
+    | add(box(8.0, 1.4, 1.0) | move(11.0,  14.70, 10.5))
+    | add(box(5.0, 1.0, 3.8) | move(-11.0, -15.20, 9.8))
+    | add(box(5.0, 1.0, 3.8) | move(-11.0,  15.20, 9.8))
+    | add(box(1.2, 29.6, 1.0) | move(8.0, 0, 10.5))
+    | _mat_orange()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+
+decal_arch_orange_r = (
+    _flank_extrude_r(_flame_arch_2d)
+    | intersect(_shell_o1)
+    | cut(_shell_in)
+    | _mat_orange()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+decal_arch_orange_l = (
+    _flank_extrude_l(_flame_arch_2d)
+    | intersect(_shell_o1)
+    | cut(_shell_in)
+    | _mat_orange()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+
+decal_flames_yellow = (
+    ((_flank_extrude_r(_flame_y1_2d) | add(_flank_extrude_r(_flame_y2_2d)) | add(_flank_extrude_r(_flame_y3_2d)))
+    | add(_flank_extrude_l(_flame_y1_2d) | add(_flank_extrude_l(_flame_y2_2d)) | add(_flank_extrude_l(_flame_y3_2d))))
+    | intersect(_shell_o2)
+    | cut(_shell_in)
+    | add(box(1.6, 1.4, 5.2) | move(8.0, -14.65, 10.3))
+    | add(box(1.6, 1.4, 5.2) | move(8.0,  14.65, 10.3))
+    | add(box(1.2, 29.6, 1.0) | move(8.0, 0, 10.3))
+    | _mat_yellow()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+
+decal_flames_green = (
+    ((_flank_extrude_r(_flame_g1_2d) | add(_flank_extrude_r(_flame_g2_2d)))
+    | add(_flank_extrude_l(_flame_g1_2d) | add(_flank_extrude_l(_flame_g2_2d))))
+    | intersect(_shell_o3)
+    | cut(_shell_in)
+    | add(box(0.7, 1.1, 5.2) | move(6.0, -14.6, 11.0))
+    | add(box(0.7, 1.1, 5.2) | move(6.0,  14.6, 11.0))
+    | add(box(1.0, 29.4, 1.0) | move(6.0, 0, 10.8))
+    | _mat_green()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+
+decal_hw_logo_r = (
+    _flank_extrude_r(_hw_logo_2d)
+    | intersect(_shell_o3)
+    | cut(_shell_in)
+    | _mat_green()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)
+decal_hw_logo_l = (
+    _flank_extrude_l(_hw_logo_2d)
+    | intersect(_shell_o3)
+    | cut(_shell_in)
+    | _mat_green()
+    | smooth(35)
+    | intent("seated")
+    | group("livery")
+)

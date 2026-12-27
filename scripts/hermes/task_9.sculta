@@ -1,0 +1,54 @@
+units("mm")
+# Hot Wheels-style 1971 Plymouth Barracuda 'Cuda blower replica
+# Front = +X, up = +Z, left = +Y. Length ~83 mm incl. bumpers, resting on Z=0.
+
+body = fillet2d([(-39, 3), (39, 3), (39.5, 5.5), (39.5, 7.8), (35, 8.2), (30, 8.9), (25, 9.7), (20, 10.6), (15, 12.0), (10, 14.5), (5, 17.0), (0, 18.3), (-5, 18.6), (-8, 18.2), (-14, 16.6), (-20, 14.6), (-28, 12.4), (-34, 11.0), (-38, 10.2), (-39, 7)], r=1.5, segs=4, closed=true) | extrude2d(-17, 17, plane="xz") | mat("white_paint", color=(0.95, 0.95, 0.96), roughness=0.2, metallic=0.1)
+
+chassis = box(52, 22, 2, at=(0, 0, 1.5)) | mat("chassis_gray", color=(0.55, 0.57, 0.59), roughness=0.7) | intent("seated")
+
+front_bumper = box(3.5, 28, 3, at=(41, 0, 5.5)) | bevel(all, 0.6) | mat("bumper_gray", color=(0.65, 0.67, 0.69), roughness=0.6) | intent("seated")
+rear_bumper = box(3.5, 28, 3, at=(-41, 0, 5.5)) | bevel(all, 0.6) | mat("bumper_gray", color=(0.65, 0.67, 0.69), roughness=0.6) | intent("seated")
+
+front_fascia = box(1.6, 24, 3, at=(39.8, 0, 8.8)) | mat("fascia_dark", color=(0.18, 0.19, 0.20), roughness=0.6) | intent("seated")
+rear_fascia = box(1.6, 24, 3, at=(-39.8, 0, 8.8)) | mat("fascia_dark", color=(0.18, 0.19, 0.20), roughness=0.6) | intent("seated")
+
+headlight_left = cyl(1.5, 1.6, axis=x, at=(40.2, 8, 8.8)) | mat("headlight", color=(1.0, 0.95, 0.75), roughness=0.3, emissive=(1.0, 0.9, 0.6), emissive_strength=0.4) | intent("seated")
+headlight_right = cyl(1.5, 1.6, axis=x, at=(40.2, -8, 8.8)) | mat("headlight", color=(1.0, 0.95, 0.75), roughness=0.3, emissive=(1.0, 0.9, 0.6), emissive_strength=0.4) | intent("seated")
+taillight_left = cyl(1.4, 1.6, axis=x, at=(-40.2, 8, 8.8)) | mat("taillight_red", color=(0.85, 0.15, 0.15), roughness=0.35) | intent("seated")
+taillight_right = cyl(1.4, 1.6, axis=x, at=(-40.2, -8, 8.8)) | mat("taillight_red", color=(0.85, 0.15, 0.15), roughness=0.35) | intent("seated")
+
+glass_left = extrude2d([(14, 9.8), (8, 11.6), (-4, 16.2), (-14, 15.0), (-14, 9.8)], 17.0, 17.9, plane="xz") | mat("glass_green", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent("seated")
+glass_right = extrude2d([(14, 9.8), (8, 11.6), (-4, 16.2), (-14, 15.0), (-14, 9.8)], -17.9, -17.0, plane="xz") | mat("glass_green", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent("seated")
+windshield = box(8, 26, 2) | rot(0, 19, 0) | move(7, 0, 14.2) | mat("glass_green", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent("seated")
+
+blower_base = cyl(4.5, 1.5, axis=z, at=(20, 0, 11.0)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+blower_stack_1 = cyl(1.1, 8, axis=z, at=(17.5, -2.2, 15.5)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+blower_stack_2 = cyl(1.1, 8, axis=z, at=(17.5, 2.2, 15.5)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+blower_stack_3 = cyl(1.1, 8, axis=z, at=(22.5, -2.2, 15.5)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+blower_stack_4 = cyl(1.1, 8, axis=z, at=(22.5, 2.2, 15.5)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+blower_top = box(8, 6.5, 3, at=(20, 0, 20.8)) | bevel(all, 0.8) | mat("blower_black", color=(0.08, 0.08, 0.09), roughness=0.5) | intent("seated")
+
+tire_fl = pipe(6, 3.3, 4.8, axis=y, at=(27, 15.6, 6)) | mat("rubber", color=(0.05, 0.05, 0.05), roughness=0.9) | intent("seated")
+tire_fr = pipe(6, 3.3, 4.8, axis=y, at=(27, -15.6, 6)) | mat("rubber", color=(0.05, 0.05, 0.05), roughness=0.9) | intent("seated")
+tire_rl = pipe(6, 3.3, 4.8, axis=y, at=(-27, 15.6, 6)) | mat("rubber", color=(0.05, 0.05, 0.05), roughness=0.9) | intent("seated")
+tire_rr = pipe(6, 3.3, 4.8, axis=y, at=(-27, -15.6, 6)) | mat("rubber", color=(0.05, 0.05, 0.05), roughness=0.9) | intent("seated")
+rim_fl = cyl(3.4, 3.2, axis=y, at=(27, 16.0, 6)) | mat("rim_silver", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent("seated")
+rim_fr = cyl(3.4, 3.2, axis=y, at=(27, -16.0, 6)) | mat("rim_silver", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent("seated")
+rim_rl = cyl(3.4, 3.2, axis=y, at=(-27, 16.0, 6)) | mat("rim_silver", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent("seated")
+rim_rr = cyl(3.4, 3.2, axis=y, at=(-27, -16.0, 6)) | mat("rim_silver", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent("seated")
+
+exhaust = cyl(1.4, 8, axis=x, at=(-2, 16, 3.5)) | mat("chrome", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent("seated")
+
+flame_left_orange = union([extrude2d([(-19, 4.0), (19, 4.0), (19, 5.0), (-19, 5.0)], 17.0, 17.9, plane="xz"), extrude2d([(-15, 4.5), (-11, 4.5), (-13, 7.0)], 17.0, 17.9, plane="xz"), extrude2d([(-9, 4.5), (-5, 4.5), (-7, 8.5)], 17.0, 17.9, plane="xz"), extrude2d([(-1, 4.5), (3, 4.5), (1, 9.0)], 17.0, 17.9, plane="xz"), extrude2d([(5, 4.5), (9, 4.5), (7, 8.0)], 17.0, 17.9, plane="xz"), extrude2d([(13, 4.5), (17, 4.5), (15, 7.5)], 17.0, 17.9, plane="xz")]) | mat("flame_orange", color=(1.0, 0.45, 0.05), roughness=0.5) | intent("seated")
+flame_left_red = union([extrude2d([(-17, 4.5), (17, 4.5), (17, 5.2), (-17, 5.2)], 17.0, 17.9, plane="xz"), extrude2d([(-13, 4.8), (-9, 4.8), (-11, 6.5)], 17.0, 17.9, plane="xz"), extrude2d([(-5, 4.8), (-1, 4.8), (-3, 7.5)], 17.0, 17.9, plane="xz"), extrude2d([(3, 4.8), (7, 4.8), (5, 7.8)], 17.0, 17.9, plane="xz"), extrude2d([(11, 4.8), (15, 4.8), (13, 6.5)], 17.0, 17.9, plane="xz")]) | mat("flame_red", color=(0.9, 0.1, 0.1), roughness=0.5) | intent("seated")
+flame_left_yellow = union([extrude2d([(-15, 4.8), (15, 4.8), (15, 5.4), (-15, 5.4)], 17.0, 17.9, plane="xz"), extrude2d([(-11, 5.0), (-7, 5.0), (-9, 6.2)], 17.0, 17.9, plane="xz"), extrude2d([(-3, 5.0), (1, 5.0), (-1, 6.2)], 17.0, 17.9, plane="xz"), extrude2d([(5, 5.0), (9, 5.0), (7, 6.4)], 17.0, 17.9, plane="xz")]) | mat("flame_yellow", color=(1.0, 0.85, 0.1), roughness=0.5) | intent("seated")
+flame_right_orange = union([extrude2d([(-19, 4.0), (19, 4.0), (19, 5.0), (-19, 5.0)], -17.9, -17.0, plane="xz"), extrude2d([(-15, 4.5), (-11, 4.5), (-13, 7.0)], -17.9, -17.0, plane="xz"), extrude2d([(-9, 4.5), (-5, 4.5), (-7, 8.5)], -17.9, -17.0, plane="xz"), extrude2d([(-1, 4.5), (3, 4.5), (1, 9.0)], -17.9, -17.0, plane="xz"), extrude2d([(5, 4.5), (9, 4.5), (7, 8.0)], -17.9, -17.0, plane="xz"), extrude2d([(13, 4.5), (17, 4.5), (15, 7.5)], -17.9, -17.0, plane="xz")]) | mat("flame_orange", color=(1.0, 0.45, 0.05), roughness=0.5) | intent("seated")
+flame_right_red = union([extrude2d([(-17, 4.5), (17, 4.5), (17, 5.2), (-17, 5.2)], -17.9, -17.0, plane="xz"), extrude2d([(-13, 4.8), (-9, 4.8), (-11, 6.5)], -17.9, -17.0, plane="xz"), extrude2d([(-5, 4.8), (-1, 4.8), (-3, 7.5)], -17.9, -17.0, plane="xz"), extrude2d([(3, 4.8), (7, 4.8), (5, 7.8)], -17.9, -17.0, plane="xz"), extrude2d([(11, 4.8), (15, 4.8), (13, 6.5)], -17.9, -17.0, plane="xz")]) | mat("flame_red", color=(0.9, 0.1, 0.1), roughness=0.5) | intent("seated")
+flame_right_yellow = union([extrude2d([(-15, 4.8), (15, 4.8), (15, 5.4), (-15, 5.4)], -17.9, -17.0, plane="xz"), extrude2d([(-11, 5.0), (-7, 5.0), (-9, 6.2)], -17.9, -17.0, plane="xz"), extrude2d([(-3, 5.0), (1, 5.0), (-1, 6.2)], -17.9, -17.0, plane="xz"), extrude2d([(5, 5.0), (9, 5.0), (7, 6.4)], -17.9, -17.0, plane="xz")]) | mat("flame_yellow", color=(1.0, 0.85, 0.1), roughness=0.5) | intent("seated")
+logo = box(3, 0.9, 1.2, at=(-33, 17.4, 8.8)) | mat("logo_green", color=(0.1, 0.7, 0.25), roughness=0.5) | intent("seated")
+
+group("car/body", ["body", "chassis", "front_bumper", "rear_bumper", "front_fascia", "rear_fascia", "headlight_left", "headlight_right", "taillight_left", "taillight_right"])
+group("car/glass", ["glass_left", "glass_right", "windshield"])
+group("car/engine", ["blower_base", "blower_stack_1", "blower_stack_2", "blower_stack_3", "blower_stack_4", "blower_top"])
+group("car/wheels", ["tire_fl", "tire_fr", "tire_rl", "tire_rr", "rim_fl", "rim_fr", "rim_rl", "rim_rr"])
+group("car/trim", ["exhaust", "flame_left_orange", "flame_left_red", "flame_left_yellow", "flame_right_orange", "flame_right_red", "flame_right_yellow", "logo"])

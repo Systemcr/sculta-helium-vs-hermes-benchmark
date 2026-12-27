@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let DATA = null;
-let currentTaskId = 5; // Default to Tier-2 Planetary Gearbox showstopper!
+let currentTaskId = 9; // Default to Tier-3 Blind Image-to-3D Hot-Rod showstopper!
 let activeTierFilter = 'all';
 let syncCameras = true;
 let autoRotate = false;
@@ -169,7 +169,23 @@ async function loadArenaTask(taskId) {
   });
 
   document.getElementById('arenaSpecBar').innerHTML =
-    `<span class="pill ${task.tier === 2 ? 'pill-helium' : 'pill-neutral'}" style="margin-right:8px">Tier ${task.tier}</span><strong>Task ${task.id}: ${esc(task.title)}</strong> — ${esc(task.summary)}`;
+    `<span class="pill ${task.tier >= 2 ? 'pill-helium' : 'pill-neutral'}" style="margin-right:8px">Tier ${task.tier}</span><strong>Task ${task.id}: ${esc(task.title)}</strong> — ${esc(task.summary)}`;
+
+  const refBanner = document.getElementById('arenaRefBanner');
+  if (task.reference_image) {
+    const refImg = document.getElementById('arenaRefImg');
+    refImg.src = task.reference_image;
+    refImg.onclick = () => {
+      const lb = document.getElementById('lightbox');
+      document.getElementById('lightboxImg').src = task.reference_image;
+      document.getElementById('lightboxTitle').textContent = `Task ${task.id} — Blind Image-to-3D Reference Sheet`;
+      lb.classList.add('open');
+      lb.setAttribute('aria-hidden', 'false');
+    };
+    refBanner.style.display = '';
+  } else {
+    refBanner.style.display = 'none';
+  }
 
   const heArm = task.arms.helium;
   const hmArm = task.arms.hermes;
@@ -244,21 +260,22 @@ function renderKPIs() {
   const sAll = DATA.summary.all;
   const sT1 = DATA.summary.tier1;
   const sT2 = DATA.summary.tier2;
+  const sT3 = DATA.summary.tier3;
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Gemini Helium (High) · Overall</div>
       <div class="kpi-val" style="color:var(--helium)">${sAll.helium_avg_score} / 100</div>
-      <div class="kpi-sub"><b>${sAll.helium_pass}/8</b> strict pass (T1: ${sT1.helium_avg_score} · T2: ${sT2.helium_avg_score}) · <b>${sAll.helium_total_wall_s}s</b></div>
+      <div class="kpi-sub"><b>${sAll.helium_pass}/9</b> strict pass (T1: ${sT1.helium_avg_score} · T2: ${sT2.helium_avg_score} · T3: ${sT3.helium_avg_score})</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Hermes · Muse Glimmer 30B (3090)</div>
       <div class="kpi-val" style="color:var(--hermes)">${sAll.hermes_avg_score} / 100</div>
-      <div class="kpi-sub"><b>${sAll.hermes_pass}/8</b> strict pass (T1: ${sT1.hermes_avg_score} · T2: ${sT2.hermes_avg_score}) · <b>$0.00</b></div>
+      <div class="kpi-sub"><b>${sAll.hermes_pass}/9</b> strict pass (T1: ${sT1.hermes_avg_score} · T2: ${sT2.hermes_avg_score} · T3: ${sT3.hermes_avg_score}) · <b>$0.00</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Tier-2 Mechanisms &amp; Hero Assets</div>
-      <div class="kpi-val">${sT2.helium_pass}/4 <span style="font-size:15px;color:var(--muted)">vs</span> ${sT2.hermes_pass}/4</div>
-      <div class="kpi-sub">Hermes aced Gearbox, Vise &amp; PIP Case; hit 35-turn cap on 17-part Mic Rig</div>
+      <div class="kpi-label">Tier-3 Blind Image-to-3D</div>
+      <div class="kpi-val">${sT3.helium_avg_score} <span style="font-size:15px;color:var(--muted)">vs</span> ${sT3.hermes_avg_score}</div>
+      <div class="kpi-sub">Helium: 37-part lofted Hot-Rod (448s) · Hermes: 35-part watertight coupe (1080s)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Local RTX 3090 KV Prefix Cache</div>

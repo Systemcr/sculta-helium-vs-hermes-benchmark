@@ -24,8 +24,8 @@
       <div class="brand">
         <span class="brand-dot"></span>
         <div>
-          <div class="brand-title">Sculta v0.5.1 · 8-Task 3D CAD &amp; Mechanism Benchmark</div>
-          <div class="brand-sub">Tier 1 (Core CAD) + Tier 2 (Planetary Gearbox, Desk Vise, PIP Hinged Case, Broadcast Mic Rig)</div>
+          <div class="brand-title">Sculta v0.5.1 · 9-Task 3D CAD, Kinematics &amp; Image-to-3D Benchmark</div>
+          <div class="brand-sub">Tier 1 (Core CAD) + Tier 2 (Mechanisms &amp; Hero Assets) + Tier 3 (Blind Multimodal Image-to-3D)</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -81,6 +81,15 @@
       </div>
 
       <div class="arena-spec-bar" id="arenaSpecBar"></div>
+      <div id="arenaRefBanner" style="display:none;margin-bottom:14px;background:#0d121a;border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <img id="arenaRefImg" src="" alt="Reference Photo" class="zoomable" style="height:150px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in;background:#000" />
+          <div style="flex:1;min-width:240px">
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;color:#fbbf24">📷 Blind Multimodal Image-to-3D Reference Input (Zero Textual Subject Hints)</div>
+            <div style="font-size:13px;color:var(--muted)">Both agents received only this multi-view reference image (<code>reference.jpg</code>) with zero text description of the object. Orbit both 3D reconstructions below to compare silhouette, supercharger, exhausts, staggered wheels, lime-green cabin, and flame livery directly against the photo. Click the image to zoom.</div>
+          </div>
+        </div>
+      </div>
 
       <div class="dual-viewport">
         <div class="vp-card">
@@ -114,10 +123,11 @@
     <!-- Summary Table -->
     <section class="table-section">
       <div class="section-head">
-        <h2>Quantitative Summary (Tier 1 + Tier 2)</h2>
+        <h2>Quantitative Summary (Tiers 1, 2 &amp; 3)</h2>
         <div class="task-tabs" id="tierFilterBar">
-          <button class="tab-btn active" data-tier="all" type="button">All 8 Tasks</button>
-          <button class="tab-btn" data-tier="2" type="button">Tier 2: Mechanisms &amp; Hero Assets (5–8)</button>
+          <button class="tab-btn active" data-tier="all" type="button">All 9 Tasks</button>
+          <button class="tab-btn" data-tier="3" type="button">Tier 3: Image-to-3D (9)</button>
+          <button class="tab-btn" data-tier="2" type="button">Tier 2: Mechanisms (5–8)</button>
           <button class="tab-btn" data-tier="1" type="button">Tier 1: Core CAD (1–4)</button>
         </div>
       </div>

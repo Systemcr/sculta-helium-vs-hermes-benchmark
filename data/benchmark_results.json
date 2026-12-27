@@ -28,6 +28,7 @@
       "scene": false,
       "summary": "80\u00d740\u00d78 mm brushed-steel rectangular flange with \u00d820 mm central bore, 4\u00d7 \u00d86 mm corner mounting holes, top outer rim bevel, and mid-plane section query.",
       "takeaway": "Dead heat (100 vs 100). Both produced identical 80\u00d740\u00d78 mm watertight geometry with crisp top rim chamfers and 5 verified through-bores; Helium finished 2.1\u00d7 faster (60.0s vs 124.9s).",
+      "reference_image": null,
       "expected_size_mm": [
         80.0,
         40.0,
@@ -39,7 +40,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 5.42,
+          "eval_ms": 5.28,
           "overall_size_mm": [
             80.0,
             40.0,
@@ -73,6 +74,7 @@
             "has_section": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 27,
           "script_bytes": 646,
@@ -101,7 +103,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 2.55,
+          "eval_ms": 2.89,
           "overall_size_mm": [
             80.0,
             40.0,
@@ -135,6 +137,7 @@
             "has_section": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 7,
           "script_bytes": 278,
@@ -168,6 +171,7 @@
       "scene": false,
       "summary": "100\u00d768\u00d728 mm rounded-corner (R6) open-top enclosure via 2D sketch + extrude, 2.5 mm walls/floor, 4 internal PCB standoffs with \u00d82.5 mm blind pilot holes, and centered -Y USB-C cutout.",
       "takeaway": "Both nailed exact 100\u00d768\u00d728 mm outer dimensions, 2.5 mm walls, and 4 blind-hole standoffs. Helium (100/100) used a rounded stadium slot2d USB-C port; Hermes (95/100) cut a rectangular USB-C aperture.",
+      "reference_image": null,
       "expected_size_mm": [
         100.0,
         68.0,
@@ -179,7 +183,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 7.76,
+          "eval_ms": 7.59,
           "overall_size_mm": [
             100.0,
             68.0,
@@ -213,6 +217,7 @@
             "uses_stadium_usbc": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 73,
           "script_bytes": 2079,
@@ -241,7 +246,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 7.1,
+          "eval_ms": 6.97,
           "overall_size_mm": [
             100.0,
             68.0,
@@ -275,6 +280,7 @@
             "uses_stadium_usbc": false,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 2,
           "script_bytes": 410,
@@ -308,6 +314,7 @@
       "scene": false,
       "summary": "60\u00d736\u00d760 mm load-bearing L-bracket joining 8 mm horizontal/vertical arms and a centered gusset via C1 smooth_add SDF blending, with 2\u00d7 \u00d88 mm base holes and 1\u00d7 \u00d812 mm upper pivot bore.",
       "takeaway": "Tier-1 differentiator (100 vs 90). Helium caught and trimmed the SDF outer-corner bulge back to dead-flat 60\u00d736\u00d760 mm datums with a rounded yoke top; Hermes left a 1.14\u20131.5 mm outer-corner SDF bulge.",
+      "reference_image": null,
       "expected_size_mm": [
         60.0,
         36.0,
@@ -319,7 +326,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 426.24,
+          "eval_ms": 423.88,
           "overall_size_mm": [
             60.0,
             36.0,
@@ -353,6 +360,7 @@
             "zero_sdf_bulge_exact_bbox": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 85,
           "script_bytes": 2685,
@@ -381,7 +389,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 118.0,
+          "eval_ms": 119.84,
           "overall_size_mm": [
             61.14,
             37.5,
@@ -415,6 +423,7 @@
             "zero_sdf_bulge_exact_bbox": false,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 2,
           "script_bytes": 380,
@@ -448,6 +457,7 @@
       "scene": true,
       "summary": "2-part --scene GLB assembly (dark anodized aluminum flanged housing + polished brass stepped shaft) with 1.0 mm radial bore clearance, 1.0 mm axial collar gap, and explicit assert contracts.",
       "takeaway": "Parity on multi-part assembly (100 vs 100). Both exported 2 distinct named GLB nodes (housing + shaft) with verified 1.0 mm clearances and passing assert contracts (48.0s vs 249.3s).",
+      "reference_image": null,
       "expected_size_mm": [
         84.0,
         64.0,
@@ -459,7 +469,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 6.82,
+          "eval_ms": 7.13,
           "overall_size_mm": [
             84.0,
             64.0,
@@ -516,6 +526,7 @@
             "has_assert": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 62,
           "script_bytes": 1976,
@@ -544,7 +555,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 2.2,
+          "eval_ms": 2.36,
           "overall_size_mm": [
             84.0,
             64.0,
@@ -601,6 +612,7 @@
             "has_assert": true,
             "cylinders_ok": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 4,
           "script_bytes": 497,
@@ -634,6 +646,7 @@
       "scene": true,
       "summary": "6-part functional 3D-printable robotics planetary reducer (m=1.5 mm): 36T internal ring housing with 4\u00d7 M3 counterbored ears, 12T brass sun gear (D-bore), 3\u00d7 12T steel planets, and titanium 3-arm carrier with D-shaft output + .3mf export.",
       "takeaway": "Remarkable local 30B result (100 vs 100). Both solved involute backlash & 120\u00b0 phase alignment for all 6 watertight parts and passed every meshing clearance assert. Helium added rounded mounting ears, barrel groove, and chamfered pin witness holes (158s vs 398s).",
+      "reference_image": null,
       "expected_size_mm": null,
       "arms": {
         "helium": {
@@ -641,7 +654,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 61.77,
+          "eval_ms": 63.47,
           "overall_size_mm": [
             74.42,
             74.42,
@@ -817,6 +830,7 @@
             "glb_and_3mf": true,
             "gear_asserts_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 136,
           "script_bytes": 8793,
@@ -845,7 +859,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 36.39,
+          "eval_ms": 37.25,
           "overall_size_mm": [
             77.78,
             77.78,
@@ -1003,6 +1017,7 @@
             "glb_and_3mf": true,
             "gear_asserts_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 57,
           "script_bytes": 3977,
@@ -1036,6 +1051,7 @@
       "scene": true,
       "summary": "4-part 3D-printable desktop clamping vise: flanged cast-iron base with crossed V-groove fixed jaw & twin guide rails, sliding jaw carriage passing 16 mm kinematic slide_clear, helical stainless leadscrew, and knurled/fluted brass thumbwheel + .3mf export.",
       "takeaway": "Both scored 100/100 with passing 16 mm slide_clear kinematics and .3mf print exports. Visually, Helium sculpted beveled jaws, conformal diamond knurling (map_surface), gib-screw dimples, and an oil port, while Hermes built clean orthogonal jaws and straight radial grip flutes (155s vs 472s).",
+      "reference_image": null,
       "expected_size_mm": null,
       "arms": {
         "helium": {
@@ -1043,7 +1059,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 137.0,
+          "eval_ms": 138.3,
           "overall_size_mm": [
             143.8,
             64.0,
@@ -1155,6 +1171,7 @@
             "conformal_knurl_or_flutes": true,
             "slide_clear_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 319,
           "script_bytes": 12667,
@@ -1183,7 +1200,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 22.13,
+          "eval_ms": 22.28,
           "overall_size_mm": [
             144.0,
             64.0,
@@ -1295,6 +1312,7 @@
             "conformal_knurl_or_flutes": true,
             "slide_clear_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 57,
           "script_bytes": 2564,
@@ -1328,6 +1346,7 @@
       "scene": true,
       "summary": "2-part flat 180\u00b0 print-in-place waterproof pocket organizer resting on Z=0: 5-knuckle captive hinge, perimeter O-ring groove, 4\u00d7 SD + 4\u00d7 microSD + 4\u00d7 1/4\" hex bit sockets, snap latch, and 120\u00b0 rotational swing_clear contract + .3mf export.",
       "takeaway": "Both scored 100/100 and proved 120\u00b0 collision-free rotational hinge kinematics via swing_clear while grounded flat on Z=0. Helium centered the front snap-latch housing and added interior lid stiffening ribs + side grip flutes; Hermes's latch tab was slightly offset left (213s vs 464s).",
+      "reference_image": null,
       "expected_size_mm": null,
       "arms": {
         "helium": {
@@ -1335,7 +1354,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 60.11,
+          "eval_ms": 61.22,
           "overall_size_mm": [
             100.0,
             157.0,
@@ -1399,6 +1418,7 @@
             "grounded_pip": true,
             "swing_clear_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 288,
           "script_bytes": 10398,
@@ -1427,7 +1447,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 34.07,
+          "eval_ms": 33.21,
           "overall_size_mm": [
             100.0,
             140.5,
@@ -1491,6 +1511,7 @@
             "grounded_pip": true,
             "swing_clear_pass": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 43,
           "script_bytes": 2552,
@@ -1524,6 +1545,7 @@
       "scene": true,
       "summary": "Complex 7+ part multi-material visual hero asset (--profile visual): revolved condenser chassis, translucent/emissive cyan status ring, visible gold dual-diaphragm capsule inside open chrome headbasket, XLR pins, conformal-knurled clamp, 3D bezier/sweep elastic cords, and contoured U-yoke.",
       "takeaway": "The Tier-2 complexity frontier (100 vs 28). Helium delivered a 17-part, 8-material studio broadcast rig across 6 glTF groups (0 lint warnings, 329s). Hermes authored all features in model.sculta but hit max_iterations_reached(35/35) fighting a -0.000001 mm grazing contact on its own elastic-cord clearance assert (497s, auto-rolled back).",
+      "reference_image": null,
       "expected_size_mm": null,
       "arms": {
         "helium": {
@@ -1531,7 +1553,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 161.0,
+          "eval_ms": 159.82,
           "overall_size_mm": [
             151.0,
             92.0,
@@ -1832,6 +1854,7 @@
             "translucent_or_emissive": true,
             "conformal_detail": true
           },
+          "visual_audit": null,
           "failure_reason": null,
           "script_lines": 338,
           "script_bytes": 20475,
@@ -1876,6 +1899,7 @@
             "translucent_or_emissive": true,
             "conformal_detail": true
           },
+          "visual_audit": null,
           "failure_reason": "max_iterations_reached(35/35): ERR: line 68: invariant violation on 'assert': cords vs clamp clearance (expected -0.000001 >= 0.080000 (delta=-0.080001)) (auto-rolled back)",
           "script_lines": 72,
           "script_bytes": 6532,
@@ -1900,18 +1924,1231 @@
           }
         }
       }
+    },
+    {
+      "id": 9,
+      "tier": 3,
+      "title": "Blind Multimodal Image-to-3D Reconstruction (Die-Cast Blown Hot-Rod)",
+      "short": "Image-to-3D Hot-Rod",
+      "scene": true,
+      "summary": "Zero-text-hint blind Image-to-3D test from a 3-view reference sheet (reference.jpg): both agents used multimodal vision to perceive the subject, proportions, sub-assemblies, PBR materials, and side livery, refining via visual feedback loops into strict watertight .glb + .3mf scenes.",
+      "takeaway": "Massive visual fidelity separation (99 vs 78) while both achieved 100% strict watertightness (37/37 Helium, 35/35 Hermes, 0 lint). Helium lofted a tumblehome fastback body with 3 C-pillar louvers, triple-bore chrome Roots blower + belt/pulleys, 4 swept side-exit pipes, staggered Y-spoke wheels, lime-green cabin interior, and conformal 3-color flames (448s, 4 passes). Hermes on local RTX 3090 perceived the white coupe, 4-post hood blower, green windows, and sawtooth side flames in a simpler slab-extruded form (1080s cap).",
+      "reference_image": "assets/reference/task_9_reference.jpg",
+      "expected_size_mm": null,
+      "arms": {
+        "helium": {
+          "score": 99,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 198.24,
+          "overall_size_mm": [
+            82.8,
+            33.52,
+            29.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 26638,
+          "faces": 52297,
+          "part_count": 37,
+          "parts": [
+            {
+              "name": "body_shell",
+              "V": 1186,
+              "F": 2376,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 19970.301,
+              "size": [
+                81.56,
+                33.25,
+                17.38
+              ]
+            },
+            {
+              "name": "bumper_front",
+              "V": 152,
+              "F": 300,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 498.737,
+              "size": [
+                5.7,
+                28.0,
+                4.2
+              ]
+            },
+            {
+              "name": "bumper_rear",
+              "V": 134,
+              "F": 264,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 665.592,
+              "size": [
+                5.2,
+                29.4,
+                5.2
+              ]
+            },
+            {
+              "name": "chassis_underbody",
+              "V": 253,
+              "F": 502,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3990.193,
+              "size": [
+                78.74,
+                29.0,
+                5.83
+              ]
+            },
+            {
+              "name": "decal_arch_orange_l",
+              "V": 390,
+              "F": 776,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 12.084,
+              "size": [
+                26.17,
+                2.0,
+                7.74
+              ]
+            },
+            {
+              "name": "decal_arch_orange_r",
+              "V": 390,
+              "F": 776,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 12.084,
+              "size": [
+                26.17,
+                2.0,
+                7.74
+              ]
+            },
+            {
+              "name": "decal_flames_green",
+              "V": 587,
+              "F": 1170,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 44.77,
+              "size": [
+                12.61,
+                31.44,
+                5.2
+              ]
+            },
+            {
+              "name": "decal_flames_orange",
+              "V": 1995,
+              "F": 4010,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 6,
+              "vol": 217.654,
+              "size": [
+                38.23,
+                32.75,
+                6.2
+              ]
+            },
+            {
+              "name": "decal_flames_yellow",
+              "V": 1234,
+              "F": 2464,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 95.033,
+              "size": [
+                27.67,
+                31.74,
+                5.21
+              ]
+            },
+            {
+              "name": "decal_hw_logo_l",
+              "V": 128,
+              "F": 252,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 4.063,
+              "size": [
+                6.39,
+                1.64,
+                1.5
+              ]
+            },
+            {
+              "name": "decal_hw_logo_r",
+              "V": 129,
+              "F": 254,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 4.063,
+              "size": [
+                6.39,
+                1.64,
+                1.5
+              ]
+            },
+            {
+              "name": "engine_blower_belt",
+              "V": 163,
+              "F": 305,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 262.34,
+              "size": [
+                7.4,
+                9.6,
+                9.2
+              ]
+            },
+            {
+              "name": "engine_blower_case",
+              "V": 514,
+              "F": 1024,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 840.559,
+              "size": [
+                16.3,
+                10.6,
+                6.5
+              ]
+            },
+            {
+              "name": "engine_manifold",
+              "V": 202,
+              "F": 400,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 799.054,
+              "size": [
+                14.8,
+                14.33,
+                4.6
+              ]
+            },
+            {
+              "name": "engine_pulleys",
+              "V": 195,
+              "F": 386,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 57.647,
+              "size": [
+                2.0,
+                5.7,
+                10.0
+              ]
+            },
+            {
+              "name": "engine_scoop",
+              "V": 220,
+              "F": 436,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 977.108,
+              "size": [
+                16.5,
+                11.2,
+                7.2
+              ]
+            },
+            {
+              "name": "engine_scoop_bores",
+              "V": 144,
+              "F": 284,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 23.359,
+              "size": [
+                1.55,
+                8.3,
+                2.6
+              ]
+            },
+            {
+              "name": "exhaust_bores_l",
+              "V": 168,
+              "F": 332,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 7.264,
+              "size": [
+                8.4,
+                1.69,
+                1.72
+              ]
+            },
+            {
+              "name": "exhaust_bores_r",
+              "V": 168,
+              "F": 332,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 7.264,
+              "size": [
+                8.4,
+                1.69,
+                1.72
+              ]
+            },
+            {
+              "name": "exhaust_left",
+              "V": 969,
+              "F": 1934,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 142.103,
+              "size": [
+                16.02,
+                6.74,
+                5.22
+              ]
+            },
+            {
+              "name": "exhaust_right",
+              "V": 969,
+              "F": 1934,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 142.103,
+              "size": [
+                16.02,
+                6.74,
+                5.22
+              ]
+            },
+            {
+              "name": "hub_fl",
+              "V": 100,
+              "F": 196,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 201.23,
+              "size": [
+                8.88,
+                4.53,
+                8.88
+              ]
+            },
+            {
+              "name": "hub_fr",
+              "V": 100,
+              "F": 196,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 201.23,
+              "size": [
+                8.88,
+                4.53,
+                8.88
+              ]
+            },
+            {
+              "name": "hub_rl",
+              "V": 100,
+              "F": 196,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 378.246,
+              "size": [
+                10.8,
+                5.81,
+                10.8
+              ]
+            },
+            {
+              "name": "hub_rr",
+              "V": 100,
+              "F": 196,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 378.246,
+              "size": [
+                10.8,
+                5.81,
+                10.8
+              ]
+            },
+            {
+              "name": "interior_tub",
+              "V": 278,
+              "F": 556,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 2004.371,
+              "size": [
+                27.5,
+                21.6,
+                8.19
+              ]
+            },
+            {
+              "name": "rim_fl",
+              "V": 3473,
+              "F": 6986,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 11,
+              "vol": 35.974,
+              "size": [
+                9.6,
+                1.68,
+                9.6
+              ]
+            },
+            {
+              "name": "rim_fr",
+              "V": 3473,
+              "F": 6986,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 11,
+              "vol": 35.974,
+              "size": [
+                9.6,
+                1.68,
+                9.6
+              ]
+            },
+            {
+              "name": "rim_rl",
+              "V": 3520,
+              "F": 7010,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 11,
+              "vol": 50.647,
+              "size": [
+                11.68,
+                1.69,
+                11.68
+              ]
+            },
+            {
+              "name": "rim_rr",
+              "V": 3520,
+              "F": 7080,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 11,
+              "vol": 50.647,
+              "size": [
+                11.68,
+                1.69,
+                11.68
+              ]
+            },
+            {
+              "name": "tire_fl",
+              "V": 240,
+              "F": 240,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 205.588,
+              "size": [
+                12.0,
+                5.2,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_fr",
+              "V": 240,
+              "F": 240,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 205.588,
+              "size": [
+                12.0,
+                5.2,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_rl",
+              "V": 240,
+              "F": 240,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 391.011,
+              "size": [
+                14.6,
+                6.6,
+                14.6
+              ]
+            },
+            {
+              "name": "tire_rr",
+              "V": 240,
+              "F": 240,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 391.011,
+              "size": [
+                14.6,
+                6.6,
+                14.6
+              ]
+            },
+            {
+              "name": "wheel_wells_dark",
+              "V": 708,
+              "F": 1412,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3229.86,
+              "size": [
+                63.0,
+                26.0,
+                11.2
+              ]
+            },
+            {
+              "name": "window_rear",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 144.768,
+              "size": [
+                11.15,
+                19.2,
+                4.48
+              ]
+            },
+            {
+              "name": "window_windshield",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 158.574,
+              "size": [
+                9.91,
+                21.4,
+                6.75
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "six_plus_parts": true,
+            "glb_and_3mf": true,
+            "gltf_groups": true,
+            "contoured_profiles": true,
+            "rich_pbr_materials": true
+          },
+          "visual_audit": {
+            "fastback_silhouette": 5.0,
+            "chrome_supercharger": 5.0,
+            "quad_side_exhausts": 5.0,
+            "staggered_spoked_wheels": 5.0,
+            "lime_tinted_glass_interior": 5.0,
+            "white_body_gray_grille_bumpers": 5.0,
+            "conformal_side_flames": 4.0,
+            "3d_coherence_and_grounding": 5.0
+          },
+          "failure_reason": null,
+          "script_lines": 654,
+          "script_bytes": 27891,
+          "script_text": "units(\"mm\")\n\n# =============================================================================\n# TASK 9: Die-Cast Blown Muscle Car (Hot Wheels '70 Barracuda / Challenger style)\n# Orientation: Nose +X, Tail -X, Right side -Y, Left side +Y, Ground Z = 0\n# Overall length: ~82 mm (X: -41.0 to +41.0), Width: ~32.6 mm, Roof: ~22.0 mm\n# =============================================================================\n\n# --- Materials (one-line macros) ---\ndef _mat_white(m)   = m | mat(\"body_white\",    color=(0.94, 0.94, 0.95), metallic=0.06, roughness=0.14)\ndef _mat_chrome(m)  = m | mat(\"chrome_mirror\", color=(0.91, 0.93, 0.96), metallic=0.92, roughness=0.11)\ndef _mat_grey(m)    = m | mat(\"chassis_grey\",  color=(0.54, 0.56, 0.59), metallic=0.14, roughness=0.44)\ndef _mat_tire(m)    = m | mat(\"tire_rubber\",   color=(0.08, 0.08, 0.09), metallic=0.00, roughness=0.62)\ndef _mat_dark(m)    = m | mat(\"dark_trim\",     color=(0.11, 0.11, 0.13), metallic=0.18, roughness=0.72)\ndef _mat_belt(m)    = m | mat(\"belt_rubber\",   color=(0.13, 0.13, 0.15), metallic=0.10, roughness=0.58)\ndef _mat_glass(m)   = m | mat(\"glass_lime\",    color=(0.56, 0.86, 0.24), metallic=0.00, roughness=0.06, alpha=0.52, transmission=0.62)\ndef _mat_int(m)     = m | mat(\"interior_lime\", color=(0.44, 0.72, 0.22), metallic=0.00, roughness=0.55)\ndef _mat_green(m)   = m | mat(\"decal_green\",   color=(0.48, 0.80, 0.18), metallic=0.05, roughness=0.22)\ndef _mat_orange(m)  = m | mat(\"decal_orange\",  color=(0.96, 0.34, 0.06), metallic=0.05, roughness=0.18)\ndef _mat_yellow(m)  = m | mat(\"decal_yellow\",  color=(0.99, 0.78, 0.08), metallic=0.05, roughness=0.16)\n\n# --- Key Parametric Dimensions ---\nL_HALF   = 41.0\nXR       = -23.0   # Rear axle X\nZR       = 7.3     # Rear tire radius / axle Z\nRR_TIRE  = 7.3\nWR_TIRE  = 6.6\nYR_OUT   = 16.0    # Rear tire outer face Y\n\nXF       = 25.0    # Front axle X\nZF       = 6.0     # Front tire radius / axle Z\nRF_TIRE  = 6.0\nWF_TIRE  = 5.2\nYF_OUT   = 15.4    # Front tire outer face Y\n\nSILL_Z   = 4.5\nBLOWER_X = 22.5    # Center X of supercharger\n\n# --- Helpers for X-axis lofted cross sections ---\n# Under rot(0, 90, 0): local (u, v, w) -> world (w, v, -u)\n# So u = -z_car, v = y_car, w = x_car.\n# CCW in (u, v) = (-z, y): bottom(max u, 0) -> right(-v) -> top(min u, 0) -> left(+v)\ndef _body_sec(zb, zm, zs, zd, wb, wm, ws, wd, crown=0.45) = [(-zb, 0.0), (-zb, -wb * 0.72), (-(zb+0.5), -wb), (-zm, -wm), (-zs, -ws), (-(zd-0.6), -wd), (-(zd+crown*0.5), -wd * 0.62), (-(zd+crown), 0.0), (-(zd+crown*0.5), wd * 0.62), (-(zd-0.6), wd), (-zs, ws), (-zm, wm), (-(zb+0.5), wb), (-zb, wb * 0.72)]\n\n# --- 1. BODY SHELL (sculpted fastback muscle car) ---\n_lower_hull = loft([\n    (-40.6, _body_sec( 8.8, 11.2, 14.0, 15.8, 13.0, 14.2, 14.4, 13.6, 0.25)),\n    (-38.0, _body_sec( 7.6, 10.6, 14.4, 15.9, 13.8, 15.4, 15.5, 14.6, 0.35)),\n    (-32.0, _body_sec( 5.8, 10.2, 14.8, 16.0, 14.8, 16.4, 16.3, 15.2, 0.40)),\n    (-23.0, _body_sec( 4.9, 10.6, 15.5, 16.7, 15.2, 16.9, 16.7, 15.6, 0.45)),\n    (-14.0, _body_sec( 4.5, 10.2, 15.0, 16.2, 14.6, 16.3, 16.2, 15.1, 0.40)),\n    ( -4.0, _body_sec( 4.5,  9.6, 14.2, 15.2, 14.1, 15.6, 15.6, 14.6, 0.35)),\n    (  8.0, _body_sec( 4.5,  9.2, 13.5, 14.3, 14.0, 15.5, 15.5, 14.5, 0.35)),\n    ( 16.0, _body_sec( 4.8,  9.2, 13.3, 14.0, 14.2, 15.6, 15.5, 14.6, 0.40)),\n    ( 25.0, _body_sec( 5.4,  9.6, 13.4, 14.0, 14.3, 15.7, 15.5, 14.5, 0.42)),\n    ( 33.0, _body_sec( 6.6,  9.4, 12.6, 13.3, 13.8, 15.1, 14.9, 14.0, 0.32)),\n    ( 39.2, _body_sec( 8.2,  9.8, 11.8, 12.4, 12.8, 14.0, 13.9, 13.2, 0.20)),\n    ( 40.9, _body_sec( 9.6, 10.6, 11.6, 12.0, 11.8, 12.8, 12.8, 12.2, 0.12)),\n]) | rot(0, 90, 0)\n\ndef _cab_sec(zb, zm, zt, wb, wm, wt, crown=0.55) = [(-zb, 0.0), (-zb, -wb), (-zm, -wm), (-zt, -wt), (-(zt+crown), -wt*0.48), (-(zt+crown+0.12), 0.0), (-(zt+crown), wt*0.48), (-zt, wt), (-zm, wm), (-zb, wb)]\n\n# Sculpted fastback cabin greenhouse (smoothly blended into rear deck and windshield)\n_cabin = loft([\n    (-31.5, _cab_sec(14.5, 15.3, 15.9, 13.4, 12.6, 11.0, 0.25)),\n    (-26.0, _cab_sec(14.6, 16.2, 17.5, 13.8, 12.8, 11.2, 0.35)),\n    (-19.5, _cab_sec(14.2, 17.4, 19.8, 14.2, 12.9, 10.9, 0.45)),\n    (-12.5, _cab_sec(13.6, 18.0, 21.3, 14.4, 13.0, 10.6, 0.52)),\n    ( -4.5, _cab_sec(13.2, 17.8, 21.3, 14.3, 12.9, 10.6, 0.52)),\n    ( -0.5, _cab_sec(13.0, 17.4, 20.6, 14.1, 12.8, 10.6, 0.46)),\n    (  5.2, _cab_sec(12.8, 15.8, 17.6, 13.9, 13.0, 11.4, 0.32)),\n    ( 10.6, _cab_sec(12.6, 13.6, 14.2, 13.8, 13.4, 12.4, 0.16)),\n]) | rot(0, 90, 0)\n\n# Integrated ducktail spoiler lip across the rear edge\n_ducktail = fillet2d([\n    (-34.0, 15.4, 2.0),\n    (-39.6, 16.0, 1.5),\n    (-40.8, 16.5, 0.7),\n    (-40.6, 15.1, 0.7),\n    (-34.5, 14.6, 1.5),\n], segs=6) | extrude2d(-13.8, 13.8, plane=\"xz\")\n\n# Subtle fender eyebrow lip flares over front & rear wheel arches\n_arch_cut_r = cyl(RR_TIRE + 1.05, 13.0, segs=36, axis=\"y\") | move(XR, -17.5, ZR - 0.1)\n_arch_cut_r2 = cyl(RR_TIRE + 1.05, 13.0, segs=36, axis=\"y\") | move(XR,  17.5, ZR - 0.1)\n_arch_cut_f = cyl(RF_TIRE + 0.95, 12.5, segs=36, axis=\"y\") | move(XF, -17.0, ZF - 0.1)\n_arch_cut_f2 = cyl(RF_TIRE + 0.95, 12.5, segs=36, axis=\"y\") | move(XF,  17.0, ZF - 0.1)\n\n# Clean side-window through-cutout profile (classic 'Cuda/Challenger trapezoidal arch)\n_side_win_cut = fillet2d([\n    (-10.2, 15.8, 1.2),\n    ( -4.2, 15.1, 1.0),\n    (  4.8, 14.8, 0.9),\n    (  7.2, 15.2, 0.9),\n    ( -0.8, 19.7, 1.4),\n    ( -7.8, 19.9, 1.4),\n    (-11.2, 17.6, 1.3),\n], segs=6) | extrude2d(-18.5, 18.5, plane=\"xz\")\n\n# Hollow cabin interior pocket (so looking through side windows reveals lime interior, not white wall)\n_cab_cavity = fillet2d([\n    (-16.0, 14.2, 1.0),\n    (  7.0, 14.0, 1.0),\n    (  0.2, 19.8, 1.2),\n    (-10.5, 19.9, 1.2),\n], segs=6) | extrude2d(-10.0, 10.0, plane=\"xz\")\n\n# Windshield opening recess (slanted down toward +X cowl: Ry = +33 deg)\n_ws_cut = box(13.6, 20.6, 3.8) | rot(0, 33, 0) | move(5.0, 0, 18.2)\n# Rear fastback window opening recess (slanted down toward -X tail: Ry = -19.5 deg)\n_rw_cut = box(13.2, 19.0, 3.4) | rot(0, -19.5, 0) | move(-19.5, 0, 19.1)\n# Front grille fascia cutout under the sharp white nose brow\n_grille_cut = fillet2d([\n    (36.2,  6.8, 0.8),\n    (42.0,  6.8, 0.8),\n    (42.0, 11.4, 0.5),\n    (38.0, 11.3, 0.6),\n    (36.0,  9.5, 0.6),\n], segs=5) | extrude2d(-13.8, 13.8, plane=\"xz\")\n# Rear bumper/taillight fascia cutout below ducktail\n_rear_cut = fillet2d([\n    (-42.0,  6.5, 0.8),\n    (-37.2,  6.5, 0.8),\n    (-36.4, 10.2, 0.8),\n    (-38.0, 13.4, 0.6),\n    (-42.0, 13.6, 0.6),\n], segs=5) | extrude2d(-14.6, 14.6, plane=\"xz\")\n\n# C-pillar louver vents (3 crisp angled slots per side)\n_louver_cuts = [\n    box(0.65, 2.5, 2.1) | rot(0, -24, 0) | move(-15.5 + i * 1.9, s * 11.8, 18.6 - i * 0.25)\n    for i in range(3) for s in (-1, 1)\n]\n\n# Hood opening cutout for engine bay / blower\n_hood_cut = rect2d(15.2, 11.4, r=1.4, segs=6) | extrude2d(11.0, 16.5) | move(BLOWER_X, 0, 0)\n\n# Subtle door shutlines + molded door handles\n_shut_l = [\n    box(0.28, 0.8, 8.8) | move(11.0, s * 15.75, 9.2) for s in (-1, 1)\n]\n_shut_r = [\n    box(0.28, 0.8, 8.8) | rot(0, 14, 0) | move(-10.8, s * 16.25, 9.4) for s in (-1, 1)\n]\n_door_handles = [\n    rect2d(2.0, 0.48, r=0.18, segs=3) | extrude2d(-0.35, 0.35, plane=\"xz\") | move(-6.8, s * 16.0, 13.7)\n    for s in (-1, 1)\n]\n\n# Inner under-body carve so lower chassis shows cleanly\n_belly_cut = box(60.0, 22.0, 3.0) | move(-1.0, 0, 3.8)\n\n# Assemble body shell\nbody_shell = (\n    _lower_hull\n    | add(_cabin)\n    | add(_ducktail)\n    | add(_door_handles)\n    | cut(_arch_cut_r)\n    | cut(_arch_cut_r2)\n    | cut(_arch_cut_f)\n    | cut(_arch_cut_f2)\n    | cut(_side_win_cut)\n    | cut(_cab_cavity)\n    | cut(_ws_cut)\n    | cut(_rw_cut)\n    | cut(_grille_cut)\n    | cut(_rear_cut)\n    | cut(_hood_cut)\n    | cut(_louver_cuts)\n    | cut(_shut_l)\n    | cut(_shut_r)\n    | cut(_belly_cut)\n    | _mat_white()\n    | smooth(40)\n    | group(\"body\")\n)\n\n# --- 2. INTERIOR & LIME-GREEN TINTED WINDOWS ---\n_int_floor = box(24.0, 21.0, 2.2) | move(-4.0, 0, 13.0)\n_int_dash  = fillet2d([\n    (5.2, 13.4, 0.5),\n    (9.0, 13.4, 0.5),\n    (9.0, 15.4, 0.5),\n    (5.8, 15.8, 0.5),\n], segs=4) | extrude2d(-10.2, 10.2, plane=\"xz\")\n_int_seat_l = fillet2d([(-5.2, 13.5, 0.4), (-0.8, 13.5, 0.4), (-1.4, 15.0, 0.4), (-4.0, 18.2, 0.6), (-5.8, 18.0, 0.5)], segs=4) | extrude2d(-7.2, -1.8, plane=\"xz\")\n_int_seat_r = _int_seat_l | mirror(\"y\")\n_int_rear_shelf = box(10.0, 19.6, 1.8) | move(-13.5, 0, 14.5)\n# Inner roof liner rim in olive-lime visible around top of side windows (authentic Hot Wheels detail!)\n_int_liner = fillet2d([\n    (-11.4, 17.5, 1.1),\n    (-7.8, 20.1, 1.1),\n    (-0.7, 20.0, 1.1),\n    ( 6.6, 15.2, 0.8),\n    ( 4.8, 14.9, 0.8),\n    (-1.0, 19.2, 1.0),\n    (-7.4, 19.3, 1.0),\n    (-10.5, 17.2, 0.9),\n], segs=5) | extrude2d(-10.8, 10.8, plane=\"xz\")\n# Internal A-pillar struts tying roof liner cleanly to dash (single connected interior solid!)\n_int_pillars = [box(1.4, 1.4, 4.5) | move(5.8, s * 9.5, 14.8) for s in (-1, 1)]\n\ninterior_tub = (\n    _int_floor\n    | add(_int_dash)\n    | add(_int_seat_l)\n    | add(_int_seat_r)\n    | add(_int_rear_shelf)\n    | add(_int_liner)\n    | add(_int_pillars)\n    | _mat_int()\n    | smooth(30)\n    | intent(\"seated\")\n    | group(\"interior\")\n)\n\n# Flush raked translucent lime-green windshield (Ry = +33 deg slopes down toward +X)\nwindow_windshield = (\n    box(11.4, 21.4, 0.65)\n    | rot(0, 33, 0)\n    | move(4.8, 0, 17.25)\n    | _mat_glass()\n    | smooth(30)\n    | intent(\"seated\")\n    | group(\"interior\")\n)\n\n# Flush sloped translucent lime-green fastback rear window (Ry = -19.5 deg slopes down toward -X)\nwindow_rear = (\n    box(11.6, 19.2, 0.65)\n    | rot(0, -19.5, 0)\n    | move(-19.5, 0, 17.95)\n    | _mat_glass()\n    | smooth(30)\n    | intent(\"seated\")\n    | group(\"interior\")\n)\n\n# --- 3. GREY CHASSIS, BUMPERS & DARK WHEEL WELLS ---\n# Contoured floorpan tucked strictly between wheel arches (no flat slabs poking under bumpers!)\n_pan_main = fillet2d([\n    (-30.5, 4.4, 0.6),\n    ( 30.5, 4.4, 0.6),\n    ( 33.5, 5.6, 0.8),\n    (-33.5, 5.6, 0.8),\n], segs=4) | extrude2d(-13.8, 13.8, plane=\"xz\")\n_pan_mid  = rect2d(34.0, 29.0, r=1.2, segs=4) | extrude2d(3.95, 5.25) | move(1.0, 0, 0)\n# Front lower chin valance / apron tucking neatly under nose\n_chin = fillet2d([\n    (30.5, 4.8, 0.6),\n    (36.8, 6.2, 0.8),\n    (39.4, 8.2, 0.7),\n    (39.4, 9.8, 0.4),\n    (31.0, 9.4, 0.6),\n], segs=5) | extrude2d(-13.6, 13.6, plane=\"xz\")\n# Rear underbody diffuser / apron leading up to rear bumper\n_rear_apron = fillet2d([\n    (-30.5, 4.8, 0.6),\n    (-36.2, 5.8, 0.8),\n    (-39.4, 8.4, 0.8),\n    (-39.2, 9.8, 0.4),\n    (-31.0, 9.4, 0.6),\n], segs=5) | extrude2d(-14.2, 14.2, plane=\"xz\")\n\nchassis_underbody = (\n    _pan_main\n    | add(_pan_mid)\n    | add(_chin)\n    | add(_rear_apron)\n    | cut(_arch_cut_r)\n    | cut(_arch_cut_r2)\n    | cut(_arch_cut_f)\n    | cut(_arch_cut_f2)\n    | _mat_grey()\n    | smooth(30)\n    | intent(\"seated\")\n    | group(\"chassis\")\n)\n\n# Front grille & recessed bumper fascia (properly horizontal along Y via plane=\"yz\"!)\n_fg_base = rect2d(27.6, 4.2, r=0.6, segs=4) | extrude2d(-2.2, 2.2, plane=\"yz\") | move(38.1, 0, 9.6)\n_fg_nose = box(3.4, 1.9, 3.6) | move(39.4, 0, 9.7)\n_fg_lip  = rect2d(28.0, 1.2, r=0.35, segs=4) | extrude2d(-2.5, 2.5, plane=\"yz\") | move(39.1, 0, 8.4)\n_fg_pkt_l = box(2.4, 9.2, 1.85) | move(39.8,  7.5, 9.8)\n_fg_pkt_r = box(2.4, 9.2, 1.85) | move(39.8, -7.5, 9.8)\n_fg_rib   = box(1.0, 26.8, 0.45) | move(40.1, 0, 9.8)\nbumper_front = (\n    _fg_base\n    | add(_fg_nose)\n    | add(_fg_lip)\n    | add(_fg_rib)\n    | cut(_fg_pkt_l)\n    | cut(_fg_pkt_r)\n    | _mat_grey()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"chassis\")\n)\n\n# Rear wrap-around bumper & taillight fascia (tucked nicely under white ducktail lip!)\n_rb_panel = rect2d(28.4, 5.2, r=0.9, segs=5) | extrude2d(-2.2, 2.2, plane=\"yz\") | move(-38.2, 0, 10.6)\n_rb_bar   = rect2d(29.4, 2.2, r=0.55, segs=5) | extrude2d(-1.9, 1.9, plane=\"yz\") | move(-39.3, 0, 9.3)\n_rb_bump_l = box(1.7, 3.8, 2.2) | move(-40.1,  6.4, 9.1)\n_rb_bump_r = box(1.7, 3.8, 2.2) | move(-40.1, -6.4, 9.1)\n_rb_recess = box(1.6, 23.2, 1.55) | move(-40.1, 0, 11.4)\nbumper_rear = (\n    _rb_panel\n    | add(_rb_bar)\n    | add(_rb_bump_l)\n    | add(_rb_bump_r)\n    | cut(_rb_recess)\n    | _mat_grey()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"chassis\")\n)\n\n# Dark inner wheel-well arch liners (cleanly clipped above Z = 4.3 so nothing hangs under tires!)\n_well_clip = box(80.0, 40.0, 10.0) | move(0, 0, -0.7)\n_well_rl = pipe(RR_TIRE + 0.9, 1.0, 6.2, segs=28) | rot(90, 0, 0) | move(XR,  9.5, ZR)\n_well_rr = pipe(RR_TIRE + 0.9, 1.0, 6.2, segs=28) | rot(90, 0, 0) | move(XR, -9.5, ZR)\n_well_fl = pipe(RF_TIRE + 0.8, 1.0, 5.8, segs=28) | rot(90, 0, 0) | move(XF,  9.8, ZF)\n_well_fr = pipe(RF_TIRE + 0.8, 1.0, 5.8, segs=28) | rot(90, 0, 0) | move(XF, -9.8, ZF)\n_ax_r    = cyl(1.2, 26.0, segs=16, axis=\"y\") | move(XR, 0, ZR)\n_ax_f    = cyl(1.1, 25.0, segs=16, axis=\"y\") | move(XF, 0, ZF)\n# Center driveshaft connecting front & rear axle assemblies inside underbody!\n_dshaft  = cyl(0.95, 49.0, segs=14, axis=\"x\") | move(1.0, 0, 6.6)\nwheel_wells_dark = (\n    ((_well_rl | add(_well_rr) | add(_well_fl) | add(_well_fr)) | cut(_well_clip))\n    | add(_ax_r) | add(_ax_f) | add(_dshaft)\n    | _mat_dark()\n    | smooth(30)\n    | intent(\"seated\")\n    | group(\"chassis\")\n)\n\n# --- 4. HERO CHROME SUPERCHARGER / V8 BLOWER ---\n# Lower manifold & V8 valve covers emerging through hood\n_eng_base = rect2d(14.8, 10.6, r=1.0, segs=4) | extrude2d(12.2, 16.3) | move(BLOWER_X, 0, 0)\n_vc_l = box(13.2, 2.4, 3.2) | rot(24, 0, 0) | move(BLOWER_X,  5.0, 14.8)\n_vc_r = box(13.2, 2.4, 3.2) | rot(-24, 0, 0) | move(BLOWER_X, -5.0, 14.8)\n_vc_ribs = [\n    box(1.15, 0.95, 3.1) | rot(s * 24, 0, 0) | move(BLOWER_X - 4.8 + i * 3.1, s * 6.1, 14.9)\n    for i in range(4) for s in (-1, 1)\n]\n# Base blower flange plate\n_bl_flange = rect2d(14.2, 10.6, r=0.8, segs=4) | extrude2d(15.7, 16.8) | move(BLOWER_X - 0.3, 0, 0)\n\nengine_manifold = (\n    _eng_base\n    | add(_vc_l)\n    | add(_vc_r)\n    | add(_vc_ribs)\n    | add(_bl_flange)\n    | _mat_chrome()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# Roots twin-lobe blower housing with vertical cooling fins/ribs\n_bl_core = rect2d(12.2, 8.2, r=1.2, segs=5) | extrude2d(16.5, 22.8) | move(BLOWER_X - 0.8, 0, 0)\n_bl_lobe_l = cyl(2.6, 12.2, segs=24, axis=\"x\") | move(BLOWER_X - 0.8,  2.6, 19.6)\n_bl_lobe_r = cyl(2.6, 12.2, segs=24, axis=\"x\") | move(BLOWER_X - 0.8, -2.6, 19.6)\n_bl_fins = [\n    box(1.0, 10.6, 5.6) | move(BLOWER_X - 5.2 + i * 2.1, 0, 19.6)\n    for i in range(5)\n]\n_bl_nose = cyl(2.0, 4.0, segs=24, axis=\"x\") | move(BLOWER_X + 6.4, 0, 19.6)\n_bl_rear = rect2d(1.6, 9.2, r=0.8, segs=4) | extrude2d(16.5, 23.0) | move(BLOWER_X - 7.1, 0, 0)\n\nengine_blower_case = (\n    _bl_core\n    | add(_bl_lobe_l)\n    | add(_bl_lobe_r)\n    | add(_bl_fins)\n    | add(_bl_nose)\n    | add(_bl_rear)\n    | _mat_chrome()\n    | smooth(38)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# Dark blower mid-case accent + ribbed drive belt connecting upper & lower front pulleys\n_belt_top = cyl(2.25, 1.4, segs=24, axis=\"x\") | move(BLOWER_X + 7.2, 0, 19.3)\n_belt_bot = cyl(2.45, 1.4, segs=24, axis=\"x\") | move(BLOWER_X + 7.2, 0, 14.8)\n_belt_mid = box(1.4, 4.4, 4.6) | move(BLOWER_X + 7.2, 0, 17.05)\n_belt_band = rect2d(4.4, 9.6, r=0.5, segs=4) | extrude2d(16.6, 21.4) | move(BLOWER_X + 3.0, 0, 0)\n_belt_link = box(6.0, 2.4, 2.2) | move(BLOWER_X + 5.2, 0, 19.3)\nengine_blower_belt = (\n    _belt_top | add(_belt_bot) | add(_belt_mid) | add(_belt_band) | add(_belt_link)\n    | _mat_belt()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# Stacked chrome front drive pulleys (crank + supercharger)\n_pul_top = cyl(2.65, 1.1, segs=28, axis=\"x\") | move(BLOWER_X + 7.7, 0, 19.3)\n_pul_bot = cyl(2.85, 1.1, segs=28, axis=\"x\") | move(BLOWER_X + 7.7, 0, 14.8)\n_pul_hub_t = cyl(1.15, 1.9, segs=20, axis=\"x\") | move(BLOWER_X + 8.2, 0, 19.3)\n_pul_hub_b = cyl(1.25, 1.9, segs=20, axis=\"x\") | move(BLOWER_X + 8.2, 0, 14.8)\nengine_pulleys = (\n    _pul_top | add(_pul_bot) | add(_pul_hub_t) | add(_pul_hub_b)\n    | _mat_chrome()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# Iconic tall chrome bug-catcher injector hat / air scoop (sculpted rounded crown!)\n_sc_neck = rect2d(11.4, 8.6, r=1.1, segs=5) | extrude2d(21.8, 24.4) | move(BLOWER_X - 0.8, 0, 0)\n_sc_body = fillet2d([\n    (BLOWER_X - 6.6, 24.2, 1.4),\n    (BLOWER_X + 7.8, 24.2, 0.9),\n    (BLOWER_X + 8.4, 28.4, 1.0),\n    (BLOWER_X - 6.0, 29.0, 1.8),\n], segs=6) | extrude2d(-5.1, 5.1, plane=\"xz\") | bevel(\"top_rim\", 0.32, segs=2)\n# Horizontal flared chrome snout lip (plane=\"yz\"!)\n_sc_lip = rect2d(11.2, 4.4, r=1.2, segs=5) | extrude2d(-0.9, 0.9, plane=\"yz\") | move(BLOWER_X + 8.2, 0, 26.5)\n# Ribbed side scoop accent fins + sculpted rear ridge\n_sc_rib = box(13.8, 10.8, 0.65) | move(BLOWER_X + 0.6, 0, 26.5)\n_sc_cap = cyl(2.2, 9.6, segs=20, axis=\"y\") | move(BLOWER_X - 5.2, 0, 26.8)\nengine_scoop = (\n    _sc_neck\n    | add(_sc_body)\n    | add(_sc_lip)\n    | add(_sc_rib)\n    | add(_sc_cap)\n    | _mat_chrome()\n    | smooth(38)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# Dark triple throttle-body intake bores recessed inside the front mouth of the scoop (connected inside backplate)\nengine_scoop_bores = (\n    ([cyl(1.30, 1.4, segs=20, axis=\"x\") | move(BLOWER_X + 8.5, -2.85 + i * 2.85, 26.5) for i in range(3)])\n    | add(box(0.5, 6.2, 1.2) | move(BLOWER_X + 7.9, 0, 26.5))\n    | _mat_dark()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"engine\")\n)\n\n# --- 5. SIDE-EXIT 4-PIPE EXHAUST HEADERS ---\ndef _make_side_headers(side) = [sweep(circle2d(1.18, segs=18), bezier([(11.6 - i * 2.6, side * 10.8, 5.8), (9.8 - i * 2.6, side * 13.6, 4.2), (7.6 - i * 2.6, side * 15.2, 2.9), (4.6 - i * 2.6, side * 15.6, 2.8)], segs=14), cap=\"flat\") for i in range(4)]\n\nexhaust_right = _make_side_headers(-1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"exhaust\")\nexhaust_left  = _make_side_headers( 1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"exhaust\")\n\nexhaust_bores_r = (\n    ([cyl(0.86, 0.6, segs=18, axis=\"x\") | move(4.45 - i * 2.6, -15.65, 2.8) for i in range(4)])\n    | add(box(8.2, 0.5, 0.6) | move(0.6, -15.2, 2.8))\n    | _mat_dark()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"exhaust\")\n)\nexhaust_bores_l = (\n    ([cyl(0.86, 0.6, segs=18, axis=\"x\") | move(4.45 - i * 2.6,  15.65, 2.8) for i in range(4)])\n    | add(box(8.2, 0.5, 0.6) | move(0.6,  15.2, 2.8))\n    | _mat_dark()\n    | smooth(25)\n    | intent(\"seated\")\n    | group(\"exhaust\")\n)\n\n# --- 6. STAGGERED 5-SPLIT-SPOKE (Y5) WHEELS & TIRES ---\n# Closed hollow ring revolve profile so the chrome 5-split-spoke rims shine right through!\ndef _make_wheel_tire(cx, cy_out, cz, r_outer, width, side) = revolve([(r_outer * 0.79, -width * 0.50), (r_outer - 0.55, -width * 0.50), (r_outer, -width * 0.36), (r_outer, width * 0.36), (r_outer - 0.55, width * 0.50), (r_outer * 0.79, width * 0.50), (r_outer * 0.79, -width * 0.50)], segs=40) | rot(90, 0, 0) | move(cx, cy_out - side * width * 0.5, cz)\n\n# 5 distinct paired Y-split horseshoe twin-spokes (tight hub V -> curved outer petal!)\ndef _make_wheel_spokes(cx, cy_out, cz, r_outer, side) = [sweep(rect2d(0.62, 0.56, r=0.14), bezier([(cx + (r_outer * 0.22 * 0.90) * cos((k * 72.0 + s_off * 6.5) * pi / 180.0), cy_out - side * 0.88, cz + (r_outer * 0.22 * 0.90) * sin((k * 72.0 + s_off * 6.5) * pi / 180.0)), (cx + (r_outer * 0.72 * 0.58) * cos((k * 72.0 + s_off * 18.0) * pi / 180.0), cy_out - side * 0.62, cz + (r_outer * 0.72 * 0.58) * sin((k * 72.0 + s_off * 18.0) * pi / 180.0)), (cx + (r_outer * 0.72 * 1.03) * cos((k * 72.0 + s_off * 23.0) * pi / 180.0), cy_out - side * 0.42, cz + (r_outer * 0.72 * 1.03) * sin((k * 72.0 + s_off * 23.0) * pi / 180.0))], segs=8), cap=\"flat\") for k in range(5) for s_off in (-1, 1)]\n\ndef _make_wheel_rim(cx, cy_out, cz, r_outer, width, side) = (pipe(r_outer * 0.80, r_outer * 0.72, 1.45, segs=36) | rot(90, 0, 0) | move(cx, cy_out - side * 0.68, cz)) | add(pipe(r_outer * 0.24, r_outer * 0.13, 1.4, segs=24) | rot(90, 0, 0) | move(cx, cy_out - side * 0.94, cz)) | add(_make_wheel_spokes(cx, cy_out, cz, r_outer, side))\n\ndef _make_wheel_hub(cx, cy_out, cz, r_outer, width, side) = (cyl(r_outer * 0.74, width * 0.62, segs=32, axis=\"y\") | move(cx, cy_out - side * width * 0.60, cz)) | add(cyl(r_outer * 0.14, 3.2, segs=18, axis=\"y\") | move(cx, cy_out - side * 1.80, cz))\n\ntire_rr = _make_wheel_tire(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_tire() | smooth(40) | intent(\"seated\") | group(\"wheels\")\ntire_rl = _make_wheel_tire(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_tire() | smooth(40) | intent(\"seated\") | group(\"wheels\")\ntire_fr = _make_wheel_tire(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_tire() | smooth(40) | intent(\"seated\") | group(\"wheels\")\ntire_fl = _make_wheel_tire(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_tire() | smooth(40) | intent(\"seated\") | group(\"wheels\")\n\nrim_rr = _make_wheel_rim(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"wheels\")\nrim_rl = _make_wheel_rim(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"wheels\")\nrim_fr = _make_wheel_rim(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"wheels\")\nrim_fl = _make_wheel_rim(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_chrome() | smooth(40) | intent(\"seated\") | group(\"wheels\")\n\nhub_rr = _make_wheel_hub(XR, -YR_OUT, ZR, RR_TIRE, WR_TIRE, -1) | _mat_dark() | smooth(30) | intent(\"seated\") | group(\"wheels\")\nhub_rl = _make_wheel_hub(XR,  YR_OUT, ZR, RR_TIRE, WR_TIRE,  1) | _mat_dark() | smooth(30) | intent(\"seated\") | group(\"wheels\")\nhub_fr = _make_wheel_hub(XF, -YF_OUT, ZF, RF_TIRE, WF_TIRE, -1) | _mat_dark() | smooth(30) | intent(\"seated\") | group(\"wheels\")\nhub_fl = _make_wheel_hub(XF,  YF_OUT, ZF, RF_TIRE, WF_TIRE,  1) | _mat_dark() | smooth(30) | intent(\"seated\") | group(\"wheels\")\n\n# --- 7. CONFORMAL SIDE FLAME GRAPHICS & HOT WHEELS BADGE ---\n# Layered thin conformal strips projected cleanly onto both curved sides of body_shell!\n# Seamless flowing flame tongues (no blocky collar!) + rich golden-yellow inner glow\n_flame_arch_2d = fillet2d([\n    (-11.2,  8.6, 0.3), (-13.2, 11.8, 0.4), (-16.2, 14.5, 0.4),\n    (-20.2, 15.8, 0.4), (-25.0, 16.0, 0.4), (-30.5, 15.3, 0.4),\n    (-36.2, 14.6, 0.3), (-39.4, 15.1, 0.15), (-35.2, 13.8, 0.3),\n    (-29.8, 14.5, 0.4), (-24.6, 15.1, 0.4), (-19.8, 14.9, 0.4),\n    (-15.5, 13.3, 0.4), (-12.5,  8.2, 0.3),\n], segs=3)\n# Upper main sweeping flame tongue (front fender nose to upper door)\n_flame_t1_2d = fillet2d([\n    (29.0, 12.4, 0.25), (22.0, 13.1, 0.4), (14.8, 12.4, 0.4),\n    ( 7.5, 13.3, 0.4), ( 0.0, 12.8, 0.4), (-7.2, 13.7, 0.2),\n    (-1.5, 12.1, 0.4), ( 6.5, 12.3, 0.4), (13.8, 11.3, 0.4),\n    (21.2, 12.0, 0.4),\n], segs=3)\n# Middle sinuous flame tongue across door sweeping gracefully into rear arch crescent\n_flame_t2_2d = fillet2d([\n    (26.8, 11.7, 0.25), (19.0, 11.6, 0.4), (12.0, 10.6, 0.4),\n    ( 4.0, 11.4, 0.4), (-3.8, 10.6, 0.4), (-11.6, 11.6, 0.3),\n    (-13.8, 10.2, 0.3), (-6.0,  9.5, 0.4), ( 3.2, 10.2, 0.4),\n    (11.2,  9.3, 0.4), (18.8, 10.4, 0.4),\n], segs=3)\n# Lower sweeping flame tongue kissing the rocker/headers\n_flame_t3_2d = fillet2d([\n    (20.0, 10.2, 0.25), (12.5,  8.9, 0.4), ( 4.8,  8.6, 0.4),\n    (-3.2,  9.1, 0.4), (-10.8,  8.3, 0.2), (-4.0,  7.6, 0.4),\n    ( 4.5,  7.5, 0.4), (12.2,  8.0, 0.4),\n], segs=3)\n\n# Rich inner golden-yellow bright flame cores extending across fender AND door!\n_flame_y1_2d = fillet2d([\n    (27.0, 12.2, 0.2), (19.5, 12.5, 0.3), (12.5, 11.8, 0.3),\n    ( 4.5, 12.8, 0.3), (-2.8, 13.0, 0.15), ( 4.5, 12.1, 0.3),\n    (12.2, 11.3, 0.3), (19.5, 11.7, 0.3),\n], segs=3)\n_flame_y2_2d = fillet2d([\n    (24.5, 11.4, 0.2), (16.5, 10.9, 0.3), ( 8.5, 10.4, 0.3),\n    ( 0.5, 10.9, 0.3), (-7.8, 10.5, 0.15), ( 0.5, 10.0, 0.3),\n    ( 8.2,  9.7, 0.3), (16.0, 10.1, 0.3),\n], segs=3)\n_flame_y3_2d = fillet2d([\n    (16.5,  9.4, 0.2), ( 8.8,  8.4, 0.3), ( 1.0,  8.2, 0.3),\n    (-6.8,  8.3, 0.15), ( 1.2,  7.8, 0.3), ( 9.0,  7.9, 0.3),\n], segs=3)\n# Lime-green rear quarter Hot Wheels logo badge (crisp flame pill)\n_hw_logo_2d = fillet2d([\n    (-38.4, 12.9, 0.2), (-33.5, 13.3, 0.2),\n    (-31.6, 12.5, 0.2), (-34.0, 11.8, 0.2),\n    (-38.4, 11.9, 0.2),\n], segs=3)\n# Lime-green crisp pinstripe accents licking along top & bottom edges of flames\n_flame_g1_2d = fillet2d([\n    (20.5, 13.2, 0.2), (13.0, 12.7, 0.3), ( 5.5, 13.6, 0.3),\n    (-2.2, 13.6, 0.15), ( 5.6, 13.1, 0.3), (13.2, 12.2, 0.3),\n], segs=3)\n_flame_g2_2d = fillet2d([\n    (14.0,  9.2, 0.2), ( 6.2,  8.9, 0.25), (-1.8,  9.4, 0.15),\n    ( 6.0,  8.4, 0.25),\n], segs=3)\n\n# Conformal side-flank projection via scaled shells of body_shell (thickened INWARD so zero THIN_WALL!)\n_shell_in  = body_shell | scale(1.0, 0.976, 1.0)\n_shell_o1  = body_shell | scale(1.0, 1.008, 1.0)\n_shell_o2  = body_shell | scale(1.0, 1.012, 1.0)\n_shell_o3  = body_shell | scale(1.0, 1.011, 1.0)\n\ndef _flank_extrude_r(p2d) = p2d | extrude2d(-18.5, -12.0, plane=\"xz\")\ndef _flank_extrude_l(p2d) = p2d | extrude2d( 12.0,  18.5, plane=\"xz\")\n\n# Split rear haunch orange arch from door flames for clean zero-warning single-shell parts (no bars across wheel wells!)\ndecal_flames_orange = (\n    ((_flank_extrude_r(_flame_t1_2d) | add(_flank_extrude_r(_flame_t2_2d)) | add(_flank_extrude_r(_flame_t3_2d)))\n    | add(_flank_extrude_l(_flame_t1_2d) | add(_flank_extrude_l(_flame_t2_2d)) | add(_flank_extrude_l(_flame_t3_2d))))\n    | intersect(_shell_o1)\n    | cut(_shell_in)\n    | add(box(1.6, 1.4, 6.2) | move(8.0, -14.65, 10.5))\n    | add(box(1.6, 1.4, 6.2) | move(8.0,  14.65, 10.5))\n    | add(box(1.6, 1.4, 4.8) | move(14.0, -14.70, 10.5))\n    | add(box(1.6, 1.4, 4.8) | move(14.0,  14.70, 10.5))\n    | add(box(8.0, 1.4, 1.0) | move(11.0, -14.70, 10.5))\n    | add(box(8.0, 1.4, 1.0) | move(11.0,  14.70, 10.5))\n    | add(box(5.0, 1.0, 3.8) | move(-11.0, -15.20, 9.8))\n    | add(box(5.0, 1.0, 3.8) | move(-11.0,  15.20, 9.8))\n    | add(box(1.2, 29.6, 1.0) | move(8.0, 0, 10.5))\n    | _mat_orange()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\n\ndecal_arch_orange_r = (\n    _flank_extrude_r(_flame_arch_2d)\n    | intersect(_shell_o1)\n    | cut(_shell_in)\n    | _mat_orange()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\ndecal_arch_orange_l = (\n    _flank_extrude_l(_flame_arch_2d)\n    | intersect(_shell_o1)\n    | cut(_shell_in)\n    | _mat_orange()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\n\ndecal_flames_yellow = (\n    ((_flank_extrude_r(_flame_y1_2d) | add(_flank_extrude_r(_flame_y2_2d)) | add(_flank_extrude_r(_flame_y3_2d)))\n    | add(_flank_extrude_l(_flame_y1_2d) | add(_flank_extrude_l(_flame_y2_2d)) | add(_flank_extrude_l(_flame_y3_2d))))\n    | intersect(_shell_o2)\n    | cut(_shell_in)\n    | add(box(1.6, 1.4, 5.2) | move(8.0, -14.65, 10.3))\n    | add(box(1.6, 1.4, 5.2) | move(8.0,  14.65, 10.3))\n    | add(box(1.2, 29.6, 1.0) | move(8.0, 0, 10.3))\n    | _mat_yellow()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\n\ndecal_flames_green = (\n    ((_flank_extrude_r(_flame_g1_2d) | add(_flank_extrude_r(_flame_g2_2d)))\n    | add(_flank_extrude_l(_flame_g1_2d) | add(_flank_extrude_l(_flame_g2_2d))))\n    | intersect(_shell_o3)\n    | cut(_shell_in)\n    | add(box(0.7, 1.1, 5.2) | move(6.0, -14.6, 11.0))\n    | add(box(0.7, 1.1, 5.2) | move(6.0,  14.6, 11.0))\n    | add(box(1.0, 29.4, 1.0) | move(6.0, 0, 10.8))\n    | _mat_green()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\n\ndecal_hw_logo_r = (\n    _flank_extrude_r(_hw_logo_2d)\n    | intersect(_shell_o3)\n    | cut(_shell_in)\n    | _mat_green()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\ndecal_hw_logo_l = (\n    _flank_extrude_l(_hw_logo_2d)\n    | intersect(_shell_o3)\n    | cut(_shell_in)\n    | _mat_green()\n    | smooth(35)\n    | intent(\"seated\")\n    | group(\"livery\")\n)\n",
+          "telemetry": {
+            "wall_seconds": 448.0,
+            "sculta_cli_invocations": 31,
+            "self_corrections": 4,
+            "api_calls": null,
+            "vision_calls": null,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/helium_task_9.glb",
+            "threemf": "assets/printable/helium_task_9.3mf",
+            "render": "assets/renders/helium_task_9.png",
+            "blueprint": "assets/blueprints/helium_task_9.svg",
+            "script": "scripts/helium/task_9.sculta",
+            "profile": "assets/renders/helium_task_9_profile.png"
+          }
+        },
+        "hermes": {
+          "score": 78,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 3.38,
+          "overall_size_mm": [
+            85.5,
+            36.0,
+            22.3
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 1944,
+          "faces": 1608,
+          "part_count": 35,
+          "parts": [
+            {
+              "name": "blower_base",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 94.814,
+              "size": [
+                9.0,
+                9.0,
+                1.5
+              ]
+            },
+            {
+              "name": "blower_stack_1",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 30.216,
+              "size": [
+                2.2,
+                2.2,
+                8.0
+              ]
+            },
+            {
+              "name": "blower_stack_2",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 30.216,
+              "size": [
+                2.2,
+                2.2,
+                8.0
+              ]
+            },
+            {
+              "name": "blower_stack_3",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 30.216,
+              "size": [
+                2.2,
+                2.2,
+                8.0
+              ]
+            },
+            {
+              "name": "blower_stack_4",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 30.216,
+              "size": [
+                2.2,
+                2.2,
+                8.0
+              ]
+            },
+            {
+              "name": "blower_top",
+              "V": 24,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 136.331,
+              "size": [
+                8.0,
+                6.5,
+                3.0
+              ]
+            },
+            {
+              "name": "body",
+              "V": 192,
+              "F": 98,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 27301.759,
+              "size": [
+                78.5,
+                34.0,
+                15.59
+              ]
+            },
+            {
+              "name": "chassis",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 2288.0,
+              "size": [
+                52.0,
+                22.0,
+                2.0
+              ]
+            },
+            {
+              "name": "exhaust",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 48.944,
+              "size": [
+                8.0,
+                2.8,
+                2.8
+              ]
+            },
+            {
+              "name": "flame_left_orange",
+              "V": 42,
+              "F": 80,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 57.371,
+              "size": [
+                38.0,
+                0.9,
+                5.0
+              ]
+            },
+            {
+              "name": "flame_left_red",
+              "V": 34,
+              "F": 64,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 32.581,
+              "size": [
+                34.0,
+                0.9,
+                3.3
+              ]
+            },
+            {
+              "name": "flame_left_yellow",
+              "V": 30,
+              "F": 56,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 19.406,
+              "size": [
+                30.0,
+                0.9,
+                1.6
+              ]
+            },
+            {
+              "name": "flame_right_orange",
+              "V": 42,
+              "F": 80,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 57.371,
+              "size": [
+                38.0,
+                0.9,
+                5.0
+              ]
+            },
+            {
+              "name": "flame_right_red",
+              "V": 34,
+              "F": 64,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 32.581,
+              "size": [
+                34.0,
+                0.9,
+                3.3
+              ]
+            },
+            {
+              "name": "flame_right_yellow",
+              "V": 30,
+              "F": 56,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 19.406,
+              "size": [
+                30.0,
+                0.9,
+                1.6
+              ]
+            },
+            {
+              "name": "front_bumper",
+              "V": 24,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 270.312,
+              "size": [
+                3.5,
+                28.0,
+                3.0
+              ]
+            },
+            {
+              "name": "front_fascia",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.2,
+              "size": [
+                1.6,
+                24.0,
+                3.0
+              ]
+            },
+            {
+              "name": "glass_left",
+              "V": 10,
+              "F": 7,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 101.34,
+              "size": [
+                28.0,
+                0.9,
+                6.4
+              ]
+            },
+            {
+              "name": "glass_right",
+              "V": 10,
+              "F": 7,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 101.34,
+              "size": [
+                28.0,
+                0.9,
+                6.4
+              ]
+            },
+            {
+              "name": "headlight_left",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 11.237,
+              "size": [
+                1.6,
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "name": "headlight_right",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 11.237,
+              "size": [
+                1.6,
+                3.0,
+                3.0
+              ]
+            },
+            {
+              "name": "logo",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3.24,
+              "size": [
+                3.0,
+                0.9,
+                1.2
+              ]
+            },
+            {
+              "name": "rear_bumper",
+              "V": 24,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 270.312,
+              "size": [
+                3.5,
+                28.0,
+                3.0
+              ]
+            },
+            {
+              "name": "rear_fascia",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.2,
+              "size": [
+                1.6,
+                24.0,
+                3.0
+              ]
+            },
+            {
+              "name": "rim_fl",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.468,
+              "size": [
+                6.8,
+                3.2,
+                6.8
+              ]
+            },
+            {
+              "name": "rim_fr",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.468,
+              "size": [
+                6.8,
+                3.2,
+                6.8
+              ]
+            },
+            {
+              "name": "rim_rl",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.468,
+              "size": [
+                6.8,
+                3.2,
+                6.8
+              ]
+            },
+            {
+              "name": "rim_rr",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 115.468,
+              "size": [
+                6.8,
+                3.2,
+                6.8
+              ]
+            },
+            {
+              "name": "taillight_left",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 9.789,
+              "size": [
+                1.6,
+                2.8,
+                2.8
+              ]
+            },
+            {
+              "name": "taillight_right",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 9.789,
+              "size": [
+                1.6,
+                2.8,
+                2.8
+              ]
+            },
+            {
+              "name": "tire_fl",
+              "V": 128,
+              "F": 128,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 376.222,
+              "size": [
+                12.0,
+                4.8,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_fr",
+              "V": 128,
+              "F": 128,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 376.222,
+              "size": [
+                12.0,
+                4.8,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_rl",
+              "V": 128,
+              "F": 128,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 376.222,
+              "size": [
+                12.0,
+                4.8,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_rr",
+              "V": 128,
+              "F": 128,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 376.222,
+              "size": [
+                12.0,
+                4.8,
+                12.0
+              ]
+            },
+            {
+              "name": "windshield",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 416.0,
+              "size": [
+                8.22,
+                26.0,
+                4.5
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "six_plus_parts": true,
+            "glb_and_3mf": true,
+            "gltf_groups": true,
+            "contoured_profiles": true,
+            "rich_pbr_materials": true
+          },
+          "visual_audit": {
+            "fastback_silhouette": 3.0,
+            "chrome_supercharger": 2.5,
+            "quad_side_exhausts": 1.5,
+            "staggered_spoked_wheels": 2.0,
+            "lime_tinted_glass_interior": 2.5,
+            "white_body_gray_grille_bumpers": 3.0,
+            "conformal_side_flames": 2.0,
+            "3d_coherence_and_grounding": 1.5
+          },
+          "failure_reason": null,
+          "script_lines": 54,
+          "script_bytes": 8229,
+          "script_text": "units(\"mm\")\n# Hot Wheels-style 1971 Plymouth Barracuda 'Cuda blower replica\n# Front = +X, up = +Z, left = +Y. Length ~83 mm incl. bumpers, resting on Z=0.\n\nbody = fillet2d([(-39, 3), (39, 3), (39.5, 5.5), (39.5, 7.8), (35, 8.2), (30, 8.9), (25, 9.7), (20, 10.6), (15, 12.0), (10, 14.5), (5, 17.0), (0, 18.3), (-5, 18.6), (-8, 18.2), (-14, 16.6), (-20, 14.6), (-28, 12.4), (-34, 11.0), (-38, 10.2), (-39, 7)], r=1.5, segs=4, closed=true) | extrude2d(-17, 17, plane=\"xz\") | mat(\"white_paint\", color=(0.95, 0.95, 0.96), roughness=0.2, metallic=0.1)\n\nchassis = box(52, 22, 2, at=(0, 0, 1.5)) | mat(\"chassis_gray\", color=(0.55, 0.57, 0.59), roughness=0.7) | intent(\"seated\")\n\nfront_bumper = box(3.5, 28, 3, at=(41, 0, 5.5)) | bevel(all, 0.6) | mat(\"bumper_gray\", color=(0.65, 0.67, 0.69), roughness=0.6) | intent(\"seated\")\nrear_bumper = box(3.5, 28, 3, at=(-41, 0, 5.5)) | bevel(all, 0.6) | mat(\"bumper_gray\", color=(0.65, 0.67, 0.69), roughness=0.6) | intent(\"seated\")\n\nfront_fascia = box(1.6, 24, 3, at=(39.8, 0, 8.8)) | mat(\"fascia_dark\", color=(0.18, 0.19, 0.20), roughness=0.6) | intent(\"seated\")\nrear_fascia = box(1.6, 24, 3, at=(-39.8, 0, 8.8)) | mat(\"fascia_dark\", color=(0.18, 0.19, 0.20), roughness=0.6) | intent(\"seated\")\n\nheadlight_left = cyl(1.5, 1.6, axis=x, at=(40.2, 8, 8.8)) | mat(\"headlight\", color=(1.0, 0.95, 0.75), roughness=0.3, emissive=(1.0, 0.9, 0.6), emissive_strength=0.4) | intent(\"seated\")\nheadlight_right = cyl(1.5, 1.6, axis=x, at=(40.2, -8, 8.8)) | mat(\"headlight\", color=(1.0, 0.95, 0.75), roughness=0.3, emissive=(1.0, 0.9, 0.6), emissive_strength=0.4) | intent(\"seated\")\ntaillight_left = cyl(1.4, 1.6, axis=x, at=(-40.2, 8, 8.8)) | mat(\"taillight_red\", color=(0.85, 0.15, 0.15), roughness=0.35) | intent(\"seated\")\ntaillight_right = cyl(1.4, 1.6, axis=x, at=(-40.2, -8, 8.8)) | mat(\"taillight_red\", color=(0.85, 0.15, 0.15), roughness=0.35) | intent(\"seated\")\n\nglass_left = extrude2d([(14, 9.8), (8, 11.6), (-4, 16.2), (-14, 15.0), (-14, 9.8)], 17.0, 17.9, plane=\"xz\") | mat(\"glass_green\", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent(\"seated\")\nglass_right = extrude2d([(14, 9.8), (8, 11.6), (-4, 16.2), (-14, 15.0), (-14, 9.8)], -17.9, -17.0, plane=\"xz\") | mat(\"glass_green\", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent(\"seated\")\nwindshield = box(8, 26, 2) | rot(0, 19, 0) | move(7, 0, 14.2) | mat(\"glass_green\", color=(0.55, 0.85, 0.55), roughness=0.15, transmission=0.5, alpha=0.9) | intent(\"seated\")\n\nblower_base = cyl(4.5, 1.5, axis=z, at=(20, 0, 11.0)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\nblower_stack_1 = cyl(1.1, 8, axis=z, at=(17.5, -2.2, 15.5)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\nblower_stack_2 = cyl(1.1, 8, axis=z, at=(17.5, 2.2, 15.5)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\nblower_stack_3 = cyl(1.1, 8, axis=z, at=(22.5, -2.2, 15.5)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\nblower_stack_4 = cyl(1.1, 8, axis=z, at=(22.5, 2.2, 15.5)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\nblower_top = box(8, 6.5, 3, at=(20, 0, 20.8)) | bevel(all, 0.8) | mat(\"blower_black\", color=(0.08, 0.08, 0.09), roughness=0.5) | intent(\"seated\")\n\ntire_fl = pipe(6, 3.3, 4.8, axis=y, at=(27, 15.6, 6)) | mat(\"rubber\", color=(0.05, 0.05, 0.05), roughness=0.9) | intent(\"seated\")\ntire_fr = pipe(6, 3.3, 4.8, axis=y, at=(27, -15.6, 6)) | mat(\"rubber\", color=(0.05, 0.05, 0.05), roughness=0.9) | intent(\"seated\")\ntire_rl = pipe(6, 3.3, 4.8, axis=y, at=(-27, 15.6, 6)) | mat(\"rubber\", color=(0.05, 0.05, 0.05), roughness=0.9) | intent(\"seated\")\ntire_rr = pipe(6, 3.3, 4.8, axis=y, at=(-27, -15.6, 6)) | mat(\"rubber\", color=(0.05, 0.05, 0.05), roughness=0.9) | intent(\"seated\")\nrim_fl = cyl(3.4, 3.2, axis=y, at=(27, 16.0, 6)) | mat(\"rim_silver\", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent(\"seated\")\nrim_fr = cyl(3.4, 3.2, axis=y, at=(27, -16.0, 6)) | mat(\"rim_silver\", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent(\"seated\")\nrim_rl = cyl(3.4, 3.2, axis=y, at=(-27, 16.0, 6)) | mat(\"rim_silver\", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent(\"seated\")\nrim_rr = cyl(3.4, 3.2, axis=y, at=(-27, -16.0, 6)) | mat(\"rim_silver\", color=(0.75, 0.77, 0.79), metallic=0.9, roughness=0.3) | intent(\"seated\")\n\nexhaust = cyl(1.4, 8, axis=x, at=(-2, 16, 3.5)) | mat(\"chrome\", color=(0.92, 0.93, 0.95), metallic=1.0, roughness=0.15) | intent(\"seated\")\n\nflame_left_orange = union([extrude2d([(-19, 4.0), (19, 4.0), (19, 5.0), (-19, 5.0)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-15, 4.5), (-11, 4.5), (-13, 7.0)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-9, 4.5), (-5, 4.5), (-7, 8.5)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-1, 4.5), (3, 4.5), (1, 9.0)], 17.0, 17.9, plane=\"xz\"), extrude2d([(5, 4.5), (9, 4.5), (7, 8.0)], 17.0, 17.9, plane=\"xz\"), extrude2d([(13, 4.5), (17, 4.5), (15, 7.5)], 17.0, 17.9, plane=\"xz\")]) | mat(\"flame_orange\", color=(1.0, 0.45, 0.05), roughness=0.5) | intent(\"seated\")\nflame_left_red = union([extrude2d([(-17, 4.5), (17, 4.5), (17, 5.2), (-17, 5.2)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-13, 4.8), (-9, 4.8), (-11, 6.5)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-5, 4.8), (-1, 4.8), (-3, 7.5)], 17.0, 17.9, plane=\"xz\"), extrude2d([(3, 4.8), (7, 4.8), (5, 7.8)], 17.0, 17.9, plane=\"xz\"), extrude2d([(11, 4.8), (15, 4.8), (13, 6.5)], 17.0, 17.9, plane=\"xz\")]) | mat(\"flame_red\", color=(0.9, 0.1, 0.1), roughness=0.5) | intent(\"seated\")\nflame_left_yellow = union([extrude2d([(-15, 4.8), (15, 4.8), (15, 5.4), (-15, 5.4)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-11, 5.0), (-7, 5.0), (-9, 6.2)], 17.0, 17.9, plane=\"xz\"), extrude2d([(-3, 5.0), (1, 5.0), (-1, 6.2)], 17.0, 17.9, plane=\"xz\"), extrude2d([(5, 5.0), (9, 5.0), (7, 6.4)], 17.0, 17.9, plane=\"xz\")]) | mat(\"flame_yellow\", color=(1.0, 0.85, 0.1), roughness=0.5) | intent(\"seated\")\nflame_right_orange = union([extrude2d([(-19, 4.0), (19, 4.0), (19, 5.0), (-19, 5.0)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-15, 4.5), (-11, 4.5), (-13, 7.0)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-9, 4.5), (-5, 4.5), (-7, 8.5)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-1, 4.5), (3, 4.5), (1, 9.0)], -17.9, -17.0, plane=\"xz\"), extrude2d([(5, 4.5), (9, 4.5), (7, 8.0)], -17.9, -17.0, plane=\"xz\"), extrude2d([(13, 4.5), (17, 4.5), (15, 7.5)], -17.9, -17.0, plane=\"xz\")]) | mat(\"flame_orange\", color=(1.0, 0.45, 0.05), roughness=0.5) | intent(\"seated\")\nflame_right_red = union([extrude2d([(-17, 4.5), (17, 4.5), (17, 5.2), (-17, 5.2)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-13, 4.8), (-9, 4.8), (-11, 6.5)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-5, 4.8), (-1, 4.8), (-3, 7.5)], -17.9, -17.0, plane=\"xz\"), extrude2d([(3, 4.8), (7, 4.8), (5, 7.8)], -17.9, -17.0, plane=\"xz\"), extrude2d([(11, 4.8), (15, 4.8), (13, 6.5)], -17.9, -17.0, plane=\"xz\")]) | mat(\"flame_red\", color=(0.9, 0.1, 0.1), roughness=0.5) | intent(\"seated\")\nflame_right_yellow = union([extrude2d([(-15, 4.8), (15, 4.8), (15, 5.4), (-15, 5.4)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-11, 5.0), (-7, 5.0), (-9, 6.2)], -17.9, -17.0, plane=\"xz\"), extrude2d([(-3, 5.0), (1, 5.0), (-1, 6.2)], -17.9, -17.0, plane=\"xz\"), extrude2d([(5, 5.0), (9, 5.0), (7, 6.4)], -17.9, -17.0, plane=\"xz\")]) | mat(\"flame_yellow\", color=(1.0, 0.85, 0.1), roughness=0.5) | intent(\"seated\")\nlogo = box(3, 0.9, 1.2, at=(-33, 17.4, 8.8)) | mat(\"logo_green\", color=(0.1, 0.7, 0.25), roughness=0.5) | intent(\"seated\")\n\ngroup(\"car/body\", [\"body\", \"chassis\", \"front_bumper\", \"rear_bumper\", \"front_fascia\", \"rear_fascia\", \"headlight_left\", \"headlight_right\", \"taillight_left\", \"taillight_right\"])\ngroup(\"car/glass\", [\"glass_left\", \"glass_right\", \"windshield\"])\ngroup(\"car/engine\", [\"blower_base\", \"blower_stack_1\", \"blower_stack_2\", \"blower_stack_3\", \"blower_stack_4\", \"blower_top\"])\ngroup(\"car/wheels\", [\"tire_fl\", \"tire_fr\", \"tire_rl\", \"tire_rr\", \"rim_fl\", \"rim_fr\", \"rim_rl\", \"rim_rr\"])\ngroup(\"car/trim\", [\"exhaust\", \"flame_left_orange\", \"flame_left_red\", \"flame_left_yellow\", \"flame_right_orange\", \"flame_right_red\", \"flame_right_yellow\", \"logo\"])\n",
+          "telemetry": {
+            "wall_seconds": 1080.0,
+            "sculta_cli_invocations": null,
+            "self_corrections": null,
+            "api_calls": null,
+            "vision_calls": 0,
+            "input_tokens": null,
+            "cache_read_tokens": null,
+            "output_tokens": null,
+            "total_tokens": null
+          },
+          "files": {
+            "glb": "assets/models/hermes_task_9.glb",
+            "threemf": "assets/printable/hermes_task_9.3mf",
+            "render": "assets/renders/hermes_task_9.png",
+            "blueprint": "assets/blueprints/hermes_task_9.svg",
+            "script": "scripts/hermes/task_9.sculta",
+            "profile": "assets/renders/hermes_task_9_profile.png"
+          }
+        }
+      }
     }
   ],
   "summary": {
     "all": {
-      "count": 8,
-      "helium_avg_score": 100.0,
-      "hermes_avg_score": 89.12,
-      "helium_pass": 8,
-      "hermes_pass": 7,
-      "helium_total_wall_s": 1126.0,
-      "hermes_total_wall_s": 2498.8,
-      "speedup_ratio": 2.22,
+      "count": 9,
+      "helium_avg_score": 99.89,
+      "hermes_avg_score": 87.89,
+      "helium_pass": 9,
+      "hermes_pass": 8,
+      "helium_total_wall_s": 1574.0,
+      "hermes_total_wall_s": 3578.8,
+      "speedup_ratio": 2.27,
       "hermes_total_input_tokens": 6315391,
       "hermes_total_cache_read_tokens": 6021793,
       "hermes_cache_hit_pct": 95.4,
@@ -1950,6 +3187,22 @@
       "hermes_total_output_tokens": 131259,
       "hermes_total_api_calls": 93,
       "hermes_total_vision_calls": 4
+    },
+    "tier3": {
+      "count": 1,
+      "helium_avg_score": 99.0,
+      "hermes_avg_score": 78.0,
+      "helium_pass": 1,
+      "hermes_pass": 1,
+      "helium_total_wall_s": 448.0,
+      "hermes_total_wall_s": 1080.0,
+      "speedup_ratio": 2.41,
+      "hermes_total_input_tokens": 0,
+      "hermes_total_cache_read_tokens": 0,
+      "hermes_cache_hit_pct": 0.0,
+      "hermes_total_output_tokens": 0,
+      "hermes_total_api_calls": 0,
+      "hermes_total_vision_calls": 0
     }
   }
 }
