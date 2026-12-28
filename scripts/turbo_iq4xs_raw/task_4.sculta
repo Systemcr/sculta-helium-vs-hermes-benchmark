@@ -1,0 +1,29 @@
+units("mm")
+# Housing: 84x40x8 base flange (z 0..8) unioned with 60x40x44 pedestal (z 0..44).
+# Two r3 vertical mounting holes at X=+-36, Y=0, cut 1 mm proud of the flange.
+# Horizontal bearing bore r11 along Y, centred X=0, Z=24, cut 44 long (2 mm proud each face).
+housing = box(84, 40, 8, z0=0)
+  | add(box(60, 40, 44, z0=0))
+  | cut(cyl(3, 10, z0=-1), at=[(-36, 0, 0), (36, 0, 0)])
+  | cut(cyl(11, 44, axis="y"), at=(0, 0, 24))
+  | mat("dark_anodized_aluminum", color=(0.25, 0.29, 0.34), metallic=0.85, roughness=0.35)
+
+# Shaft: r10 journal along Y, Y -32..+32, centred X=0, Z=24.
+# r14 shoulder collar, Y +21..+29 (centre Y=25), i.e. 1.0 mm axial gap from housing +Y face at Y=+20.
+# Journal (r10) in bore (r11) gives 1.0 mm radial clearance; collar is outside the housing.
+shaft = cyl(10, 64, axis="y", at=(0, 0, 24))
+  | add(cyl(14, 8, axis="y", at=(0, 25, 24)))
+  | mat("polished_brass", color=(0.85, 0.65, 0.25), metallic=0.95, roughness=0.15)
+
+# Spatial contracts: no intersection and >= 0.9 mm clearance (nominal 1.0 mm radial / axial).
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be >= 0.9 mm"
+assert clearance(housing, shaft) > 0, "housing and shaft must not intersect"
+assert grounded(housing, z=0), "housing must sit on z=0"
+assert size_x(housing) == 84, "housing X extent must be 84 mm"
+assert size_y(housing) == 40, "housing Y extent must be 40 mm"
+assert size_z(housing) == 44, "housing Z extent must be 44 mm"
+assert size_x(shaft) == 28, "shaft collar X extent must be 28 mm"
+assert size_y(shaft) == 64, "shaft Y extent must be 64 mm"
+assert size_z(shaft) == 28, "shaft collar Z extent must be 28 mm"
+assert volume(housing) > 90000, "housing volume check"
+assert volume(shaft) > 20000, "shaft volume check"

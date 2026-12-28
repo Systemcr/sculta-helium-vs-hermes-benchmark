@@ -1,0 +1,105 @@
+units("mm")
+
+# ---- mic/chassis ----
+mic_body = revolve([(0,30),(24,30),(24,60),(22.5,74),(21,78),(22.5,82),(24,110),(22,130),(19,140),(18,144),(18,145),(0,145)], segs=48)
+  | cut(box(9, 4, 6, at=(0, 23, 52)))
+  | mat("charcoal_enamel", color=(0.08, 0.09, 0.11), metallic=0.35, roughness=0.42)
+  | group("mic/chassis")
+
+status_ring = pipe(26.2, 23.1, 5, z0=76)
+  | mat("acrylic_cyan", color=(0.35, 0.85, 0.95), metallic=0.0, roughness=0.18, transmission=0.7, emissive=(0.1, 0.75, 0.95), alpha=0.92)
+  | group("mic/chassis")
+
+# ---- mic/head ----
+internal_capsule = union([
+  cyl(3, 4, z0=145),
+  cyl(14, 18, z0=149),
+  cyl(11, 3, z0=167),
+])
+  | mat("brass", color=(0.85, 0.62, 0.22), metallic=1.0, roughness=0.22)
+  | group("mic/head")
+
+headbasket_grille = union([
+  torus(27, 1.7, segs=48, rings=16) | move(0, 0, 149),
+  torus(27, 1.7, segs=48, rings=16) | move(0, 0, 164),
+  torus(27, 2.2, segs=48, rings=16) | move(0, 0, 180),
+  sphere(27, segs=32, rings=16) | scale(1, 1, 0.30) | move(0, 0, 182),
+  box(1.6, 2.2, 30) | move(27, 0, 164) | radial(12, r=0, axis=z),
+])
+  | mat("satin_nickel", color=(0.78, 0.80, 0.82), metallic=1.0, roughness=0.28)
+  | group("mic/head")
+
+# ---- mic/tail ----
+xlr_connector = union([
+  cyl(12, 14, z0=16),
+  cyl(13, 3, z0=27),
+  cyl(1.3, 5, z0=13, at=(0, 5.5, 0)),
+  cyl(1.3, 5, z0=13, at=(-4.77, -2.75, 0)),
+  cyl(1.3, 5, z0=13, at=(4.77, -2.75, 0)),
+])
+  | mat("xlr_gold", color=(0.9, 0.7, 0.25), metallic=1.0, roughness=0.18)
+  | group("mic/tail")
+
+# ---- mount/core ----
+clamp_sleeve = union([
+  pipe(28.6, 25.6, 24, z0=98),
+  torus(27.1, 1.3, segs=48, rings=12) | move(0, 0, 99),
+  torus(27.1, 1.3, segs=48, rings=12) | move(0, 0, 121),
+  box(1.3, 2.8, 20) | move(28.9, 0, 110) | radial(24, r=0, axis=z),
+])
+  | mat("shock_rubber", color=(0.05, 0.05, 0.06), metallic=0.0, roughness=0.88)
+  | group("mount/core")
+
+# ---- mount/suspension ----
+suspension_frame = union([
+  pipe(47, 45, 3, z0=101),
+  pipe(47, 45, 3, z0=152),
+  cyl(1.5, 54, z0=101, at=(46, 0, 0)),
+  cyl(1.5, 54, z0=101, at=(-46, 0, 0)),
+  cyl(1.5, 54, z0=101, at=(0, 46, 0)),
+  cyl(1.5, 54, z0=101, at=(0, -46, 0)),
+])
+  | mat("matte_black_steel", color=(0.12, 0.12, 0.13), metallic=0.7, roughness=0.5)
+  | group("mount/suspension")
+
+_cord = tube(bezier([(33.4, 0, 100), (41.4, 0, 103.5), (34, 0, 120), (41.4, 0, 153.5)], segs=24), r=1.5)
+_top_arc = tube([(41.4, 0, 153.5), (40.2, 15.7, 153.5), (29.3, 29.3, 153.5), (15.7, 40.2, 153.5), (0, 41.4, 153.5)], r=1.5)
+_bot_arc = tube([(33.4, 0, 100), (31.4, 12.9, 100), (23.6, 23.6, 100), (12.9, 31.4, 100), (0, 33.4, 100)], r=1.5)
+elastic_cords = union([
+  _cord, _cord | rot(0, 0, 90), _cord | rot(0, 0, 180), _cord | rot(0, 0, 270),
+  _top_arc, _top_arc | rot(0, 0, 90), _top_arc | rot(0, 0, 180), _top_arc | rot(0, 0, 270),
+  _bot_arc, _bot_arc | rot(0, 0, 90), _bot_arc | rot(0, 0, 180), _bot_arc | rot(0, 0, 270),
+])
+  | mat("elastomer_amber", color=(0.85, 0.45, 0.08), metallic=0.0, roughness=0.65)
+  | group("mount/suspension")
+
+# ---- swivel yoke (U-profile, fillet2d + extrude2d) ----
+_yoke_prof = [(-56.5, 2), (-56.5, 178), (-48.5, 178), (-48.5, 12), (48.5, 12), (48.5, 178), (56.5, 178), (56.5, 2)]
+swivel_yoke = extrude2d(_yoke_prof | fillet2d(4, segs=4), -4, 4, plane="xz")
+  | mat("yoke_steel", color=(0.25, 0.26, 0.28), metallic=0.9, roughness=0.35)
+  | group("mount/suspension")
+
+thumbwheel_knob_right = cyl(9, 5) | rot(0, 90, 0) | move(59, 0, 110)
+  | mat("knob_red", color=(0.75, 0.12, 0.08), metallic=0.1, roughness=0.45)
+  | group("mount/suspension")
+
+thumbwheel_knob_left = cyl(9, 5) | rot(0, 90, 0) | move(-59, 0, 110)
+  | mat("knob_red", color=(0.75, 0.12, 0.08), metallic=0.1, roughness=0.45)
+  | group("mount/suspension")
+
+stand_adapter = union([
+  cyl(10, 10, z0=-8),
+  cyl(6, 4, z0=-12),
+])
+  | mat("adapter_steel", color=(0.6, 0.62, 0.65), metallic=0.95, roughness=0.3)
+  | group("mount/suspension")
+
+# ---- contracts ----
+assert clearance(clamp_sleeve, mic_body) > 0.08, "clamp clearance"
+assert clearance(status_ring, mic_body) > 0.08, "status ring clearance"
+assert clearance(internal_capsule, headbasket_grille) > 0.08, "capsule sightline clearance"
+assert clearance(swivel_yoke, suspension_frame) > 0.08, "yoke ring clearance"
+assert clearance(swivel_yoke, xlr_connector) > 0.08, "yoke XLR clearance"
+assert size_z(mic_body) > 114, "mic body length"
+assert size_x(suspension_frame) > 90, "suspension ring diameter"
+assert volume(internal_capsule) > 1000, "capsule volume"

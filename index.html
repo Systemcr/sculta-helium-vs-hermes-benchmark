@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Muse-Glimmer-1.5-30B (UD-Q5_K_M vs. UD-Q5_K_L vs. UD-Q4_K_XL + abliteration-lora v0.7.3)</title>
+  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Hermes + Muse-Glimmer-1.5-30B (UD-IQ4_XS vs. UD-Q5_K_M vs. UD-Q5_K_L vs. Q4_K)</title>
   <meta name="description" content="9-task Tier 1–3 Sculta v0.5.1 3D CAD, Kinematics & Blind Image-to-3D Benchmark comparing Gemini Helium (High) vs. Muse-Glimmer-1.5-30B across UD-Q5_K_M (speculative), UD-Q5_K_L, and UD-Q4_K_XL + abliteration-lora (v0.7.3) with live Dual WebGL 3D GLB Viewer." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,16 +41,15 @@
     <section class="hero">
       <div class="hero-badges">
         <span class="pill pill-helium">Cloud: Gemini Helium (High)</span>
-        <span class="pill pill-hermes">Local 3090 (Latest): UD-Q5_K_M + glimmer-turbo v0.8.1 (Speculative · 149 tok/s)</span>
-        <span class="pill pill-neutral">Local 3090: UD-Q5_K_L + glimmer-turbo v0.8.1</span>
-        <span class="pill pill-neutral">Local 3090: UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3 (1M ctx · Q8_0 VRAM-swap)</span>
+        <span class="pill pill-hermes">Local 3090 (New Best Raw): Hermes + UD-IQ4_XS (96.44 Raw · 0 Timeouts · 45m)</span>
+        <span class="pill pill-neutral">Local 3090: Hermes + UD-Q5_K_M / UD-Q5_K_L / Q4_K</span>
       </div>
       <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD, Kinematics &amp; Image-to-3D</h1>
       <p class="hero-lead">
         Nine isolated, strict-watertight 3D modeling benchmarks spanning <strong>Tier 1 (Core CAD, Tasks 1–4)</strong>,
         <strong>Tier 2 (Complex Mechanisms &amp; Hero Assets, Tasks 5–8)</strong>, and <strong>Tier 3 (Blind Multimodal Image-to-3D, Task 9)</strong> —
-        comparing <strong>Gemini Helium (High)</strong> against three local RTX 3090 stacks across <strong>7 benchmark arms</strong>:
-        <strong>UD-Q5_K_M + glimmer-turbo v0.8.1 (Speculative, 149.1 tok/s avg)</strong>, <strong>UD-Q5_K_L + glimmer-turbo v0.8.1</strong>, and <strong>UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3 (1M ctx · Q8_0 VRAM-swap)</strong> (both Raw Baseline and <code>-p sculta-3d</code> Tuned).
+        comparing <strong>Gemini Helium (High)</strong> against four local RTX 3090 <strong>Hermes Agent</strong> stacks across <strong>9 benchmark arms</strong>:
+        <strong>UD-IQ4_XS (1M + Vision Q8_0 VRAM-swap)</strong>, <strong>UD-Q5_K_M (Speculative)</strong>, <strong>UD-Q5_K_L</strong>, and <strong>Q4_K</strong>.
       </p>
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
@@ -73,10 +72,10 @@
           <button class="tool-btn active" id="btnGrid" type="button">⊞ Grid</button>
         </div>
         <div class="toolbar-group" id="compareModeBar">
-          <button class="tool-btn active" data-preset="he_vs_q5m" type="button">Helium vs. UD-Q5_K_M</button>
-          <button class="tool-btn" data-preset="q5m_vs_q5l" type="button">UD-Q5_K_M vs. UD-Q5_K_L</button>
-          <button class="tool-btn" data-preset="q5m_raw_vs_tuned" type="button">UD-Q5_K_M: Raw vs. Tuned</button>
-          <button class="tool-btn" data-preset="q5m_vs_q4" type="button">UD-Q5_K_M vs. UD-Q4_K_XL (v0.7.3)</button>
+          <button class="tool-btn active" data-preset="he_vs_iq4xs" type="button">Helium vs. UD-IQ4_XS</button>
+          <button class="tool-btn" data-preset="iq4xs_vs_q5m" type="button">UD-IQ4_XS vs. UD-Q5_K_M</button>
+          <button class="tool-btn" data-preset="iq4xs_raw_vs_tuned" type="button">UD-IQ4_XS: Raw vs. Tuned</button>
+          <button class="tool-btn" data-preset="iq4xs_vs_q5l" type="button">UD-IQ4_XS vs. UD-Q5_K_L</button>
         </div>
         <div class="toolbar-group">
           <button class="tool-btn" data-cam="iso" type="button">Iso</button>
@@ -151,11 +150,11 @@
               <th>Tier</th>
               <th>Task</th>
               <th>Helium</th>
-              <th>UD-Q5_K_M<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (Spec)</span></th>
+              <th>UD-IQ4_XS<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (1M)</span></th>
+              <th>UD-Q5_K_M<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
               <th>UD-Q5_K_L<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
-              <th>UD-Q4_K_XL + LoRA<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">v0.7.3 · 1M · Raw / Tuned</span></th>
-              <th>UD-Q5_K_M Speed</th>
-              <th>Exports</th>
+              <th>Prev Q4_K<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
+              <th>UD-IQ4_XS Speed</th>
             </tr>
           </thead>
           <tbody></tbody>

@@ -1,0 +1,8 @@
+units("mm")
+bracket = (box(60, 36, 8) | move(30, 0, 4))
+  | smooth_add(box(8, 36, 60) | move(4, 0, 30), 2)
+  | smooth_add(extrude2d([(8, 8), (36, 8), (8, 36)], -3.5, 3.5, plane="xz"), 2)
+  | cut(cyl(4, 12, segs=32) | move(42, 10, 4))
+  | cut(cyl(4, 12, segs=32) | move(42, -10, 4))
+  | cut(cyl(6, 20, segs=32, axis=x) | move(4, 0, 44))
+  | mat("anodized_aluminum", color=(0.65, 0.68, 0.72), metallic=0.9, roughness=0.35)
