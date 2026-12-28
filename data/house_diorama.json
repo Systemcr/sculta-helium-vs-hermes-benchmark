@@ -1,0 +1,52 @@
+{
+  "title": "Japanese 2-Story House Diorama \u2014 Sculta v0.5.1 Head-to-Head",
+  "reference_image": "assets/reference/house_diorama_reference.jpg",
+  "arms": {
+    "cloud": {
+      "label": "Gemini (Cloud Frontier)",
+      "score": 99,
+      "eng_score": 50,
+      "visual_score": 49,
+      "visual_notes": "Interlocking ribbed+stepped blue kawara roofs + onigawara finials, 5-course mortar-grooved wall + diamond breeze blocks, slatted cedar amado shutter, twin attic vents, gutters/downspouts, Yagi antenna, pole+transformer+pegs+streetlight+sagging catenary wires, 3-tone trees + pink/yellow flowering bushes.",
+      "wall_seconds": 651,
+      "eval_ms": 21.26,
+      "part_count": 98,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 793880,
+      "threemf_bytes": 3023313,
+      "script_lines": 1221,
+      "files": {
+        "glb": "assets/models/diorama_cloud.glb",
+        "threemf": "assets/printable/diorama_cloud.3mf",
+        "iso": "assets/renders/diorama_cloud_iso.png",
+        "quad": "assets/renders/diorama_cloud_quad.png",
+        "blueprint": "assets/blueprints/diorama_cloud.svg",
+        "script": "scripts/diorama/cloud.sculta"
+      }
+    },
+    "hermes_iq4xs": {
+      "label": "Hermes + Muse-Glimmer-1.5-30B (UD-IQ4_XS \u00b7 RTX 3090)",
+      "score": 90,
+      "eng_score": 48,
+      "visual_score": 42,
+      "visual_notes": "105 watertight parts in 13.95 min on local RTX 3090: ribbed blue kawara roofs + ridge caps, slatted cedar amado shutter, recessed windows/door + awning, pierced breeze-block wall + wrought-iron gate + manhole/grate, utility pole + climbing pegs + transformer + Yagi antenna + sagging catenary wires, left/right trees.",
+      "wall_seconds": 837.24,
+      "eval_ms": 12.86,
+      "part_count": 105,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 436104,
+      "threemf_bytes": 908026,
+      "script_lines": 181,
+      "files": {
+        "glb": "assets/models/diorama_hermes_iq4xs.glb",
+        "threemf": "assets/printable/diorama_hermes_iq4xs.3mf",
+        "iso": "assets/renders/diorama_hermes_iq4xs_iso.png",
+        "quad": "assets/renders/diorama_hermes_iq4xs_quad.png",
+        "blueprint": "assets/blueprints/diorama_hermes_iq4xs.svg",
+        "script": "scripts/diorama/hermes_iq4xs.sculta"
+      }
+    }
+  }
+}

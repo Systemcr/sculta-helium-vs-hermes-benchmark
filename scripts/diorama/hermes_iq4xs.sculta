@@ -1,0 +1,181 @@
+# Japanese 2-story house diorama - Sculta v0.5.1
+# Front = -Y, Z-up, metres. Ground top ~0.56, baseplate 14 x 10.5
+units("m")
+
+# ---------- BASEPLATE / STREET ----------
+baseplate = box(14.0, 10.5, 0.5, z0=0) | mat("slate_edge", color=(0.16, 0.17, 0.19), roughness=0.85) | group("site/baseplate")
+grass = box(14.0, 7.95, 0.06, z0=0.5) | move(0, 1.275, 0) | mat("grass", color=(0.38, 0.62, 0.28), roughness=0.95) | group("site/grass") | intent("seated")
+road = box(14.0, 1.55, 0.06, z0=0.5) | move(0, -4.475, 0) | mat("asphalt", color=(0.24, 0.25, 0.27), roughness=0.95) | group("site/road") | intent("seated")
+sidewalk = box(14.0, 1.0, 0.12, z0=0.5) | move(0, -3.2, 0) | mat("concrete_walk", color=(0.72, 0.72, 0.70), roughness=0.9) | group("site/sidewalk") | intent("seated")
+_curb_seg = box(3.5, 0.14, 0.16, z0=0.5) | mat("curb", color=(0.65, 0.65, 0.63), roughness=0.9)
+curb = inst(_curb_seg, at=[(-5.25, -3.68, 0), (-1.75, -3.68, 0), (1.75, -3.68, 0), (5.25, -3.68, 0)], name="curbSeg")
+manhole = cyl(0.36, 0.04, segs=24, z0=0.56) | move(-3.2, -4.4, 0) | mat("manhole", color=(0.18, 0.19, 0.20), metallic=0.4, roughness=0.6) | group("site/manhole") | intent("seated")
+drain = box(0.7, 0.45, 0.04, z0=0.62) | move(4.4, -3.2, 0) | mat("drain", color=(0.15, 0.15, 0.16), metallic=0.5, roughness=0.5) | group("site/drain") | intent("seated")
+_drain_slat = box(0.05, 0.4, 0.03) | mat("drain_slat", color=(0.08, 0.08, 0.09), metallic=0.5, roughness=0.5)
+drain_slats = inst(_drain_slat, at=[(4.05 + 0.09*i, -3.2, 0.66) for i in range(5)], name="drainSlat")
+# path tiles gate -> door
+_path_tile = box(0.75, 0.5, 0.05) | mat("path_tile", color=(0.78, 0.74, 0.68), roughness=0.9)
+path_tiles = inst(_path_tile, at=[(2.2, -2.55 + 0.52*i, 0.56) for i in range(3)], name="pathTile")
+
+# ---------- PERIMETER BLOCK WALL ----------
+wall_front_l = box(8.2, 0.22, 1.15, z0=0.56) | move(-2.9, -2.7, 0) | mat("block_wall", color=(0.74, 0.73, 0.70), roughness=0.9) | group("wall/front_left") | intent("seated")
+wall_front_r = box(3.8, 0.22, 1.15, z0=0.56) | move(5.1, -2.7, 0) | mat("block_wall", color=(0.74, 0.73, 0.70), roughness=0.9) | group("wall/front_right") | intent("seated")
+wall_left = box(0.22, 7.95, 1.15, z0=0.56) | move(-6.89, 1.275, 0) | mat("block_wall", color=(0.74, 0.73, 0.70), roughness=0.9) | group("wall/left") | intent("seated")
+wall_right = box(0.22, 7.95, 1.15, z0=0.56) | move(6.89, 1.275, 0) | mat("block_wall", color=(0.74, 0.73, 0.70), roughness=0.9) | group("wall/right") | intent("seated")
+cap_front_l = box(8.4, 0.34, 0.12, z0=1.71) | move(-2.9, -2.7, 0) | mat("cap", color=(0.80, 0.79, 0.76), roughness=0.85) | group("wall/cap") | intent("seated")
+cap_front_r = box(4.0, 0.34, 0.12, z0=1.71) | move(5.1, -2.7, 0) | mat("cap", color=(0.80, 0.79, 0.76), roughness=0.85) | group("wall/cap") | intent("seated")
+cap_left = box(0.34, 8.15, 0.12, z0=1.71) | move(-6.89, 1.275, 0) | mat("cap", color=(0.80, 0.79, 0.76), roughness=0.85) | group("wall/cap") | intent("seated")
+cap_right = box(0.34, 8.15, 0.12, z0=1.71) | move(6.89, 1.275, 0) | mat("cap", color=(0.80, 0.79, 0.76), roughness=0.85) | group("wall/cap") | intent("seated")
+# mortar course lines as short instanced segments (avoids extreme-aspect lint)
+_course_seg = box(1.0, 0.05, 0.05) | mat("mortar", color=(0.55, 0.54, 0.51), roughness=0.95)
+course_lines = inst(_course_seg, at=[(-6.6 + 1.05*i, -2.82, 0.94) for i in range(8)] + [(-6.6 + 1.05*i, -2.82, 1.20) for i in range(8)] + [(3.7 + 1.05*i, -2.82, 0.94) for i in range(4)] + [(3.7 + 1.05*i, -2.82, 1.20) for i in range(4)], name="courseSeg")
+# breeze-block perforations: dark squares on top course, front faces
+_breeze = box(0.2, 0.06, 0.2) | mat("breeze_hole", color=(0.20, 0.20, 0.21), roughness=0.95)
+breeze_front = inst(_breeze, at=[(-6.7 + 0.55*i, -2.82, 1.5) for i in range(14)] + [(3.5 + 0.55*i, -2.82, 1.5) for i in range(6)], name="breeze")
+_breeze_side = box(0.06, 0.2, 0.2) | mat("breeze_hole", color=(0.20, 0.20, 0.21), roughness=0.95)
+breeze_sides = inst(_breeze_side, at=[(-7.02, -2.2 + 0.55*i, 1.5) for i in range(13)] + [(7.02, -2.2 + 0.55*i, 1.5) for i in range(13)], name="breezeSide")
+# iron gate
+gate_post_l = box(0.14, 0.14, 1.25, z0=0.56) | move(1.2, -2.7, 0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.7, roughness=0.45) | group("wall/gate") | intent("seated")
+gate_post_r = box(0.14, 0.14, 1.25, z0=0.56) | move(3.2, -2.7, 0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.7, roughness=0.45) | group("wall/gate") | intent("seated")
+gate_rail_top = box(2.0, 0.06, 0.06, z0=1.55) | move(2.2, -2.7, 0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.7, roughness=0.45) | group("wall/gate") | intent("seated")
+gate_rail_bot = box(2.0, 0.06, 0.06, z0=0.75) | move(2.2, -2.7, 0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.7, roughness=0.45) | group("wall/gate") | intent("seated")
+_picket = box(0.06, 0.05, 0.95, z0=0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.7, roughness=0.45)
+gate_pickets = inst(_picket, at=[(1.4 + 0.2*i, -2.7, 0.7) for i in range(9)], name="picket")
+mailbox = box(0.5, 0.35, 0.3, z0=1.35) | move(3.45, -2.7, 0) | mat("mailbox_green", color=(0.16, 0.38, 0.22), metallic=0.3, roughness=0.4) | group("wall/mailbox") | intent("seated")
+nameplate = box(0.45, 0.04, 0.18, z0=1.15) | move(3.2, -2.82, 0) | mat("nameplate", color=(0.92, 0.90, 0.84), roughness=0.5) | group("wall/nameplate") | intent("seated")
+
+# ---------- HOUSE: FLOORS ----------
+floor1 = box(7.6, 5.2, 2.6, z0=0.56) | move(-0.8, 0.8, 0) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/floor1") | intent("seated")
+foundation_trim = box(7.75, 5.35, 0.28, z0=0.56) | move(-0.8, 0.8, 0) | mat("cedar_dark", color=(0.32, 0.22, 0.13), roughness=0.8) | group("house/foundation") | intent("seated")
+floor2 = box(5.6, 4.2, 2.5, z0=3.16) | move(-0.8, 0.9, 0) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/floor2") | intent("seated")
+
+# ---------- ROOFS (triangle prisms, front gables) ----------
+roof_low = extrude2d([(-4.5, 0), (4.5, 0), (0, 1.6)], -3.2, 3.2, plane="xz") | move(-0.8, 0.8, 3.16) | mat("slate_blue", color=(0.24, 0.32, 0.46), roughness=0.6) | group("house/roof_low") | intent("seated")
+roof_up = extrude2d([(-3.4, 0), (3.4, 0), (0, 1.3)], -2.7, 2.7, plane="xz") | move(-0.8, 0.9, 5.66) | mat("slate_blue", color=(0.24, 0.32, 0.46), roughness=0.6) | group("house/roof_up") | intent("seated")
+# cream gable panels on front (and back) faces - roof prism front is slate, wall gable is stucco
+gable_low_f = extrude2d([(-4.25, 0.05), (4.25, 0.05), (0, 1.45)], -2.46, -2.38, plane="xz") | move(-0.8, 0, 3.16) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/gable") | intent("seated")
+gable_low_b = extrude2d([(-4.25, 0.05), (4.25, 0.05), (0, 1.45)], 3.98, 4.06, plane="xz") | move(-0.8, 0, 3.16) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/gable") | intent("seated")
+gable_up_f = extrude2d([(-3.2, 0.05), (3.2, 0.05), (0, 1.15)], -1.86, -1.78, plane="xz") | move(-0.8, 0, 5.66) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/gable") | intent("seated")
+gable_up_b = extrude2d([(-3.2, 0.05), (3.2, 0.05), (0, 1.15)], 3.56, 3.64, plane="xz") | move(-0.8, 0, 5.66) | mat("stucco", color=(0.94, 0.90, 0.82), roughness=0.85) | group("house/gable") | intent("seated")
+_rib_low = box(4.55, 0.15, 0.035) | mat("kawara_rib", color=(0.17, 0.23, 0.35), roughness=0.55)
+ribs_low_L = inst(_rib_low, at=[(-3.16, -2.25 + 0.35*i, 3.97) for i in range(18)], rot=[(0, -19.6, 0) for i in range(18)], name="ribLowL")
+ribs_low_R = inst(_rib_low, at=[(1.56, -2.25 + 0.35*i, 3.97) for i in range(18)], rot=[(0, 19.6, 0) for i in range(18)], name="ribLowR")
+_rib_up = box(3.55, 0.13, 0.035) | mat("kawara_rib", color=(0.17, 0.23, 0.35), roughness=0.55)
+ribs_up_L = inst(_rib_up, at=[(-2.6, -1.65 + 0.32*i, 6.34) for i in range(17)], rot=[(0, -20.9, 0) for i in range(17)], name="ribUpL")
+ribs_up_R = inst(_rib_up, at=[(1.0, -1.65 + 0.32*i, 6.34) for i in range(17)], rot=[(0, 20.9, 0) for i in range(17)], name="ribUpR")
+# ridge caps + onigawara finials
+ridge_low = cyl(0.15, 6.5, segs=16) | rot(90, 0, 0) | move(-0.8, 0.8, 4.76) | mat("ridge_cap", color=(0.19, 0.26, 0.38), roughness=0.5) | group("house/ridge") | intent("seated")
+ridge_up = cyl(0.13, 5.5, segs=16) | rot(90, 0, 0) | move(-0.8, 0.9, 6.96) | mat("ridge_cap", color=(0.19, 0.26, 0.38), roughness=0.5) | group("house/ridge") | intent("seated")
+finial_low_f = sphere(0.16, segs=12, rings=8) | scale(1.0, 1.0, 1.5) | move(-0.8, -2.42, 4.85) | mat("onigawara", color=(0.55, 0.42, 0.28), roughness=0.6) | group("house/finial") | intent("seated")
+finial_low_b = sphere(0.16, segs=12, rings=8) | scale(1.0, 1.0, 1.5) | move(-0.8, 4.02, 4.85) | mat("onigawara", color=(0.55, 0.42, 0.28), roughness=0.6) | group("house/finial") | intent("seated")
+finial_up_f = sphere(0.14, segs=12, rings=8) | scale(1.0, 1.0, 1.5) | move(-0.8, -1.82, 7.05) | mat("onigawara", color=(0.55, 0.42, 0.28), roughness=0.6) | group("house/finial") | intent("seated")
+finial_up_b = sphere(0.14, segs=12, rings=8) | scale(1.0, 1.0, 1.5) | move(-0.8, 3.62, 7.05) | mat("onigawara", color=(0.55, 0.42, 0.28), roughness=0.6) | group("house/finial") | intent("seated")
+# cedar fascia boards along front slope edges
+fascia_low_L = box(4.7, 0.09, 0.2) | rot(0, -19.6, 0) | move(-3.16, -2.44, 3.97) | mat("cedar", color=(0.55, 0.38, 0.22), roughness=0.75) | group("house/fascia") | intent("seated")
+fascia_low_R = box(4.7, 0.09, 0.2) | rot(0, 19.6, 0) | move(1.56, -2.44, 3.97) | mat("cedar", color=(0.55, 0.38, 0.22), roughness=0.75) | group("house/fascia") | intent("seated")
+fascia_up_L = box(3.7, 0.09, 0.18) | rot(0, -20.9, 0) | move(-2.6, -1.84, 6.34) | mat("cedar", color=(0.55, 0.38, 0.22), roughness=0.75) | group("house/fascia") | intent("seated")
+fascia_up_R = box(3.7, 0.09, 0.18) | rot(0, 20.9, 0) | move(1.0, -1.84, 6.34) | mat("cedar", color=(0.55, 0.38, 0.22), roughness=0.75) | group("house/fascia") | intent("seated")
+# rafter tails under side eaves
+_rafter = box(0.38, 0.12, 0.12) | mat("cedar_dark", color=(0.32, 0.22, 0.13), roughness=0.8)
+rafters_L = inst(_rafter, at=[(-5.35, -2.2 + 0.55*i, 3.1) for i in range(12)], name="rafterL")
+rafters_R = inst(_rafter, at=[(3.75, -2.2 + 0.55*i, 3.1) for i in range(12)], name="rafterR")
+# gutters + downspouts
+gutter_L = cyl(0.09, 6.4, segs=12) | rot(90, 0, 0) | move(-5.32, 0.8, 3.06) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.6, roughness=0.5) | group("house/gutter") | intent("seated")
+gutter_R = cyl(0.09, 6.4, segs=12) | rot(90, 0, 0) | move(3.72, 0.8, 3.06) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.6, roughness=0.5) | group("house/gutter") | intent("seated")
+downspout_L = cyl(0.055, 2.5, segs=10, z0=0.56) | move(-5.3, -2.35, 0) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.6, roughness=0.5) | group("house/downspout") | intent("seated")
+downspout_R = cyl(0.055, 2.5, segs=10, z0=0.56) | move(3.7, -2.35, 0) | mat("iron", color=(0.10, 0.10, 0.11), metallic=0.6, roughness=0.5) | group("house/downspout") | intent("seated")
+
+# ---------- WINDOWS ----------
+win1_frame = box(2.7, 0.12, 1.4, z0=1.35) | move(-1.6, -1.84, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window1") | intent("seated")
+win1_glass = box(2.5, 0.06, 1.2, z0=1.45) | move(-1.6, -1.93, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/window1") | intent("seated")
+win1_mull_v = box(0.06, 0.08, 1.2, z0=1.45) | move(-1.6, -1.9, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window1") | intent("seated")
+win1_mull_h = box(2.5, 0.08, 0.06, z0=1.98) | move(-1.6, -1.9, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window1") | intent("seated")
+win1_hood = box(3.1, 0.6, 0.06) | rot(28, 0, 0) | move(-1.6, -2.1, 2.88) | mat("slate_blue", color=(0.24, 0.32, 0.46), roughness=0.6) | group("house/window1") | intent("seated")
+win2_frame = box(3.3, 0.12, 1.1, z0=4.15) | move(-0.8, -1.24, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window2") | intent("seated")
+win2_glass = box(1.45, 0.06, 0.9, z0=4.25) | move(0.35, -1.33, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/window2") | intent("seated")
+win2_curtain = box(1.3, 0.04, 0.8, z0=4.3) | move(0.35, -1.16, 0) | mat("curtain", color=(0.92, 0.88, 0.78), roughness=0.9) | group("house/window2") | intent("seated")
+# amado shutter box (left half of upper window) + slats
+amado = box(1.55, 0.14, 1.05, z0=4.17) | move(-1.85, -1.28, 0) | mat("cedar", color=(0.48, 0.33, 0.19), roughness=0.75) | group("house/amado") | intent("seated")
+_slat = box(1.45, 0.04, 0.07) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8)
+amado_slats = inst(_slat, at=[(-1.85, -1.36, 4.3 + 0.11*i) for i in range(8)], name="amadoSlat")
+win2_hood = box(3.6, 0.55, 0.06) | rot(28, 0, 0) | move(-0.8, -1.55, 5.4) | mat("slate_blue", color=(0.24, 0.32, 0.46), roughness=0.6) | group("house/window2") | intent("seated")
+# side windows
+win_side_R = box(0.12, 1.2, 1.3, z0=1.3) | move(3.04, 0.8, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window_side") | intent("seated")
+win_side_R_glass = box(0.06, 1.05, 1.15, z0=1.38) | move(3.12, 0.8, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/window_side") | intent("seated")
+win_side_L = box(0.12, 1.2, 1.3, z0=1.3) | move(-4.64, 0.8, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window_side") | intent("seated")
+win_up_side = box(0.12, 1.1, 1.2, z0=3.9) | move(2.04, 0.9, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/window_side") | intent("seated")
+win_up_side_glass = box(0.06, 0.95, 1.05, z0=3.98) | move(2.12, 0.9, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/window_side") | intent("seated")
+win_side_L_glass = box(0.06, 1.05, 1.15, z0=1.38) | move(-4.7, 0.8, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/window_side") | intent("seated")
+# attic vents on both front gables
+vent_low_L = box(0.45, 0.08, 0.45, z0=3.95) | move(-1.5, -2.42, 0) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8) | group("house/vent") | intent("seated")
+vent_low_R = box(0.45, 0.08, 0.45, z0=3.95) | move(-0.1, -2.42, 0) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8) | group("house/vent") | intent("seated")
+vent_up_L = box(0.42, 0.08, 0.42, z0=6.05) | move(-1.5, -1.82, 0) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8) | group("house/vent") | intent("seated")
+vent_up_R = box(0.42, 0.08, 0.42, z0=6.05) | move(-0.1, -1.82, 0) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8) | group("house/vent") | intent("seated")
+
+# ---------- FRONT ENTRANCE ----------
+door_frame = box(1.15, 0.12, 2.25, z0=0.56) | move(2.2, -1.84, 0) | mat("frame_dark", color=(0.14, 0.13, 0.12), roughness=0.6) | group("house/door") | intent("seated")
+door_panel = box(0.95, 0.1, 2.1, z0=0.6) | move(2.2, -1.86, 0) | mat("cedar_door", color=(0.42, 0.28, 0.15), roughness=0.7) | group("house/door") | intent("seated")
+door_glass = box(0.45, 0.06, 0.4, z0=2.15) | move(2.2, -1.92, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/door") | intent("seated")
+door_handle = sphere(0.045, segs=10, rings=6) | move(1.85, -1.95, 1.5) | mat("brass", color=(0.75, 0.6, 0.25), metallic=0.9, roughness=0.3) | group("house/door") | intent("seated")
+sidelight = box(0.5, 0.1, 2.0, z0=0.6) | move(2.95, -1.93, 0) | mat("glass", color=(0.55, 0.66, 0.74), roughness=0.15) | group("house/door") | intent("seated")
+_sidelight_bar = box(0.5, 0.05, 0.06) | mat("cedar_dark", color=(0.36, 0.25, 0.14), roughness=0.8)
+sidelight_bars = inst(_sidelight_bar, at=[(2.95, -1.9, 0.9 + 0.35*i) for i in range(5)], name="sidelightBar")
+porch_awning = box(1.95, 0.75, 0.06) | rot(28, 0, 0) | move(2.55, -2.2, 2.98) | mat("slate_blue", color=(0.24, 0.32, 0.46), roughness=0.6) | group("house/porch") | intent("seated")
+porch_step = box(1.9, 0.7, 0.14, z0=0.56) | move(2.55, -2.2, 0) | mat("concrete_walk", color=(0.72, 0.72, 0.70), roughness=0.9) | group("house/porch") | intent("seated")
+sconce = box(0.16, 0.12, 0.28, z0=2.25) | move(1.45, -1.88, 0) | mat("iron", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.5) | group("house/sconce") | intent("seated")
+sconce_glow = sphere(0.06, segs=10, rings=6) | move(1.45, -1.96, 2.4) | mat("lamp_warm", color=(1.0, 0.8, 0.45), emissive=(1.0, 0.72, 0.32), emissive_strength=2.2, roughness=0.3) | group("house/sconce") | intent("seated")
+
+# ---------- YAGI ANTENNA ----------
+mast = cyl(0.03, 1.3, segs=8, z0=6.9) | move(-0.8, 1.2, 0) | mat("antenna", color=(0.25, 0.25, 0.27), metallic=0.8, roughness=0.35) | group("house/antenna") | intent("seated")
+yagi_boom = box(1.0, 0.05, 0.05, z0=7.95) | move(-0.8, 1.2, 0) | mat("antenna", color=(0.25, 0.25, 0.27), metallic=0.8, roughness=0.35) | group("house/antenna") | intent("seated")
+_yagi_el = cyl(0.018, 0.75, segs=6) | rot(90, 0, 0) | mat("antenna", color=(0.25, 0.25, 0.27), metallic=0.8, roughness=0.35)
+yagi_elements = inst(_yagi_el, at=[(-1.25 + 0.18*i, 1.2, 8.0) for i in range(6)], name="yagiEl")
+
+# ---------- UTILITY POLE (front right) ----------
+pole = cone(0.17, 0.11, 8.6, segs=16, z0=0.62) | move(6.0, -3.2, 0) | mat("pole_concrete", color=(0.62, 0.62, 0.60), roughness=0.9) | group("pole/pole") | intent("seated")
+hazard_band = cyl(0.172, 0.55, segs=16, z0=1.15) | move(6.0, -3.2, 0) | mat("hazard_yellow", color=(0.92, 0.72, 0.12), roughness=0.6) | group("pole/hazard") | intent("seated")
+hazard_stripe1 = cyl(0.174, 0.1, segs=16, z0=1.28) | move(6.0, -3.2, 0) | mat("hazard_black", color=(0.08, 0.08, 0.08), roughness=0.6) | group("pole/hazard") | intent("seated")
+hazard_stripe2 = cyl(0.174, 0.1, segs=16, z0=1.48) | move(6.0, -3.2, 0) | mat("hazard_black", color=(0.08, 0.08, 0.08), roughness=0.6) | group("pole/hazard") | intent("seated")
+_step = box(0.16, 0.05, 0.04) | mat("pole_step", color=(0.45, 0.47, 0.5), metallic=0.7, roughness=0.4)
+pole_steps = inst(_step, at=[(6.18, -3.2, 1.8 + 0.45*i) for i in range(13)], name="poleStep")
+crossarm_low = box(1.7, 0.09, 0.09, z0=8.28) | move(6.0, -3.2, 0) | mat("wood_pole", color=(0.45, 0.36, 0.26), roughness=0.85) | group("pole/crossarm") | intent("seated")
+crossarm_up = box(1.7, 0.09, 0.09, z0=8.82) | move(6.0, -3.2, 0) | mat("wood_pole", color=(0.45, 0.36, 0.26), roughness=0.85) | group("pole/crossarm") | intent("seated")
+_insulator = cyl(0.05, 0.16, segs=10) | mat("insulator", color=(0.93, 0.92, 0.88), roughness=0.3) | intent("seated")
+insulators = inst(_insulator, at=[(5.25, -3.2, 8.4), (6.0, -3.2, 8.4), (6.75, -3.2, 8.4), (5.25, -3.2, 8.94), (6.0, -3.2, 8.94), (6.75, -3.2, 8.94)], name="insulator")
+transformer = cyl(0.32, 0.6, segs=20) | rot(90, 0, 0) | move(5.35, -3.2, 7.55) | mat("transformer", color=(0.35, 0.45, 0.38), metallic=0.4, roughness=0.5) | group("pole/transformer") | intent("seated")
+transformer_cap = cyl(0.1, 0.18, segs=10) | rot(90, 0, 0) | move(5.35, -2.85, 7.55) | mat("transformer", color=(0.3, 0.38, 0.32), metallic=0.4, roughness=0.5) | group("pole/transformer") | intent("seated")
+street_arm = tube(bezier([(6.0, -3.2, 8.85), (5.45, -3.2, 9.0), (4.9, -3.2, 8.82)], segs=12), r=0.04) | mat("iron", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.5) | group("pole/streetlight") | intent("seated")
+street_hood = box(0.4, 0.26, 0.12, z0=8.68) | move(4.85, -3.2, 0) | mat("iron", color=(0.12, 0.12, 0.13), metallic=0.6, roughness=0.5) | group("pole/streetlight") | intent("seated")
+street_glow = sphere(0.07, segs=10, rings=6) | move(4.85, -3.2, 8.64) | mat("lamp_warm", color=(1.0, 0.82, 0.48), emissive=(1.0, 0.72, 0.32), emissive_strength=2.4, roughness=0.3) | group("pole/streetlight") | intent("seated")
+
+# ---------- SAGGING POWER LINES ----------
+wire_top_L = tube(bezier([(-8.2, -3.2, 9.05), (2.0, -3.2, 7.5), (6.0, -3.2, 9.0)], segs=24), r=0.05) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/top") | intent("seated")
+wire_top2_L = tube(bezier([(-8.2, -3.05, 8.85), (2.0, -3.05, 7.35), (6.0, -3.05, 8.85)], segs=24), r=0.048) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/top") | intent("seated")
+wire_low_L = tube(bezier([(-8.2, -3.2, 8.35), (2.0, -3.2, 6.95), (5.25, -3.2, 8.35)], segs=24), r=0.05) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/low") | intent("seated")
+wire_top_R = tube(bezier([(6.75, -3.2, 8.98), (8.2, -3.2, 8.6)], segs=8), r=0.02) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/right") | intent("seated")
+wire_low_R = tube(bezier([(6.75, -3.2, 8.38), (8.2, -3.2, 8.0)], segs=8), r=0.02) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/right") | intent("seated")
+wire_drop_house = tube(bezier([(5.35, -3.2, 7.85), (3.6, -2.6, 7.3), (2.55, -1.9, 6.95)], segs=20), r=0.022) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/drop") | intent("seated")
+wire_drop2 = tube(bezier([(5.25, -3.2, 8.35), (3.2, -2.8, 7.5), (2.0, -1.8, 6.8)], segs=20), r=0.018) | mat("wire", color=(0.05, 0.05, 0.05), roughness=0.6) | group("wires/drop") | intent("seated")
+
+# ---------- TREES & GARDEN ----------
+trunk_left = tube(bezier([(-5.8, 1.5, 0.56), (-5.7, 1.6, 2.0), (-5.5, 1.45, 3.3)], segs=12), r=0.16) | mat("trunk", color=(0.38, 0.26, 0.16), roughness=0.9) | group("garden/tree_left") | intent("seated")
+branch_left1 = tube(bezier([(-5.5, 1.45, 3.3), (-6.1, 1.9, 4.0), (-6.5, 2.1, 4.5)], segs=8), r=0.07) | mat("trunk", color=(0.38, 0.26, 0.16), roughness=0.9) | group("garden/tree_left") | intent("seated")
+branch_left2 = tube(bezier([(-5.5, 1.45, 3.3), (-4.9, 1.1, 4.1), (-4.5, 0.9, 4.6)], segs=8), r=0.07) | mat("trunk", color=(0.38, 0.26, 0.16), roughness=0.9) | group("garden/tree_left") | intent("seated")
+canopy_left = [sphere(1.1, segs=16, rings=10) | move(-5.4, 1.5, 4.7), sphere(0.85, segs=14, rings=9) | move(-6.1, 1.9, 4.3), sphere(0.8, segs=14, rings=9) | move(-4.7, 1.1, 4.5), sphere(0.75, segs=14, rings=9) | move(-5.4, 1.5, 5.5), sphere(0.7, segs=14, rings=9) | move(-5.6, 1.3, 3.9)] | mat("leaf_dark", color=(0.20, 0.45, 0.18), roughness=0.9) | group("garden/tree_left") | intent("seated")
+canopy_left_light = [sphere(0.7, segs=12, rings=8) | move(-5.2, 1.8, 5.0), sphere(0.6, segs=12, rings=8) | move(-6.1, 1.2, 5.1)] | mat("leaf_light", color=(0.35, 0.62, 0.25), roughness=0.9) | group("garden/tree_left") | intent("seated")
+trunk_right = tube(bezier([(6.1, 3.9, 0.56), (6.0, 3.8, 1.8), (5.9, 3.9, 2.9)], segs=10), r=0.12) | mat("trunk", color=(0.38, 0.26, 0.16), roughness=0.9) | group("garden/tree_right") | intent("seated")
+canopy_right = [sphere(1.0, segs=14, rings=9) | move(5.9, 3.9, 3.7), sphere(0.75, segs=12, rings=8) | move(5.2, 4.3, 3.4), sphere(0.7, segs=12, rings=8) | move(6.5, 3.5, 3.5), sphere(0.65, segs=12, rings=8) | move(5.9, 3.9, 4.5)] | mat("leaf_dark", color=(0.22, 0.48, 0.20), roughness=0.9) | group("garden/tree_right") | intent("seated")
+shrub1 = [sphere(0.45, segs=12, rings=8) | move(-2.6, -2.1, 0.85), sphere(0.35, segs=12, rings=8) | move(-2.2, -2.15, 1.1), sphere(0.32, segs=12, rings=8) | move(-2.95, -2.05, 1.05)] | mat("leaf_shrub", color=(0.26, 0.52, 0.22), roughness=0.9) | group("garden/shrub") | intent("seated")
+shrub2 = [sphere(0.45, segs=12, rings=8) | move(-0.9, -2.1, 0.85), sphere(0.35, segs=12, rings=8) | move(-0.5, -2.15, 1.1), sphere(0.32, segs=12, rings=8) | move(-1.3, -2.05, 1.05)] | mat("leaf_shrub", color=(0.26, 0.52, 0.22), roughness=0.9) | group("garden/shrub") | intent("seated")
+_flower_pink = sphere(0.07, segs=8, rings=5) | mat("flower_pink", color=(0.95, 0.55, 0.7), roughness=0.6)
+flowers_pink = inst(_flower_pink, at=[(-2.6, -2.1, 1.3), (-2.2, -2.15, 1.45), (-2.95, -2.05, 1.35), (-0.9, -2.1, 1.3), (-0.5, -2.15, 1.45), (-1.3, -2.05, 1.35)], name="flowerPink")
+_flower_yellow = sphere(0.06, segs=8, rings=5) | mat("flower_yellow", color=(0.95, 0.82, 0.25), roughness=0.6)
+flowers_yellow = inst(_flower_yellow, at=[(-2.45, -2.25, 1.15), (-2.75, -1.95, 1.1), (-1.05, -2.25, 1.15), (-0.75, -1.95, 1.1)], name="flowerYellow")
+# potted plants by gate / door
+pot1 = cone(0.22, 0.16, 0.35, segs=12, z0=0.56) | move(1.0, -2.45, 0) | mat("pot", color=(0.55, 0.32, 0.2), roughness=0.85) | group("garden/pot") | intent("seated")
+pot1_plant = sphere(0.22, segs=10, rings=7) | move(1.0, -2.45, 1.05) | mat("leaf_light", color=(0.35, 0.62, 0.25), roughness=0.9) | group("garden/pot") | intent("seated")
+pot2 = cone(0.22, 0.16, 0.35, segs=12, z0=0.56) | move(3.55, -2.45, 0) | mat("pot", color=(0.55, 0.32, 0.2), roughness=0.85) | group("garden/pot") | intent("seated")
+pot2_plant = sphere(0.22, segs=10, rings=7) | move(3.55, -2.45, 1.05) | mat("leaf_light", color=(0.35, 0.62, 0.25), roughness=0.9) | group("garden/pot") | intent("seated")
+# grass tufts along curb / wall base
+_tuft = cone(0.07, 0.0, 0.2, segs=6, z0=0) | mat("grass_tuft", color=(0.32, 0.55, 0.22), roughness=0.95)
+tufts = inst(_tuft, at=[(-6.0, -3.55, 0.62), (-4.0, -3.55, 0.62), (-1.0, -3.55, 0.62), (1.5, -3.55, 0.62), (4.0, -3.55, 0.62), (-6.7, -1.0, 0.56), (-6.7, 1.5, 0.56), (6.7, 0.0, 0.56), (6.7, 2.5, 0.56)], name="tuft")

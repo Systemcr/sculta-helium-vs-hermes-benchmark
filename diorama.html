@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Japanese House Diorama — Sculta v0.5.1 Head-to-Head (Cloud Gemini vs. Local RTX 3090)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root { --bg:#0b111d; --panel:rgba(15,23,42,0.82); --border:rgba(148,163,184,0.22); --text:#f1f5f9; --muted:#94a3b8; --blue:#60a5fa; --rose:#f43f5e; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 20px; background:rgba(11,17,29,0.92); border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .brand { font-weight:800; font-size:15px; letter-spacing:-0.01em; }
+    .sub { font-size:12px; color:var(--muted); }
+    .nav { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .btn { background:rgba(30,41,59,0.85); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; transition:0.15s; }
+    .btn:hover { border-color:#60a5fa; background:rgba(51,65,85,0.9); }
+    .btn.active { background:#2563eb; border-color:#3b82f6; color:#fff; }
+    .stage-wrap { position:relative; flex:1; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px; min-height:66vh; }
+    .stage-wrap.single { grid-template-columns:1fr; }
+    .vp-box { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#87ceeb; min-height:540px; }
+    .vp-box canvas { width:100%; height:100%; display:block; }
+    .hud-top { position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:8px; }
+    .badge { background:rgba(255,255,255,0.88); color:#0f172a; backdrop-filter:blur(8px); padding:7px 12px; border-radius:10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,0.16); pointer-events:auto; }
+    .badge strong { display:block; font-size:13px; }
+    .badge span { font-size:11px; color:#475569; font-family:'JetBrains Mono',monospace; }
+    .score-tag { background:#0f172a; color:#fff; padding:5px 10px; border-radius:999px; font-weight:700; font-size:12px; font-family:'JetBrains Mono',monospace; box-shadow:0 4px 12px rgba(0,0,0,0.22); }
+    .hud-bottom { position:absolute; bottom:10px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font-size:11px; }
+    .dl-pill { background:rgba(15,23,42,0.82); color:#e2e8f0; padding:5px 10px; border-radius:8px; pointer-events:auto; display:flex; gap:10px; }
+    .dl-pill a { color:#93c5fd; text-decoration:none; font-weight:600; }
+    .controls-bar { display:flex; justify-content:center; align-items:center; gap:8px; padding:10px 16px; background:rgba(15,23,42,0.95); border-top:1px solid var(--border); flex-wrap:wrap; }
+    .sep { width:1px; height:20px; background:var(--border); margin:0 4px; }
+    .ref-strip { display:flex; align-items:center; gap:16px; padding:14px 20px; background:#0d1424; border-top:1px solid var(--border); flex-wrap:wrap; }
+    .ref-strip img { height:120px; border-radius:10px; border:1px solid var(--border); }
+    .ref-meta { flex:1; min-width:260px; font-size:13px; color:#cbd5e1; line-height:1.5; }
+    @media (max-width:960px) { .stage-wrap { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">🏡 HOUSE // 1989 — Sculta v0.5.1 Japanese House Diorama Head-to-Head</div>
+      <div class="sub">Pure Sculta v0.5.1 procedural geometry (<code>WT=ok NM=0 B=0</code>, <code>0</code> lint) rendered in stylized Three.js WebGL</div>
+    </div>
+    <div class="nav">
+      <a class="btn" href="index.html">← Back to 9-Task Benchmark</a>
+      <a class="btn" href="https://github.com/Systemcr/sculta-helium-vs-hermes-benchmark" target="_blank" rel="noopener">GitHub Repo ↗</a>
+    </div>
+  </header>
+
+  <main class="stage-wrap" id="stageWrap">
+    <section class="vp-box" id="boxCloud">
+      <canvas id="canvasCloud"></canvas>
+      <div class="hud-top">
+        <div class="badge">
+          <strong>Cloud Frontier · Gemini (Sculta v0.5.1)</strong>
+          <span id="metaCloud">Loading…</span>
+        </div>
+        <div class="score-tag" id="scoreCloud">—</div>
+      </div>
+      <div class="hud-bottom">
+        <div class="dl-pill" id="dlCloud"></div>
+      </div>
+    </section>
+
+    <section class="vp-box" id="boxHermes">
+      <canvas id="canvasHermes"></canvas>
+      <div class="hud-top">
+        <div class="badge">
+          <strong>Local RTX 3090 · Hermes + UD-IQ4_XS (-p sculta-3d)</strong>
+          <span id="metaHermes">Loading…</span>
+        </div>
+        <div class="score-tag" id="scoreHermes">—</div>
+      </div>
+      <div class="hud-bottom">
+        <div class="dl-pill" id="dlHermes"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls-bar">
+    <button class="btn active" data-cam="hero" type="button">Hero 3/4</button>
+    <button class="btn" data-cam="front" type="button">Front</button>
+    <button class="btn" data-cam="back" type="button">Back</button>
+    <button class="btn" data-cam="top" type="button">Top</button>
+    <button class="btn" data-cam="iso" type="button">Iso</button>
+    <span class="sep"></span>
+    <button class="btn active" data-light="sunny" type="button">☀ Sunny Day</button>
+    <button class="btn" data-light="golden" type="button">🌇 Golden Hour</button>
+    <button class="btn" data-light="night" type="button">🌙 Night</button>
+    <span class="sep"></span>
+    <button class="btn active" id="btnSync" type="button">🔗 Sync Cameras</button>
+    <button class="btn" id="btnRotate" type="button">↻ Auto-Rotate</button>
+    <button class="btn" id="btnWire" type="button">▦ Wireframe</button>
+    <button class="btn" id="btnSolo" type="button">⤢ Solo Cloud / Split</button>
+  </div>
+
+  <section class="ref-strip">
+    <img src="assets/reference/house_diorama_reference.jpg" alt="Japanese House Reference Image" />
+    <div class="ref-meta" id="refMeta">Loading comparison summary…</div>
+  </section>
+
+  <script type="module" src="assets/diorama.js"></script>
+</body>
+</html>

@@ -40,3 +40,16 @@ All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** in both Raw Baselin
 | :---: | :---: |
 | ![UD-IQ4_XS Raw Task 9 Side](assets/renders/turbo_iq4xs_raw_task_9_profile.png) | ![UD-IQ4_XS Tuned Task 9 Side](assets/renders/turbo_iq4xs_tuned_task_9_profile.png) |
 | [3D GLB](assets/models/turbo_iq4xs_raw_task_9.glb) · [3D Print .3MF](assets/printable/turbo_iq4xs_raw_task_9.3mf) · [Script](scripts/turbo_iq4xs_raw/task_9.sculta) | [3D GLB](assets/models/turbo_iq4xs_tuned_task_9.glb) · [3D Print .3MF](assets/printable/turbo_iq4xs_tuned_task_9.3mf) · [Script](scripts/turbo_iq4xs_tuned/task_9.sculta) |
+
+
+---
+
+## Bonus Architectural Challenge — Japanese 2-Story House Diorama (`HOUSE // 1989`)
+
+> **Launch the Stylized Three.js House Diorama Viewer (Sky Dome + Clouds + Shadows + Sunny / Golden Hour / Night):**  
+> 👉 **[https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html)**
+
+| Cloud Gemini (`99/100`, `10.8 min`, `98` parts + `730` instanced) | Local RTX 3090 Hermes + `UD-IQ4_XS` (`90/100`, `13.95 min`, `105` parts, $0.00) |
+| :---: | :---: |
+| ![Cloud House Diorama](assets/renders/diorama_cloud_iso.png) | ![Hermes House Diorama](assets/renders/diorama_hermes_iq4xs_iso.png) |
+| [3D GLB](assets/models/diorama_cloud.glb) · [3D Print .3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [3D Print .3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |
