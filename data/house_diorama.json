@@ -71,6 +71,30 @@
         "hero": "assets/renders/diorama_hermes_iq4xs_sp_high_hero.png",
         "quad": "assets/renders/diorama_hermes_iq4xs_sp_high_quad.png"
       }
+    },
+    "hermes_iq4xs_sp_xhigh": {
+      "label": "Local RTX 3090 \u00b7 Hermes + UD-IQ4_XS (superpowers \u00b7 xhigh)",
+      "short": "Hermes + UD-IQ4_XS (superpowers \u00b7 xhigh)",
+      "score": 87,
+      "eng_score_50": 50,
+      "visual_score_50": 37,
+      "wall_seconds": 1563.14,
+      "eval_ms": 9.38,
+      "part_count": 136,
+      "instances": 0,
+      "vertices": 4499,
+      "faces": 4676,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "api_calls": 60,
+      "visual_notes": "Best local 30B result (50/50 engineering, 136 watertight parts, 0 lint, 60 API calls): fixed the staggered concrete block wall, gray asphalt road + manhole/drain grate, attic vents, and front elevation proportions \u2014 but 3D depth still breaks on the 1st-floor roof (only covers front strip, leaving rear roof open) and trees stay icosphere blobs.",
+      "files": {
+        "glb": "assets/models/diorama_hermes_iq4xs_sp_xhigh.glb",
+        "threemf": "assets/printable/diorama_hermes_iq4xs_sp_xhigh.3mf",
+        "script": "scripts/diorama/hermes_iq4xs_sp_xhigh.sculta",
+        "hero": "assets/renders/diorama_hermes_iq4xs_sp_xhigh_hero.png",
+        "quad": "assets/renders/diorama_hermes_iq4xs_sp_xhigh_quad.png"
+      }
     }
   }
 }
