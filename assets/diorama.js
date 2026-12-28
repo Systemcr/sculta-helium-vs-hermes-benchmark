@@ -185,6 +185,17 @@ function setCamera(preset) {
 }
 
 async function loadModel(vp, url) {
+  if (vp.modelGroup) {
+    vp.scene.remove(vp.modelGroup);
+    vp.modelGroup.traverse(o => {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach(m => m && m.dispose());
+      }
+    });
+    vp.modelGroup = null;
+  }
   const gltf = await new Promise((res, rej) => loader.load(url, res, undefined, rej));
   const group = new THREE.Group();
   const root = gltf.scene;
@@ -192,6 +203,9 @@ async function loadModel(vp, url) {
     if (o.isMesh) {
       o.castShadow = true;
       o.receiveShadow = true;
+      if (o.material) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.wireframe = wireframeOn; });
+      }
     }
   });
   group.add(root);
@@ -232,27 +246,48 @@ async function init() {
   createDioramaViewport('cloud', 'canvasCloud');
   createDioramaViewport('hermes_iq4xs', 'canvasHermes');
 
-  const c = data.arms.cloud;
-  const h = data.arms.hermes_iq4xs;
-  document.getElementById('scoreCloud').textContent = `${c.score}/100 · ${c.wall_seconds}s`;
-  document.getElementById('metaCloud').textContent = `${c.part_count} parts · WT=ok · 0 lint · ${c.eval_ms} ms eval`;
-  document.getElementById('dlCloud').innerHTML = `<a href="${c.files.glb}" download>.glb ↓</a><a href="${c.files.threemf}" download>.3mf ↓</a><a href="${c.files.script}" download>.sculta ↓</a>`;
+  const armOrder = ['cloud', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high', 'hermes_iq4xs'].filter(k => Boolean(data.arms[k]));
+  const armTitle = k => data.arms[k].short || data.arms[k].label || (k === 'cloud' ? 'Cloud Frontier · Gemini' : 'Local 3090 · Hermes + UD-IQ4_XS (-p sculta-3d)');
 
-  document.getElementById('scoreHermes').textContent = `${h.score}/100 · ${h.wall_seconds}s`;
-  document.getElementById('metaHermes').textContent = `${h.part_count} parts · WT=ok · 0 lint · ${h.eval_ms} ms eval · $0.00`;
-  document.getElementById('dlHermes').innerHTML = `<a href="${h.files.glb}" download>.glb ↓</a><a href="${h.files.threemf}" download>.3mf ↓</a><a href="${h.files.script}" download>.sculta ↓</a>`;
+  const selL = document.getElementById('selLeft');
+  const selR = document.getElementById('selRight');
+  const opts = armOrder.map(k => `<option value="${k}">${armTitle(k)} (${data.arms[k].score}/100)</option>`).join('');
+  selL.innerHTML = opts;
+  selR.innerHTML = opts;
+  selL.value = 'cloud';
+  selR.value = armOrder.includes('hermes_iq4xs_sp_xhigh') ? 'hermes_iq4xs_sp_xhigh' : (armOrder.includes('hermes_iq4xs_sp_high') ? 'hermes_iq4xs_sp_high' : 'hermes_iq4xs');
 
-  document.getElementById('refMeta').innerHTML = `
-    <strong>Verdict — Yes, Sculta v0.5.1 can genuinely replicate this Japanese house diorama!</strong><br/>
-    <b>Cloud Gemini (${c.score}/100, ${c.wall_seconds}s):</b> ${c.visual_notes}<br/>
-    <b>Local RTX 3090 Hermes + UD-IQ4_XS (${h.score}/100, ${h.wall_seconds}s, $0.00):</b> ${h.visual_notes}
-  `;
+  async function applySide(vpKey, armKey, scoreId, metaId, dlId) {
+    const a = data.arms[armKey];
+    document.getElementById(scoreId).textContent = `${a.score}/100 · ${a.wall_seconds}s`;
+    document.getElementById(metaId).textContent = `${a.part_count} parts · WT=ok · ${a.lint_warnings || 0} lint · ${a.eval_ms} ms eval${armKey === 'cloud' ? '' : ' · $0.00'}`;
+    document.getElementById(dlId).innerHTML = `<a href="${a.files.glb}" download>.glb ↓</a>${a.files.threemf ? `<a href="${a.files.threemf}" download>.3mf ↓</a>` : ''}<a href="${a.files.script}" download>.sculta ↓</a>`;
+    await loadModel(vps[vpKey], a.files.glb);
+  }
 
+  function updateSummary() {
+    document.getElementById('refMeta').innerHTML = `
+      <strong>Sculta v0.5.1 Japanese House Diorama — Cloud vs. Local 3090 (including Superpowers ablation):</strong><br/>
+      ${armOrder.map(k => {
+        const a = data.arms[k];
+        return `<b>${armTitle(k)} (${a.score}/100, ${a.wall_seconds}s):</b> ${a.visual_notes}`;
+      }).join('<br/>')}
+    `;
+  }
+
+  updateSummary();
   await Promise.all([
-    loadModel(vps.cloud, c.files.glb),
-    loadModel(vps.hermes_iq4xs, h.files.glb),
+    applySide('cloud', selL.value, 'scoreCloud', 'metaCloud', 'dlCloud'),
+    applySide('hermes_iq4xs', selR.value, 'scoreHermes', 'metaHermes', 'dlHermes'),
   ]);
   setCamera('hero');
+
+  selL.addEventListener('change', async () => {
+    await applySide('cloud', selL.value, 'scoreCloud', 'metaCloud', 'dlCloud');
+  });
+  selR.addEventListener('change', async () => {
+    await applySide('hermes_iq4xs', selR.value, 'scoreHermes', 'metaHermes', 'dlHermes');
+  });
 
   document.querySelectorAll('[data-cam]').forEach(btn => {
     btn.addEventListener('click', () => {

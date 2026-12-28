@@ -47,6 +47,30 @@
         "blueprint": "assets/blueprints/diorama_hermes_iq4xs.svg",
         "script": "scripts/diorama/hermes_iq4xs.sculta"
       }
+    },
+    "hermes_iq4xs_sp_high": {
+      "label": "Local RTX 3090 \u00b7 Hermes + UD-IQ4_XS (superpowers \u00b7 high)",
+      "short": "Hermes + UD-IQ4_XS (superpowers \u00b7 high)",
+      "score": 81,
+      "eng_score_50": 47,
+      "visual_score_50": 34,
+      "wall_seconds": 1158.23,
+      "eval_ms": 12.97,
+      "part_count": 106,
+      "instances": 0,
+      "vertices": 5800,
+      "faces": 7158,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "api_calls": 58,
+      "visual_notes": "Superpowers (/verification-before-completion) + high effort upgraded house gable proportions, amado shutter, door/awning, flowering bushes, streetlight & service drops \u2014 but front/side perimeter walls missed middle block courses (floating coping rail), road strip turned green, and trees remain 3-sphere blobs.",
+      "files": {
+        "glb": "assets/models/diorama_hermes_iq4xs_sp_high.glb",
+        "threemf": "assets/printable/diorama_hermes_iq4xs_sp_high.3mf",
+        "script": "scripts/diorama/hermes_iq4xs_sp_high.sculta",
+        "hero": "assets/renders/diorama_hermes_iq4xs_sp_high_hero.png",
+        "quad": "assets/renders/diorama_hermes_iq4xs_sp_high_quad.png"
+      }
     }
   }
 }

@@ -31,9 +31,10 @@
     .vp-box { position:relative; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#87ceeb; min-height:540px; }
     .vp-box canvas { width:100%; height:100%; display:block; }
     .hud-top { position:absolute; top:12px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; gap:8px; }
-    .badge { background:rgba(255,255,255,0.88); color:#0f172a; backdrop-filter:blur(8px); padding:7px 12px; border-radius:10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,0.16); pointer-events:auto; }
+    .badge { background:rgba(255,255,255,0.90); color:#0f172a; backdrop-filter:blur(8px); padding:7px 12px; border-radius:10px; font-size:12px; box-shadow:0 4px 16px rgba(0,0,0,0.16); pointer-events:auto; }
     .badge strong { display:block; font-size:13px; }
     .badge span { font-size:11px; color:#475569; font-family:'JetBrains Mono',monospace; }
+    .arm-sel { background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:7px; padding:4px 8px; font-size:12px; font-weight:600; font-family:inherit; cursor:pointer; margin-bottom:4px; max-width:340px; }
     .score-tag { background:#0f172a; color:#fff; padding:5px 10px; border-radius:999px; font-weight:700; font-size:12px; font-family:'JetBrains Mono',monospace; box-shadow:0 4px 12px rgba(0,0,0,0.22); }
     .hud-bottom { position:absolute; bottom:10px; left:12px; right:12px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font-size:11px; }
     .dl-pill { background:rgba(15,23,42,0.82); color:#e2e8f0; padding:5px 10px; border-radius:8px; pointer-events:auto; display:flex; gap:10px; }
@@ -63,7 +64,7 @@
       <canvas id="canvasCloud"></canvas>
       <div class="hud-top">
         <div class="badge">
-          <strong>Cloud Frontier · Gemini (Sculta v0.5.1)</strong>
+          <select id="selLeft" class="arm-sel" aria-label="Left diorama arm"></select>
           <span id="metaCloud">Loading…</span>
         </div>
         <div class="score-tag" id="scoreCloud">—</div>
@@ -77,7 +78,7 @@
       <canvas id="canvasHermes"></canvas>
       <div class="hud-top">
         <div class="badge">
-          <strong>Local RTX 3090 · Hermes + UD-IQ4_XS (-p sculta-3d)</strong>
+          <select id="selRight" class="arm-sel" aria-label="Right diorama arm"></select>
           <span id="metaHermes">Loading…</span>
         </div>
         <div class="score-tag" id="scoreHermes">—</div>
