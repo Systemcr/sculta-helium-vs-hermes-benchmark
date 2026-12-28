@@ -12,8 +12,8 @@
         "cost_note": "Cloud API"
       },
       "hermes": {
-        "label": "Hermes Agent (Muse-Glimmer-1.5-30B)",
-        "runtime": "Local Headless RTX 3090 24 GB Server (OpenAI-compatible HTTP endpoint, custom:basement-glimmer, Q4_K, 1M context)",
+        "label": "Hermes Agent \u00b7 Muse-Glimmer-1.5-30B (UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3)",
+        "runtime": "Local Headless RTX 3090 24 GB (glimmer-turbo-win v0.7.3, Unsloth UD-Q4_K_XL + mrfakename abliteration-lora, mmproj-Q8_0 VRAM-swap, 1M ctx)",
         "model": "muse-glimmer-1.5-30b",
         "cost_note": "$0.00 local inference"
       }
@@ -8304,15 +8304,15 @@
       "color": "#2dd4bf"
     },
     "hermes_tuned": {
-      "label": "Muse-Glimmer-1.5-30B (Q4_K, 1M ctx) \u00b7 Tuned sculta-3d",
-      "short": "Q4_K Tuned (Prev)",
-      "engine": "Previous Q4_K (1M ctx) \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B (UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3) \u00b7 Tuned sculta-3d",
+      "short": "UD-Q4_K_XL + LoRA Tuned (v0.7.3)",
+      "engine": "glimmer-turbo-win v0.7.3 \u00b7 UD-Q4_K_XL + abliteration-lora \u00b7 Q8_0 VRAM-swap \u00b7 1M ctx \u00b7 RTX 3090",
       "color": "#a78bfa"
     },
     "hermes": {
-      "label": "Muse-Glimmer-1.5-30B (Q4_K, 1M ctx) \u00b7 Raw Baseline",
-      "short": "Q4_K Raw (Prev)",
-      "engine": "Previous Q4_K (1M ctx) \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B (UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3) \u00b7 Raw Baseline",
+      "short": "UD-Q4_K_XL + LoRA Raw (v0.7.3)",
+      "engine": "glimmer-turbo-win v0.7.3 \u00b7 UD-Q4_K_XL + abliteration-lora \u00b7 Q8_0 VRAM-swap \u00b7 1M ctx \u00b7 RTX 3090",
       "color": "#fbbf24"
     }
   }

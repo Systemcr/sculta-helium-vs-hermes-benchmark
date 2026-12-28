@@ -14,9 +14,9 @@
 - **Cloud Frontier:** **Gemini Helium (High)** via isolated Antigravity subagents
 - **Local RTX 3090 (Latest):** **Hermes Agent** on **`Muse-Glimmer-1.5-30B (UD-Q5_K_M + glimmer-turbo v0.8.1)`** (`19.18 GB`, `262K` ctx, `q4_1/q8_0 SWA KV`, **speculative decoding · `149.1 tok/s` avg / `195.4 tok/s` peak**) — **$0.00 API cost**
 - **Local RTX 3090 (Prior Q5_K_L):** **Hermes Agent** on **`Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1)`** (`19.76 GB`, `262K` ctx) — **$0.00 API cost**
-- **Local RTX 3090 (Baseline Q4_K):** **Hermes Agent** on **`Muse-Glimmer-1.5-30B (Q4_K, 1M ctx)`** (`15.67 GB`) — **$0.00 API cost**
+- **Local RTX 3090 (Baseline 4-bit):** **Hermes Agent** on **`Muse-Glimmer-1.5-30B (UD-Q4_K_XL + abliteration-lora + glimmer-turbo-win v0.7.3)`** (`15.69 GB` Unsloth GGUF, `mrfakename` `abliteration-lora.gguf`, `mmproj-Q8_0` VRAM-swap, `1M` ctx) — **$0.00 API cost**
 
-| Tier | Gemini Helium (High) | **`UD-Q5_K_M + glimmer-turbo v0.8.1`** (Speculative · `149.1 tok/s`) | `UD-Q5_K_L + glimmer-turbo v0.8.1` | Prev `Q4_K` (1M ctx) |
+| Tier | Gemini Helium (High) | **`UD-Q5_K_M + glimmer-turbo v0.8.1`** (Speculative · `149.1 tok/s`) | `UD-Q5_K_L + glimmer-turbo v0.8.1` | `UD-Q4_K_XL + abliteration-lora` (`v0.7.3` · 1M) |
 |---|---:|---:|---:|---:|
 | **Tier 1 — Core CAD (Tasks 1–4)** | **100.0** (`4/4`) | 96.25 (`4/4` · T4 in **`70.2s`**!) | **98.75** (`4/4` · T3 `100`) | 96.25 (`4/4`) |
 | **Tier 2 — Mechanisms & Hero Assets (Tasks 5–8)** | **100.0** (`4/4`) | **100.0 Raw** (`4/4` PERFECT!) · 98.25 Tuned | 98.25 Raw & Tuned (`4/4`) | 82.00 Raw → **100.0** Tuned |
@@ -28,7 +28,7 @@
 
 ## Head-to-Head Breakdown Across All 9 Tasks
 
-| Tier | Task | Helium | `UD-Q5_K_M` Raw / Tuned (Speculative) | `UD-Q5_K_L` Raw / Tuned | Prev `Q4_K` Raw / Tuned | `UD-Q5_K_M` Speed |
+| Tier | Task | Helium | `UD-Q5_K_M` Raw / Tuned (Speculative) | `UD-Q5_K_L` Raw / Tuned | `UD-Q4_K_XL + LoRA` (`v0.7.3`) Raw / Tuned | `UD-Q5_K_M` Speed |
 |---|---|---:|---:|---:|---:|---:|
 | T1 | **1. 4-Bolt Flange** | **100** | **100** | **100** | **100** | `203.5s` · `156.9 tok/s` |
 | T1 | **2. Electronics Enclosure** | **100** | **95** | **95** | **95** | `270.9s` · `143.5 tok/s` |

@@ -335,7 +335,7 @@ function renderKPIs() {
       <div class="kpi-sub">T3: <b>100</b> (0 mm SDF bulge) · T8 Raw: <b>93</b> · T9 Tuned: <b>84</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Prev Q4_K (1M ctx) Baseline vs. Tuned</div>
+      <div class="kpi-label">UD-Q4_K_XL + abliteration-lora (v0.7.3 · 1M)</div>
       <div class="kpi-val" style="color:#a78bfa">${sAll.hermes_avg_score} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${ab.overall_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Tuned</span></div>
       <div class="kpi-sub">T8 Raw: 28 FAIL → Tuned <b>100</b> · T9 Tuned: <b>85</b></div>
     </div>
@@ -419,7 +419,7 @@ function renderTaskCards() {
       ? `<img class="zoomable" src="${tqBest.files.blueprint}" data-zoom-title="Task ${t.id} — UD-Q5_K_M SVG Blueprint" alt="UD-Q5_K_M Blueprint" loading="lazy" />`
       : `<div style="padding:40px 20px;text-align:center;color:var(--muted)">No SVG blueprint exported.</div>`;
 
-    const deltaBadge = `UD-Q5_K_M Raw: <b>${q5mr.score}</b>${q5mt ? ` / Tuned: <b>${q5mt.score}</b>` : ''} (${q5mr.telemetry.decode_tps || '—'} tok/s) · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · Prev Q4_K: <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
+    const deltaBadge = `UD-Q5_K_M Raw: <b>${q5mr.score}</b>${q5mt ? ` / Tuned: <b>${q5mt.score}</b>` : ''} (${q5mr.telemetry.decode_tps || '—'} tok/s) · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · UD-Q4_K_XL + LoRA (v0.7.3): <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
 
     return `
       <article class="task-card" data-card-task="${t.id}">
