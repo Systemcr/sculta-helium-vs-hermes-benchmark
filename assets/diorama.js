@@ -11,7 +11,7 @@ let wireframeOn = false;
 let isSyncing = false;
 let soloMode = false;
 
-const ARM_KEYS = ['cloud', 'qwen4_35b', 'hermes_iq4xs'];
+const PREFERRED_ARM_ORDER = ['cloud', 'qwen4_35b', 'hermes_iq4xs', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high'];
 const loader = new GLTFLoader();
 const vps = {};
 
@@ -221,23 +221,29 @@ async function init() {
   createDioramaViewport('left', 'canvasCloud');
   createDioramaViewport('right', 'canvasHermes');
 
-  const optsHtml = ARM_KEYS.filter(k => DATA.arms[k]).map(k => `<option value="${k}">${DATA.arms[k].short} (${DATA.arms[k].score}/100)</option>`).join('');
+  const allKeys = [
+    ...PREFERRED_ARM_ORDER.filter(k => DATA.arms[k]),
+    ...Object.keys(DATA.arms).filter(k => !PREFERRED_ARM_ORDER.includes(k)),
+  ];
+  const optsHtml = allKeys.map(k => `<option value="${k}">${DATA.arms[k].short || DATA.arms[k].label} (${DATA.arms[k].score}/100)</option>`).join('');
   const selL = document.getElementById('selLeft');
   const selR = document.getElementById('selRight');
   selL.innerHTML = optsHtml; selR.innerHTML = optsHtml;
-  selL.value = leftKey; selR.value = rightKey;
+  selL.value = allKeys.includes(leftKey) ? leftKey : allKeys[0];
+  selR.value = allKeys.includes(rightKey) ? rightKey : (allKeys[1] || allKeys[0]);
 
   selL.addEventListener('change', async e => { leftKey = e.target.value; await loadSlot('left', leftKey); });
   selR.addEventListener('change', async e => { rightKey = e.target.value; await loadSlot('right', rightKey); });
 
-  const c = DATA.arms.cloud;
-  const q = DATA.arms.qwen4_35b;
-  const h = DATA.arms.hermes_iq4xs;
+  const summaryRows = allKeys.map((k, idx) => {
+    const a = DATA.arms[k];
+    const tps = a.decode_avg_tps ? ` · ${a.decode_avg_tps} tok/s` : '';
+    const cost = k === 'cloud' ? '' : ' · $0.00';
+    return `<b>${idx + 1}. ${a.short || a.label} (${a.score}/100 · ${a.wall_seconds}s${tps}${cost}):</b> ${a.visual_notes || ''}`;
+  }).join('<br/>');
   document.getElementById('refMeta').innerHTML = `
-    <strong>3-Way Sculta v0.5.1 Japanese House Diorama Showdown (100% Watertight, 0 Lint Warnings):</strong><br/>
-    <b>1. Cloud Gemini (${c.score}/100 · ${c.wall_seconds}s):</b> ${c.visual_notes}<br/>
-    <b>2. Local 3090 · Qwen4-35B-A3B UD3.5 Q6_K_XL + Superpowers (${q.score}/100 · ${q.wall_seconds}s · ${q.decode_avg_tps} tok/s · $0.00):</b> ${q.visual_notes}<br/>
-    <b>3. Local 3090 · Muse-Glimmer UD-IQ4_XS (${h.score}/100 · ${h.wall_seconds}s · $0.00):</b> ${h.visual_notes}
+    <strong>${allKeys.length}-Way Sculta v0.5.1 Japanese House Diorama Showdown (100% Watertight, 0 Lint Warnings):</strong><br/>
+    ${summaryRows}
   `;
 
   await Promise.all([loadSlot('left', leftKey), loadSlot('right', rightKey)]);
