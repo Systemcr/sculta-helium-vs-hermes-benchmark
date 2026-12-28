@@ -1,0 +1,36 @@
+units("mm")
+
+# Housing: 84x40x8 base flange (Z 0..8) + 60x40x44 pedestal (Z 0..44)
+housing = box(84, 40, 8, z0=0)
+  | add(box(60, 40, 44, z0=0))
+
+# Horizontal bearing bore along Y: radius 11, centered X=0, Z=24.
+# Cutter length 48 protrudes past both Y faces (+/-20) to avoid grazing caps.
+_bore = cyl(11, 48) | rot(90, 0, 0) | move(0, 0, 24)
+housing = housing | cut(_bore)
+
+# Two vertical mounting holes, radius 3, at X = +/-36, Y = 0, through the 8 mm flange.
+# Cutters are 12 mm tall centered on Z=0, so they protrude above and below the flange.
+_hole_p = cyl(3, 12) | move(36, 0, 0)
+_hole_m = cyl(3, 12) | move(-36, 0, 0)
+housing = housing | cut(_hole_p) | cut(_hole_m)
+housing = housing | mat("dark_anodized_aluminum", color=(0.25, 0.28, 0.33), metallic=0.85, roughness=0.35)
+
+# Shaft: coaxial stepped shaft along Y, centered X=0, Z=24.
+# Journal: radius 10, Y -32..+32 (cyl centered, rotated to Y axis, shifted to Z=24).
+_journal = cyl(10, 64) | rot(90, 0, 0) | move(0, 0, 24)
+# Shoulder collar: radius 14, length 8, Y +21..+29 (1.0 mm gap from housing +Y face at +20).
+_collar = cyl(14, 8) | rot(90, 0, 0) | move(0, 25, 24)
+shaft = _journal | add(_collar)
+shaft = shaft | mat("polished_brass", color=(0.85, 0.65, 0.30), metallic=0.9, roughness=0.15)
+
+# Spatial contracts: housing and shaft must not intersect, with >= 0.9 mm clearance
+# (radial bore/journal clearance is 1.0 mm; collar-to-face axial gap is 1.0 mm).
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be >= 0.9 mm"
+assert clearance(housing, shaft) > 0, "housing and shaft must not intersect"
+assert size_x(housing) == 84, "housing X size must be 84 mm"
+assert size_y(housing) == 40, "housing Y size must be 40 mm"
+assert size_z(housing) == 44, "housing Z size must be 44 mm"
+assert size_x(shaft) == 28, "shaft X size must be collar diameter 28 mm"
+assert size_y(shaft) == 64, "shaft Y size must be journal length 64 mm"
+assert size_z(shaft) == 28, "shaft Z size must be collar diameter 28 mm"

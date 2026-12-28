@@ -4,14 +4,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let DATA = null;
-let currentTaskId = 9; // Default to Tier-3 Blind Image-to-3D Hot-Rod showstopper!
+let currentTaskId = 8; // Default to Task 8 (Studio Condenser Mic — dramatic UD-Q5_K_L Raw pass vs Q4_K fail!)
 let activeTierFilter = 'all';
-let compareMode = 'he_vs_tuned'; // 'he_vs_tuned' | 'base_vs_tuned' | 'he_vs_base'
+let activePreset = 'he_vs_turbo'; // 'he_vs_turbo' | 'turbo_vs_q4' | 'turbo_raw_vs_tuned' | 'custom'
+let leftArmKey = 'helium';
+let rightArmKey = 'turbo_q5_raw';
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
+
+const ARM_ORDER = ['helium', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
@@ -20,6 +24,35 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+}
+
+function armLabel(key) {
+  return DATA?.arms_meta?.[key]?.short || key;
+}
+
+function armFullLabel(key) {
+  return DATA?.arms_meta?.[key]?.label || key;
+}
+
+function getAvailableArms(task) {
+  return ARM_ORDER.filter(k => Boolean(task.arms[k]));
+}
+
+function resolvePresetArms(task, preset) {
+  const hasTurboTuned = Boolean(task.arms.turbo_q5_tuned);
+  const hasQ4Tuned = Boolean(task.arms.hermes_tuned);
+  if (preset === 'turbo_vs_q4') {
+    return [
+      hasTurboTuned ? 'turbo_q5_tuned' : 'turbo_q5_raw',
+      hasQ4Tuned ? 'hermes_tuned' : 'hermes',
+    ];
+  }
+  if (preset === 'turbo_raw_vs_tuned') {
+    if (hasTurboTuned) return ['turbo_q5_raw', 'turbo_q5_tuned'];
+    return ['turbo_q5_raw', 'hermes'];
+  }
+  // Default: he_vs_turbo
+  return ['helium', hasTurboTuned ? 'turbo_q5_tuned' : 'turbo_q5_raw'];
 }
 
 function createViewport(key, canvasId) {
@@ -160,6 +193,26 @@ function renderPartChips(containerId, root) {
   });
 }
 
+function populateArmSelects(task) {
+  const avail = getAvailableArms(task);
+  if (activePreset !== 'custom') {
+    const [l, r] = resolvePresetArms(task, activePreset);
+    leftArmKey = avail.includes(l) ? l : avail[0];
+    rightArmKey = avail.includes(r) ? r : (avail[1] || avail[0]);
+  } else {
+    if (!avail.includes(leftArmKey)) leftArmKey = avail[0];
+    if (!avail.includes(rightArmKey)) rightArmKey = avail[1] || avail[0];
+  }
+
+  const selL = document.getElementById('selectLeftArm');
+  const selR = document.getElementById('selectRightArm');
+  const optsHtml = avail.map(k => `<option value="${k}">${esc(armLabel(k))} (${task.arms[k].score}/100)</option>`).join('');
+  selL.innerHTML = optsHtml;
+  selR.innerHTML = optsHtml;
+  selL.value = leftArmKey;
+  selR.value = rightArmKey;
+}
+
 async function loadArenaTask(taskId) {
   currentTaskId = taskId;
   const task = DATA.tasks.find(t => t.id === taskId);
@@ -188,26 +241,13 @@ async function loadArenaTask(taskId) {
     refBanner.style.display = 'none';
   }
 
-  const hasTuned = Boolean(task.arms.hermes_tuned);
-  const cmBar = document.getElementById('compareModeBar');
-  if (cmBar) cmBar.style.display = hasTuned ? 'flex' : 'none';
+  populateArmSelects(task);
 
-  let leftArm = task.arms.helium;
-  let rightArm = hasTuned && compareMode !== 'he_vs_base' ? task.arms.hermes_tuned : task.arms.hermes;
-  let leftLabel = 'Gemini Helium (High)';
-  let rightLabel = hasTuned && compareMode !== 'he_vs_base'
-    ? 'Hermes Tuned (sculta-3d MCP + Skills · 3090)'
-    : 'Hermes Baseline (Raw CLI · 3090)';
+  const leftArm = task.arms[leftArmKey];
+  const rightArm = task.arms[rightArmKey];
 
-  if (hasTuned && compareMode === 'base_vs_tuned') {
-    leftArm = task.arms.hermes;
-    rightArm = task.arms.hermes_tuned;
-    leftLabel = 'Hermes Baseline (Raw CLI · Before)';
-    rightLabel = 'Hermes Tuned (sculta-3d MCP + Skills · After)';
-  }
-
-  document.getElementById('vpTitleLeft').textContent = leftLabel;
-  document.getElementById('vpTitleRight').textContent = rightLabel;
+  document.getElementById('vpTitleLeft').textContent = 'Left:';
+  document.getElementById('vpTitleRight').textContent = 'Right:';
   document.getElementById('vpScoreHelium').textContent = `${leftArm.score}/100 · ${leftArm.telemetry.wall_seconds}s`;
   document.getElementById('vpScoreHermes').textContent = `${rightArm.score}/100 · ${rightArm.telemetry.wall_seconds}s`;
 
@@ -260,8 +300,9 @@ async function loadArenaTask(taskId) {
 
     const a = item.arm;
     const dl3mf = a.files.threemf ? ` · <a href="${a.files.threemf}" download style="color:var(--hermes)">.3mf (3D Print) ↓</a>` : '';
+    const noteHtml = a.glb_note ? ` · <span style="color:#fbbf24" title="${esc(a.glb_note)}">⚠ eval-only GLB</span>` : '';
     document.getElementById(item.statsId).innerHTML = `
-      <div>Parts: <b>${a.part_count}</b> · V: <b>${a.vertices.toLocaleString()}</b> · F: <b>${a.faces.toLocaleString()}</b> · <b>WT=ok NM=0</b></div>
+      <div>Parts: <b>${a.part_count}</b> · V: <b>${a.vertices.toLocaleString()}</b> · F: <b>${a.faces.toLocaleString()}</b> · <b>WT=ok NM=0</b>${noteHtml}</div>
       <div><a href="${a.files.glb}" download>.glb ↓</a>${dl3mf}</div>
     `;
   }
@@ -277,30 +318,28 @@ async function loadArenaTask(taskId) {
 
 function renderKPIs() {
   const sAll = DATA.summary.all;
-  const sT1 = DATA.summary.tier1;
-  const sT2 = DATA.summary.tier2;
-  const sT3 = DATA.summary.tier3;
+  const tq = DATA.summary.turbo_q5;
   const ab = DATA.summary.ablation;
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Gemini Helium (High) · Overall</div>
+      <div class="kpi-label">Gemini Helium (High) · Cloud</div>
       <div class="kpi-val" style="color:var(--helium)">${sAll.helium_avg_score} / 100</div>
-      <div class="kpi-sub"><b>${sAll.helium_pass}/9</b> strict pass (T1: ${sT1.helium_avg_score} · T2: ${sT2.helium_avg_score} · T3: ${sT3.helium_avg_score})</div>
+      <div class="kpi-sub"><b>9/9</b> strict pass · T1–T8: <b>100</b> · T9: <b>99</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Hermes Tuned (sculta-3d · 3090)</div>
-      <div class="kpi-val" style="color:var(--hermes)">${ab ? ab.overall_9_task_tuned_avg : sAll.hermes_avg_score} / 100</div>
-      <div class="kpi-sub"><b>9/9</b> strict pass (up from 8/9 · ${sAll.hermes_avg_score} baseline) · <b>$0.00</b></div>
+      <div class="kpi-label">UD-Q5_K_L + glimmer-turbo v0.8.1 (Tuned)</div>
+      <div class="kpi-val" style="color:#34d399">${tq.effective_9_task_tuned_avg} / 100</div>
+      <div class="kpi-sub"><b>9/9</b> pass · <b>${tq.raw_all_avg}</b> Raw avg (up from <b>${sAll.hermes_avg_score}</b> Q4_K Raw) · <b>$0.00</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">sculta-3d Profile Uplift (T8 &amp; T9)</div>
-      <div class="kpi-val">+72 <span style="font-size:14px;color:var(--muted)">T8</span> · +7 <span style="font-size:14px;color:var(--muted)">T9</span></div>
-      <div class="kpi-sub">T8: 28→<b>100</b> (15 parts) · T9: 78→<b>85</b> (31% faster, 10-spoke wheels, 4×2 pipes)</div>
+      <div class="kpi-label">UD-Q5_K_L Raw Breakthrough (T3 &amp; T8)</div>
+      <div class="kpi-val">+10 <span style="font-size:14px;color:var(--muted)">T3</span> · +65 <span style="font-size:14px;color:var(--muted)">T8</span></div>
+      <div class="kpi-sub">T3: 90→<b>100</b> (0 mm SDF bulge) · T8 Raw: 28 FAIL→<b>93 PASS</b> (14 parts)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Local RTX 3090 KV Prefix Cache</div>
-      <div class="kpi-val">95.4–97.0%</div>
-      <div class="kpi-sub">Tuned T8: 97.0% cache (-36% out tok) · Tuned T9: 93.5% cache (739s vs 1080s)</div>
+      <div class="kpi-label">Yesterday Q4_K (1M ctx) Baseline vs. Tuned</div>
+      <div class="kpi-val" style="color:#a78bfa">${ab.overall_9_task_tuned_avg} / 100</div>
+      <div class="kpi-sub">Tuned <b>9/9</b> pass (vs. ${sAll.hermes_avg_score} Raw · 8/9) · T9 Tuned: <b>85</b> vs. Q5 Tuned <b>84</b></div>
     </div>
   `;
 }
@@ -310,30 +349,36 @@ function getFilteredTasks() {
   return DATA.tasks.filter(t => String(t.tier) === activeTierFilter);
 }
 
+function scorePill(arm) {
+  if (!arm) return '<span style="color:var(--muted)">—</span>';
+  const cls = arm.score === 100 ? 'score-100' : (arm.score >= 80 ? 'score-90' : 'score-fail');
+  return `<span class="score-pill ${cls}">${arm.score}/100</span>`;
+}
+
 function renderSummaryTable() {
   const tbody = document.querySelector('#summaryTable tbody');
   tbody.innerHTML = getFilteredTasks().map(t => {
     const he = t.arms.helium;
-    const hm = t.arms.hermes;
-    const ht = hm.telemetry;
-    const cachePct = ht.input_tokens ? ((100 * ht.cache_read_tokens) / ht.input_tokens).toFixed(1) : '0.0';
+    const tqr = t.arms.turbo_q5_raw;
+    const tqt = t.arms.turbo_q5_tuned;
+    const q4r = t.arms.hermes;
+    const q4t = t.arms.hermes_tuned;
     const expBadges = [
-      he.files.glb ? 'GLB' : null,
-      he.files.threemf ? '3MF' : null,
-      'SVG'
+      (tqt || tqr).files.glb ? 'GLB' : null,
+      (tqt || tqr).files.threemf ? '3MF' : null,
+      'SVG',
     ].filter(Boolean).join(' + ');
-    const hmCls = hm.score === 100 ? 'score-100' : (hm.score >= 80 ? 'score-90' : 'score-fail');
     return `
       <tr>
-        <td><span class="pill ${t.tier === 2 ? 'pill-helium' : 'pill-neutral'}">T${t.tier}</span></td>
+        <td><span class="pill ${t.tier >= 2 ? 'pill-helium' : 'pill-neutral'}">T${t.tier}</span></td>
         <td><strong>Task ${t.id}: ${esc(t.short)}</strong></td>
-        <td><span class="score-pill score-100">${he.score}/100</span></td>
-        <td><span class="score-pill ${hmCls}">${hm.score}/100</span></td>
-        <td>${he.telemetry.wall_seconds}s</td>
-        <td>${ht.wall_seconds}s</td>
-        <td>${he.part_count} / ${hm.part_count}</td>
+        <td>${scorePill(he)}</td>
+        <td>${scorePill(tqr)}</td>
+        <td>${scorePill(tqt)}</td>
+        <td>${scorePill(q4r)}</td>
+        <td>${scorePill(q4t)}</td>
+        <td>${tqr.telemetry.wall_seconds}s${tqt ? ` / <b>${tqt.telemetry.wall_seconds}s</b>` : ''}</td>
         <td><code>${expBadges}</code></td>
-        <td>${(ht.output_tokens || 0).toLocaleString()} out · ${cachePct}% cache (${ht.api_calls} calls)</td>
       </tr>
     `;
   }).join('');
@@ -343,35 +388,46 @@ function renderTaskCards() {
   const host = document.getElementById('taskCards');
   host.innerHTML = getFilteredTasks().map(t => {
     const he = t.arms.helium;
-    const hm = t.arms.hermes;
+    const tqBestKey = t.arms.turbo_q5_tuned ? 'turbo_q5_tuned' : 'turbo_q5_raw';
+    const tq = t.arms[tqBestKey];
+    const tqTitle = t.arms.turbo_q5_tuned
+      ? `Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1 · Tuned sculta-3d)`
+      : `Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1 · Raw)`;
+    const q4 = t.arms.hermes_tuned || t.arms.hermes;
+
     const heDl = [
       he.files.glb ? `<a href="${he.files.glb}" download>.glb ↓</a>` : '',
       he.files.threemf ? `<a href="${he.files.threemf}" download style="color:var(--hermes)">.3mf ↓</a>` : '',
     ].filter(Boolean).join(' · ');
-    const hmDl = [
-      hm.files.glb ? `<a href="${hm.files.glb}" download>.glb ↓</a>` : '',
-      hm.files.threemf ? `<a href="${hm.files.threemf}" download style="color:var(--hermes)">.3mf ↓</a>` : '',
+    const tqDl = [
+      tq.files.glb ? `<a href="${tq.files.glb}" download>.glb ↓</a>` : '',
+      tq.files.threemf ? `<a href="${tq.files.threemf}" download style="color:var(--hermes)">.3mf ↓</a>` : '',
     ].filter(Boolean).join(' · ');
 
-    const hmRenderHtml = hm.files.render
-      ? `<img class="zoomable" src="${hm.files.render}" data-zoom-title="Task ${t.id} — Hermes Agent Quad Render" alt="Hermes Task ${t.id}" loading="lazy" />`
-      : `<div style="padding:48px 20px;text-align:center;border:1px dashed var(--border);border-radius:8px;color:#fca5a5"><strong>Strict Eval Rollback (No Render Exported)</strong><p style="font-size:12px;color:var(--muted);margin-top:8px">${esc(hm.failure_reason)}</p></div>`;
+    const tqRenderHtml = tq.files.render
+      ? `<img class="zoomable" src="${tq.files.render}" data-zoom-title="Task ${t.id} — ${esc(tqTitle)} Quad Render" alt="UD-Q5_K_L Task ${t.id}" loading="lazy" />`
+      : `<div style="padding:48px 20px;text-align:center;border:1px dashed var(--border);border-radius:8px;color:#fca5a5"><strong>No Render Exported</strong></div>`;
 
-    const hmSvgHtml = hm.files.blueprint
-      ? `<img class="zoomable" src="${hm.files.blueprint}" data-zoom-title="Task ${t.id} — Hermes SVG Blueprint" alt="Hermes Blueprint" loading="lazy" />`
-      : `<div style="padding:40px 20px;text-align:center;color:var(--muted)">No SVG blueprint exported (strict eval failed).</div>`;
+    const tqSvgHtml = tq.files.blueprint
+      ? `<img class="zoomable" src="${tq.files.blueprint}" data-zoom-title="Task ${t.id} — UD-Q5_K_L SVG Blueprint" alt="UD-Q5_K_L Blueprint" loading="lazy" />`
+      : `<div style="padding:40px 20px;text-align:center;color:var(--muted)">No SVG blueprint exported.</div>`;
+
+    const deltaBadge = `UD-Q5_K_L Raw: <b>${t.arms.turbo_q5_raw.score}/100</b>${t.arms.turbo_q5_tuned ? ` · UD-Q5_K_L Tuned: <b>${t.arms.turbo_q5_tuned.score}/100</b>` : ''} · Prev Q4_K Raw: <b>${t.arms.hermes.score}/100</b>${t.arms.hermes_tuned ? ` · Prev Q4_K Tuned: <b>${t.arms.hermes_tuned.score}/100</b>` : ''}`;
 
     return `
       <article class="task-card" data-card-task="${t.id}">
         <div class="task-card-head">
           <div>
-            <h3><span class="pill ${t.tier === 2 ? 'pill-helium' : 'pill-neutral'}" style="margin-right:8px">Tier ${t.tier}</span>Task ${t.id} — ${esc(t.title)}</h3>
+            <h3><span class="pill ${t.tier >= 2 ? 'pill-helium' : 'pill-neutral'}" style="margin-right:8px">Tier ${t.tier}</span>Task ${t.id} — ${esc(t.title)}</h3>
             <p class="muted">${esc(t.summary)}</p>
           </div>
           <button class="btn-primary load-3d-btn" data-load-task="${t.id}" type="button">🧊 Load in 3D Arena ↑</button>
         </div>
 
-        <div class="takeaway-box"><strong>Finding:</strong> ${esc(t.takeaway)}</div>
+        <div class="takeaway-box">
+          <div><strong>Scores:</strong> ${deltaBadge}</div>
+          <div style="margin-top:4px"><strong>Finding:</strong> ${esc(t.takeaway)}</div>
+        </div>
 
         <div class="card-tabs">
           <button class="tab-btn active" data-pane="renders" type="button">🖼 Quad-View Studio Renders (PNG)</button>
@@ -391,20 +447,19 @@ function renderTaskCards() {
                 <span>Parts: <b>${he.part_count}</b></span>
                 <span>BBox: <b>[${(he.overall_size_mm || []).join(' × ')}] mm</b></span>
                 <span>Eval: <b>${he.eval_ms} ms</b></span>
-                <span>Retries: <b>${he.telemetry.self_corrections}</b></span>
               </div>
             </div>
             <div class="panel-box">
               <div class="panel-title">
-                <span style="color:var(--hermes)">Hermes Agent (Muse Glimmer 30B) — ${hm.score}/100 · ${hm.telemetry.wall_seconds}s</span>
-                <span>${hmDl}</span>
+                <span style="color:#34d399">${esc(tqTitle)} — ${tq.score}/100 · ${tq.telemetry.wall_seconds}s</span>
+                <span>${tqDl}</span>
               </div>
-              ${hmRenderHtml}
+              ${tqRenderHtml}
               <div class="chip-row">
-                <span>Parts: <b>${hm.part_count}</b></span>
-                <span>BBox: <b>${hm.overall_size_mm ? '[' + hm.overall_size_mm.join(' × ') + '] mm' : 'N/A'}</b></span>
-                <span>API Calls: <b>${hm.telemetry.api_calls}</b></span>
-                <span>Out Tok: <b>${(hm.telemetry.output_tokens || 0).toLocaleString()}</b></span>
+                <span>Parts: <b>${tq.part_count}</b></span>
+                <span>BBox: <b>${tq.overall_size_mm ? '[' + tq.overall_size_mm.join(' × ') + '] mm' : 'N/A'}</b></span>
+                <span>Eval: <b>${tq.eval_ms ?? '—'} ms</b></span>
+                <span>Prev Q4_K: <b>${q4.score}/100</b></span>
               </div>
             </div>
           </div>
@@ -417,8 +472,8 @@ function renderTaskCards() {
               <img class="zoomable" src="${he.files.blueprint}" data-zoom-title="Task ${t.id} — Gemini Helium SVG Blueprint" alt="Helium Blueprint" loading="lazy" />
             </div>
             <div class="panel-box">
-              <div class="panel-title"><span style="color:var(--hermes)">Hermes Agent — Orthographic SVG</span>${hm.files.blueprint ? `<a href="${hm.files.blueprint}" download>.svg ↓</a>` : ''}</div>
-              ${hmSvgHtml}
+              <div class="panel-title"><span style="color:#34d399">UD-Q5_K_L (glimmer-turbo v0.8.1) — Orthographic SVG</span>${tq.files.blueprint ? `<a href="${tq.files.blueprint}" download>.svg ↓</a>` : ''}</div>
+              ${tqSvgHtml}
             </div>
           </div>
         </div>
@@ -430,8 +485,8 @@ function renderTaskCards() {
               <pre>${esc(he.script_text)}</pre>
             </div>
             <div class="panel-box">
-              <div class="panel-title"><span style="color:var(--hermes)">Hermes · model.sculta (${hm.script_lines} LOC · ${hm.script_bytes} B)</span><a href="${hm.files.script}" download>.sculta ↓</a></div>
-              <pre>${esc(hm.script_text)}</pre>
+              <div class="panel-title"><span style="color:#34d399">UD-Q5_K_L · model.sculta (${tq.script_lines} LOC · ${tq.script_bytes} B)</span><a href="${tq.files.script}" download>.sculta ↓</a></div>
+              <pre>${esc(tq.script_text)}</pre>
             </div>
           </div>
         </div>
@@ -496,12 +551,25 @@ function wireToolbar() {
   });
   document.getElementById('btnResetCam').addEventListener('click', () => setCameraPreset('iso'));
 
-  document.querySelectorAll('#compareModeBar [data-cmode]').forEach(btn => {
+  document.querySelectorAll('#compareModeBar [data-preset]').forEach(btn => {
     btn.addEventListener('click', () => {
-      compareMode = btn.dataset.cmode;
-      document.querySelectorAll('#compareModeBar [data-cmode]').forEach(b => b.classList.toggle('active', b === btn));
+      activePreset = btn.dataset.preset;
+      document.querySelectorAll('#compareModeBar [data-preset]').forEach(b => b.classList.toggle('active', b === btn));
       loadArenaTask(currentTaskId);
     });
+  });
+
+  document.getElementById('selectLeftArm').addEventListener('change', e => {
+    activePreset = 'custom';
+    leftArmKey = e.target.value;
+    document.querySelectorAll('#compareModeBar [data-preset]').forEach(b => b.classList.remove('active'));
+    loadArenaTask(currentTaskId);
+  });
+  document.getElementById('selectRightArm').addEventListener('change', e => {
+    activePreset = 'custom';
+    rightArmKey = e.target.value;
+    document.querySelectorAll('#compareModeBar [data-preset]').forEach(b => b.classList.remove('active'));
+    loadArenaTask(currentTaskId);
   });
 
   document.querySelectorAll('#tierFilterBar .tab-btn').forEach(btn => {

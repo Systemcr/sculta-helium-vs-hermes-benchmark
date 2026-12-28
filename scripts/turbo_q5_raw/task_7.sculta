@@ -1,0 +1,57 @@
+units("mm")
+# Task 7: Print-in-place hinged EDC SD & hex-bit field case, flat 180deg open.
+# Hinge axis: X at (Y=0, Z=9). Lower on Y<0, lid on Y>0, both grounded Z=0.
+# Knuckles 1,3,5 lower (solid, r=4.6), 2,4 upper (r=5.0, bore r=2.2).
+# Pin r=1.8 (d=3.6). Radial bore clearance 0.40, axial knuckle gap 0.40.
+# Bodies stop at Y=-6 / +6 so coaxial knuckles (r<=5.0) clear by >=1.0;
+# narrow 3mm bridges (Z 7.5..10.5) join each body to its own knuckles.
+
+# --- helpers (consumed) ---
+_uk = cyl(5.0, 11, axis="x") | cut(cyl(2.2, 14, axis="x"))
+_hex = regpoly2d(6, 3.87) | extrude2d(4.5, 16.0)
+_groove = (rect2d(98.3, 60.3, at=(0, -37)) | fillet2d(7, segs=6) | extrude2d(16.6, 19.0))
+  | cut(rect2d(94.7, 56.7, at=(0, -37)) | fillet2d(5.5, segs=6) | extrude2d(16.6, 19.0))
+
+# --- lower_case ---
+lower_case = rect2d(100, 62, at=(0, -37)) | fillet2d(8, segs=6) | extrude2d(0, 18)
+lower_case = lower_case | cut(rect2d(92, 55, at=(0, -37)) | fillet2d(4.5, segs=6) | extrude2d(4.5, 19.0))
+lower_case = lower_case | cut(_groove)
+# SD dividers: 4 channels 12 wide (X) x 25 long (Y), divider height 12 (Z 4..16)
+lower_case = lower_case | add(box(3, 26, 12), at=[(-30, -49.5, 10), (-15, -49.5, 10), (0, -49.5, 10), (15, -49.5, 10), (30, -49.5, 10)])
+lower_case = lower_case | add(box(63, 3, 12), at=[(0, -63, 10), (0, -36, 10)])
+# microSD dividers: 4 channels 8 wide (X) x 12 long (Y), height 8 (Z 4..12)
+lower_case = lower_case | add(box(3, 13, 8), at=[(-21.5, -30, 8), (-11, -30, 8), (0, -30, 8), (11, -30, 8), (21.5, -30, 8)])
+lower_case = lower_case | add(box(45, 3, 8), at=[(0, -37.5, 8), (0, -23, 8)])
+# hex-bit holder blocks 14x12, Z 4.5..15.5, then hex sockets 11 deep (AF 6.7)
+lower_case = lower_case | add(box(14, 12, 11), at=[(-33, -15, 10), (-11, -15, 10), (11, -15, 10), (33, -15, 10)])
+lower_case = lower_case | cut(_hex, at=[(-33, -15, 0), (-11, -15, 0), (11, -15, 0), (33, -15, 0)])
+# snap-latch catch recess on -Y exterior wall (stepped)
+lower_case = lower_case | cut(box(16, 4, 7, at=(0, -68, 9.5)))
+lower_case = lower_case | cut(box(10, 4, 2, at=(0, -68, 13.5)))
+# hinge bridges + outer knuckles 1,3,5 + captive pin
+lower_case = lower_case | add(box(11, 3.9, 3), at=[(-22.8, -4.55, 9), (0, -4.55, 9), (22.8, -4.55, 9)])
+lower_case = lower_case | add(cyl(4.6, 11, axis="x"), at=[(-22.8, 0, 9), (0, 0, 9), (22.8, 0, 9)])
+lower_case = lower_case | add(cyl(1.8, 62, axis="x", at=(0, 0, 9)))
+lower_case = lower_case | mat("olive_charcoal", color=(0.24, 0.26, 0.17), metallic=0.1, roughness=0.75)
+
+# --- upper_lid ---
+upper_lid = rect2d(100, 58, at=(0, 35)) | fillet2d(8, segs=6) | extrude2d(0, 8.6)
+upper_lid = upper_lid | cut(rect2d(95, 53, at=(0, 35)) | fillet2d(5.5, segs=6) | extrude2d(-1, 6.4))
+# exterior stiffening ribs on top (Z 8.6..10.0)
+upper_lid = upper_lid | add(box(80, 3, 1.4), at=[(0, 14, 9.3), (0, 53, 9.3)])
+upper_lid = upper_lid | add(box(3, 44, 1.4), at=[(-30, 35, 9.3), (30, 35, 9.3)])
+# recessed nameplate pad, 0.9 deep in top face
+upper_lid = upper_lid | cut(box(30, 12, 2, at=(0, 35, 8.6)))
+# cantilever snap tab on +Y edge (Y 64..68) with upper hook
+upper_lid = upper_lid | add(box(16, 5, 2.2, at=(0, 65.5, 5.1)))
+upper_lid = upper_lid | add(box(16, 2.4, 2, at=(0, 66.8, 7.2)))
+upper_lid = upper_lid | add(box(16, 3, 4, at=(0, 63.5, 5)))
+# hinge bridges + inner knuckles 2,4
+upper_lid = upper_lid | add(box(11, 3.9, 3), at=[(-11.4, 4.55, 9), (11.4, 4.55, 9)])
+upper_lid = upper_lid | add(_uk, at=[(-11.4, 0, 9), (11.4, 0, 9)])
+upper_lid = upper_lid | mat("tactical_orange", color=(0.85, 0.38, 0.08), metallic=0.1, roughness=0.65)
+
+assert grounded(lower_case, z=0, tol=0.05)
+assert grounded(upper_lid, z=0, tol=0.05)
+assert clearance(upper_lid, lower_case) >= 0.25
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)

@@ -1,0 +1,67 @@
+units("mm")
+
+# Helpers: cylinders already rotated so their axis lies along X or Y,
+# spanning 0..h from the origin (Y/Z or X/Z centred on 0). Use with cut/add at=.
+def _xcyl(r, h) = cyl(r, h, z0=0) | rot(0, 90, 0)
+def _ycyl(r, h) = cyl(r, h, z0=0) | rot(-90, 0, 0)
+
+# Counterbored fastener cutter (stdlib pattern): thru hole + head recess.
+def cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))
+
+# ---- vise_base: 120 x 64 plate on Z=0, fixed jaw tower at -X, twin rails,
+# central spine, rear thrust journal block at +X (bore at Y=0, Z=20). ----
+vise_base = box(120, 64, 8, z0=0)
+  | add(box(22, 40, 42, at=(-49, 0, 0), z0=0))
+  | add(box(78, 6, 6, at=(9, 16, 0), z0=8))
+  | add(box(78, 6, 6, at=(9, -16, 0), z0=8))
+  | add(box(78, 10, 3, at=(9, 0, 0), z0=8))
+  | add(box(20, 40, 34, at=(48, 0, 0), z0=0))
+  | cut(_xcyl(8.2, 28), at=(34, 0, 20))
+  # Crossed V-grooves on fixed jaw +X face (x=-38): diamond cutters, depth ~1.4.
+  | cut([box(2.6, 36, 2.6) | rot(0, 45, 0) | move(-38.44, 0, z) for z in [14, 20, 26, 32, 38]])
+  | cut([box(2.6, 2.6, 30) | rot(0, 45, 0) | move(-38.44, y, 21) for y in [-12, -6, 0, 6, 12]])
+  | cut(cbore_hole(3, 5, 3, 8), at=(50, 26.5, 0))
+  | cut(cbore_hole(3, 5, 3, 8), at=(50, -26.5, 0))
+  | cut(cbore_hole(3, 5, 3, 8), at=(-50, 26.5, 0))
+  | cut(cbore_hole(3, 5, 3, 8), at=(-50, -26.5, 0))
+  | mat("cast_iron", color=(0.32, 0.34, 0.37), metallic=0.85, roughness=0.55)
+
+# ---- sliding_jaw: -X face at x=-13 (25 mm open gap from fixed face -38).
+# Top body + central nut lug (bottom Z=11.3, clears 11-high spine by 0.3),
+# four runner blocks flanking the rails with 0.30 mm lateral clearance,
+# body bottom Z=14.3 clears rail tops (14) by 0.3. Bore r=8.2 around screw. ----
+sliding_jaw = box(22, 44, 27.7, at=(-2, 0, 0), z0=14.3)
+  | add(box(22, 20, 30.7, at=(-2, 0, 0), z0=11.3))
+  | add(box(20, 2.3, 6.0, at=(-2, 11.55, 0), z0=8.3))
+  | add(box(20, 2.3, 6.0, at=(-2, -11.55, 0), z0=8.3))
+  | add(box(20, 2.7, 6.0, at=(-2, 20.65, 0), z0=8.3))
+  | add(box(20, 2.7, 6.0, at=(-2, -20.65, 0), z0=8.3))
+  | cut(_xcyl(8.2, 28), at=(-17, 0, 20))
+  | cut([box(2.6, 36, 2.6) | rot(0, 45, 0) | move(-13.44, 0, z) for z in [24, 30, 36]])
+  | cut([box(2.6, 2.6, 22) | rot(0, 45, 0) | move(-13.44, y, 31) for y in [-12, -6, 0, 6, 12]])
+  | mat("satin_steel", color=(0.74, 0.77, 0.81), metallic=0.95, roughness=0.35)
+
+# ---- leadscrew: helical thread pitch 3.5, root r=6 / outer r=7,
+# axis along X at Y=0, Z=20, X=-11..69.5 (23 turns; ends in the wheel bore,
+# before the hub so the tommy-bar tunnel never crosses the screw). ----
+leadscrew = thread(6, 7, 3.5, 23) | rot(0, 90, 0) | move(-11, 0, 20)
+  | mat("stainless", color=(0.9, 0.92, 0.95), metallic=1.0, roughness=0.2)
+
+# ---- knurled_knob: collar X=58.3..60.3 (0.3 clear of journal face at 58,
+# bottom Z=10 clears plate top), wheel X=60.3..70.3 (0.3 clear of plate end
+# X=60), hub X=70.3..77.3, bore r=7.4 (0.4 clear of screw), 24 radial grip
+# flutes on the wheel rim, transverse tommy-bar hole through the hub. ----
+knurled_knob = cyl(18, 10, z0=0) | rot(0, 90, 0) | move(60.3, 0, 20)
+  | add(cyl(10, 2, z0=0) | rot(0, 90, 0) | move(58.3, 0, 20))
+  | add(cyl(9.5, 7, z0=0) | rot(0, 90, 0) | move(70.3, 0, 20))
+  | cut(_xcyl(7.4, 22), at=(57.8, 0, 20))
+  | cut(_ycyl(2.6, 24), at=(73.8, -12, 20))
+  | cut([box(10.4, 3.4, 2.0) | rot(i * 15, 0, 0) | move(65.3, 17 * cos(i * 15 * pi / 180), 20 + 17 * sin(i * 15 * pi / 180)) for i in range(24)])
+  | mat("anodized_brass", color=(0.85, 0.65, 0.25), metallic=0.9, roughness=0.35)
+
+# ---- Contracts ----
+assert clearance(vise_base, sliding_jaw) >= 0.15
+assert clearance(vise_base, leadscrew) >= 0.15
+assert clearance(sliding_jaw, leadscrew) >= 0.15
+assert clearance(leadscrew, knurled_knob) >= 0.15
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)

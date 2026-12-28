@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sculta v0.5.1 3D CAD Benchmark (Tier 1 &amp; Tier 2) — Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)</title>
-  <meta name="description" content="8-task Tier-1 & Tier-2 Sculta v0.5.1 3D CAD & Mechanism Benchmark with live synchronized Dual WebGL 3D GLB Viewer, 3D-printable 3MF downloads, quad-view renders, and SVG blueprints." />
+  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1 vs. Q4_K)</title>
+  <meta name="description" content="9-task Tier 1–3 Sculta v0.5.1 3D CAD, Kinematics & Blind Image-to-3D Benchmark comparing Gemini Helium (High) vs. Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1 vs. Q4_K) with live Dual WebGL 3D GLB Viewer." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -41,15 +41,17 @@
     <section class="hero">
       <div class="hero-badges">
         <span class="pill pill-helium">Cloud: Gemini Helium (High)</span>
-        <span class="pill pill-hermes">Local 3090: Hermes Agent · Muse-Glimmer-1.5-30B (Q4_K, 1M ctx)</span>
+        <span class="pill pill-hermes">Local 3090 (New): Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1)</span>
+        <span class="pill pill-neutral">Local 3090 (Prev): Muse-Glimmer-1.5-30B (Q4_K, 1M ctx)</span>
         <span class="pill pill-neutral">Engine: Sculta v0.5.1 (Pure Rust · GLB + 3MF + SVG)</span>
       </div>
-      <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD &amp; Kinematics</h1>
+      <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD, Kinematics &amp; Image-to-3D</h1>
       <p class="hero-lead">
-        Eight isolated, strict-watertight mechanical CAD &amp; useful 3D asset tasks spanning <strong>Tier 1 (Core CAD, Tasks 1–4)</strong>
-        and <strong>Tier 2 (Complex Mechanisms &amp; Hero Assets, Tasks 5–8)</strong>: involute planetary gearing, helical leadscrews with
-        <code>slide_clear</code>, print-in-place 5-knuckle hinges with <code>120° swing_clear</code>, and a 17-part studio broadcast microphone rig.
-        Orbit both outputs side-by-side in synced PBR WebGL below, or download <code>.glb</code> and 3D-printable <code>.3mf</code> files directly.
+        Nine isolated, strict-watertight 3D modeling benchmarks spanning <strong>Tier 1 (Core CAD, Tasks 1–4)</strong>,
+        <strong>Tier 2 (Complex Mechanisms &amp; Hero Assets, Tasks 5–8)</strong>, and <strong>Tier 3 (Blind Multimodal Image-to-3D, Task 9)</strong> —
+        now comparing <strong>Gemini Helium (High)</strong> against two local RTX 3090 stacks:
+        <strong>Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1)</strong> and yesterday's <strong>Q4_K (1M ctx)</strong> run (both Raw Baseline and <code>-p sculta-3d</code> Tuned).
+        Orbit any two arms side-by-side in synced PBR WebGL below, or download <code>.glb</code> and 3D-printable <code>.3mf</code> files directly.
       </p>
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
@@ -71,10 +73,10 @@
           <button class="tool-btn" id="btnWireframe" type="button">▦ Wireframe</button>
           <button class="tool-btn active" id="btnGrid" type="button">⊞ Grid</button>
         </div>
-        <div class="toolbar-group" id="compareModeBar" style="display:none">
-          <button class="tool-btn active" data-cmode="he_vs_tuned" type="button">Helium vs. Hermes Tuned</button>
-          <button class="tool-btn" data-cmode="base_vs_tuned" type="button">Hermes Before vs. After</button>
-          <button class="tool-btn" data-cmode="he_vs_base" type="button">Helium vs. Hermes Baseline</button>
+        <div class="toolbar-group" id="compareModeBar">
+          <button class="tool-btn active" data-preset="he_vs_turbo" type="button">Helium vs. UD-Q5_K_L (glimmer-turbo)</button>
+          <button class="tool-btn" data-preset="turbo_vs_q4" type="button">UD-Q5_K_L vs. Yesterday Q4_K</button>
+          <button class="tool-btn" data-preset="turbo_raw_vs_tuned" type="button">UD-Q5_K_L: Raw vs. Tuned</button>
         </div>
         <div class="toolbar-group">
           <button class="tool-btn" data-cam="iso" type="button">Iso</button>
@@ -99,7 +101,10 @@
       <div class="dual-viewport">
         <div class="vp-card">
           <div class="vp-header helium-bar">
-            <span class="vp-title" id="vpTitleLeft">Gemini Helium (High)</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="vp-title" id="vpTitleLeft">Left Viewport</span>
+              <select id="selectLeftArm" aria-label="Left viewport model arm" style="background:#0b1018;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:12px;font-family:inherit;cursor:pointer"></select>
+            </div>
             <span class="vp-score" id="vpScoreHelium">—</span>
           </div>
           <div class="vp-canvas-wrap">
@@ -112,7 +117,10 @@
 
         <div class="vp-card">
           <div class="vp-header hermes-bar">
-            <span class="vp-title" id="vpTitleRight">Hermes Agent · Muse-Glimmer-1.5-30B (RTX 3090)</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="vp-title" id="vpTitleRight">Right Viewport</span>
+              <select id="selectRightArm" aria-label="Right viewport model arm" style="background:#0b1018;color:#e2e8f0;border:1px solid var(--border);border-radius:6px;padding:3px 8px;font-size:12px;font-family:inherit;cursor:pointer"></select>
+            </div>
             <span class="vp-score" id="vpScoreHermes">—</span>
           </div>
           <div class="vp-canvas-wrap">
@@ -142,13 +150,13 @@
             <tr>
               <th>Tier</th>
               <th>Task</th>
-              <th>Helium Score</th>
-              <th>Hermes Score</th>
-              <th>Helium Time</th>
-              <th>Hermes Time</th>
-              <th>Parts (He / Hm)</th>
+              <th>Helium (Cloud)</th>
+              <th>UD-Q5_K_L Raw<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">glimmer-turbo v0.8.1</span></th>
+              <th>UD-Q5_K_L Tuned<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">-p sculta-3d</span></th>
+              <th>Prev Q4_K Raw<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">1M ctx</span></th>
+              <th>Prev Q4_K Tuned<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">-p sculta-3d</span></th>
+              <th>UD-Q5_K_L Time</th>
               <th>Exports</th>
-              <th>Hermes 3090 Tokens (Cache Hit)</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -165,7 +173,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span>Built with <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener">Sculta v0.5.1</a> &amp; Three.js · Published 2026-12-26</span>
+      <span>Built with <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener">Sculta v0.5.1</a> &amp; Three.js · Updated 2026-12-27</span>
       <span><a href="https://github.com/Systemcr/sculta-helium-vs-hermes-benchmark" target="_blank" rel="noopener">Systemcr/sculta-helium-vs-hermes-benchmark</a></span>
     </div>
   </footer>

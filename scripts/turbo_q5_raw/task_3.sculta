@@ -1,0 +1,23 @@
+units("mm")
+# Horizontal base: X 0..60, Y -18..+18, Z 0..8
+_base = box(60, 36, 8) | move(30, 0, 4)
+# Vertical upright above the base: X 0..8, Y -18..+18, Z 8..60
+_vert = box(8, 36, 52) | move(4, 0, 34)
+# Centered gusset rib (Y -3.5..+3.5): visible triangle (8,8)-(36,8)-(8,36) in XZ
+_gusset = extrude2d([(8, 8), (36, 8), (8, 36)], -3.5, 3.5) | rot(90, 0, 0)
+# Pivot bore cutter along X, centered at (Y=0, Z=44)
+_bore = cyl(6, 20) | rot(0, 90, 0)
+# Trim slabs: restore exact outer planes after C1 smooth-union seam bulge.
+# The X trim is applied last (order matters for the coplanar cut).
+_typ = box(80, 10, 80) | move(30, 23, 30)
+_tyn = box(80, 10, 80) | move(30, -23, 30)
+_tx = box(10, 70, 70) | move(-5, 0, 0)
+bracket = _base
+  | smooth_add(_vert, 2)
+  | smooth_add(_gusset, 2)
+  | cut(_typ)
+  | cut(_tyn)
+  | cut(_tx)
+  | cut(cyl(4, 12), at=[(42, 10, 0), (42, -10, 0)])
+  | cut(_bore, at=(4, 0, 44))
+  | mat("anodized_aluminum", color=(0.62, 0.68, 0.78), metallic=0.9, roughness=0.32)
