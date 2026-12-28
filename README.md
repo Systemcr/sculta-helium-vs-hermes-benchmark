@@ -44,12 +44,12 @@ All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** in both Raw Baselin
 
 ---
 
-## Bonus Architectural Challenge — Japanese 2-Story House Diorama (`HOUSE // 1989`)
+## Bonus Architectural Challenge — 3-Way Japanese 2-Story House Diorama (`HOUSE // 1989`)
 
-> **Launch the Stylized Three.js House Diorama Viewer (Sky Dome + Clouds + Shadows + Sunny / Golden Hour / Night):**  
+> **Launch the 3-Way Stylized Three.js House Diorama Viewer (Left/Right Arm Dropdowns + Sky Dome + Clouds + Shadows + Sunny / Golden Hour / Night):**  
 > 👉 **[https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html)**
 
-| Cloud Gemini (`99/100`, `10.8 min`, `98` parts + `730` instanced) | Local RTX 3090 Hermes + `UD-IQ4_XS` (`90/100`, `13.95 min`, `105` parts, $0.00) |
-| :---: | :---: |
-| ![Cloud House Diorama](assets/renders/diorama_cloud_iso.png) | ![Hermes House Diorama](assets/renders/diorama_hermes_iq4xs_iso.png) |
-| [3D GLB](assets/models/diorama_cloud.glb) · [3D Print .3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [3D Print .3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |
+| Cloud Gemini (`99/100`, `10.8m`, `98` parts + `730` inst) | **Local 3090 · Qwen4-35B-A3B + Superpowers (`95/100`, `29.4m`, `176 tok/s`, $0.00)** | Local 3090 · Muse-Glimmer `UD-IQ4_XS` (`90/100`, `13.95m`, $0.00) |
+| :---: | :---: | :---: |
+| ![Cloud House Diorama](assets/renders/diorama_cloud_iso.png) | ![Qwen4 House Diorama](assets/renders/diorama_qwen4_35b_iso.png) | ![Glimmer House Diorama](assets/renders/diorama_hermes_iq4xs_iso.png) |
+| [3D GLB](assets/models/diorama_cloud.glb) · [.3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_qwen4_35b.glb) · [.3MF](assets/printable/diorama_qwen4_35b.3mf) · [Script](scripts/diorama/qwen4_35b.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |

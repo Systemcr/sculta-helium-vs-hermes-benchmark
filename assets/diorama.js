@@ -2,58 +2,28 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+let DATA = null;
+let leftKey = 'cloud';
+let rightKey = 'qwen4_35b';
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
 let isSyncing = false;
 let soloMode = false;
 
+const ARM_KEYS = ['cloud', 'qwen4_35b', 'hermes_iq4xs'];
 const loader = new GLTFLoader();
 const vps = {};
 
 const LIGHT_PRESETS = {
-  sunny: {
-    topColor: 0x38bdf8,
-    bottomColor: 0xe0f2fe,
-    sunColor: 0xfff8e7,
-    sunIntensity: 2.3,
-    sunPos: [16, 22, 14],
-    hemiSky: 0xbae6fd,
-    hemiGround: 0x64748b,
-    hemiIntensity: 1.05,
-    exposure: 1.12,
-    cloudOpacity: 0.85,
-  },
-  golden: {
-    topColor: 0x1e3a8a,
-    bottomColor: 0xfdba74,
-    sunColor: 0xff9e5e,
-    sunIntensity: 2.5,
-    sunPos: [24, 9, 10],
-    hemiSky: 0xfed7aa,
-    hemiGround: 0x334155,
-    hemiIntensity: 0.9,
-    exposure: 1.05,
-    cloudOpacity: 0.72,
-  },
-  night: {
-    topColor: 0x090d1a,
-    bottomColor: 0x1e293b,
-    sunColor: 0x93c5fd,
-    sunIntensity: 0.75,
-    sunPos: [-12, 18, -10],
-    hemiSky: 0x334155,
-    hemiGround: 0x0f172a,
-    hemiIntensity: 0.45,
-    exposure: 0.88,
-    cloudOpacity: 0.18,
-  },
+  sunny: { topColor: 0x38bdf8, bottomColor: 0xe0f2fe, sunColor: 0xfff8e7, sunIntensity: 2.3, sunPos: [16, 22, 14], hemiSky: 0xbae6fd, hemiGround: 0x64748b, hemiIntensity: 1.05, exposure: 1.12, cloudOpacity: 0.85 },
+  golden: { topColor: 0x1e3a8a, bottomColor: 0xfdba74, sunColor: 0xff9e5e, sunIntensity: 2.5, sunPos: [24, 9, 10], hemiSky: 0xfed7aa, hemiGround: 0x334155, hemiIntensity: 0.9, exposure: 1.05, cloudOpacity: 0.72 },
+  night: { topColor: 0x090d1a, bottomColor: 0x1e293b, sunColor: 0x93c5fd, sunIntensity: 0.75, sunPos: [-12, 18, -10], hemiSky: 0x334155, hemiGround: 0x0f172a, hemiIntensity: 0.45, exposure: 0.88, cloudOpacity: 0.18 },
 };
 
 function makeSkyTexture(topHex, bottomHex) {
   const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 256;
+  c.width = 4; c.height = 256;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   g.addColorStop(0, '#' + topHex.toString(16).padStart(6, '0'));
@@ -85,10 +55,9 @@ function addStylizedClouds(scene) {
   return { group, mat };
 }
 
-function createDioramaViewport(key, canvasId) {
+function createDioramaViewport(slotKey, canvasId) {
   const canvas = document.getElementById(canvasId);
   const wrap = canvas.parentElement;
-
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(wrap.clientWidth, wrap.clientHeight, false);
@@ -100,7 +69,6 @@ function createDioramaViewport(key, canvasId) {
 
   const scene = new THREE.Scene();
   scene.background = makeSkyTexture(LIGHT_PRESETS.sunny.topColor, LIGHT_PRESETS.sunny.bottomColor);
-
   const hemi = new THREE.HemisphereLight(0xbae6fd, 0x64748b, 1.05);
   scene.add(hemi);
 
@@ -108,12 +76,9 @@ function createDioramaViewport(key, canvasId) {
   sun.position.set(16, 22, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
-  sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 80;
-  sun.shadow.camera.left = -16;
-  sun.shadow.camera.right = 16;
-  sun.shadow.camera.top = 16;
-  sun.shadow.camera.bottom = -16;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 80;
+  sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
   sun.shadow.bias = -0.0006;
   scene.add(sun);
 
@@ -122,20 +87,17 @@ function createDioramaViewport(key, canvasId) {
   scene.add(fill);
 
   const clouds = addStylizedClouds(scene);
-
   const camera = new THREE.PerspectiveCamera(36, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
   camera.position.set(11, 7.5, 17);
-
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.target.set(0, 3.2, 0);
 
-  const vp = { key, canvas, wrap, renderer, scene, camera, controls, hemi, sun, clouds, modelGroup: null, radius: 9 };
-
+  const vp = { slotKey, canvas, wrap, renderer, scene, camera, controls, hemi, sun, clouds, modelGroup: null, radius: 9 };
   controls.addEventListener('change', () => {
     if (!syncCameras || isSyncing) return;
-    const other = vps[key === 'cloud' ? 'hermes_iq4xs' : 'cloud'];
+    const other = vps[slotKey === 'left' ? 'right' : 'left'];
     if (!other) return;
     isSyncing = true;
     other.camera.position.copy(camera.position);
@@ -144,8 +106,20 @@ function createDioramaViewport(key, canvasId) {
     isSyncing = false;
   });
 
-  vps[key] = vp;
+  vps[slotKey] = vp;
   return vp;
+}
+
+function disposeModel(vp) {
+  if (!vp.modelGroup) return;
+  vp.scene.remove(vp.modelGroup);
+  vp.modelGroup.traverse(o => {
+    if (o.isMesh) {
+      o.geometry?.dispose();
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m?.dispose());
+    }
+  });
+  vp.modelGroup = null;
 }
 
 function setLighting(mode) {
@@ -173,7 +147,7 @@ function setCamera(preset) {
   else if (preset === 'back') pos = new THREE.Vector3(0, cy + d * 0.12, -d);
   else if (preset === 'top') pos = new THREE.Vector3(0, cy + d * 1.15, 0.01);
   else if (preset === 'iso') pos = new THREE.Vector3(d * 0.72, cy + d * 0.56, d * 0.72);
-  else pos = new THREE.Vector3(d * 0.28, cy + d * 0.22, d * 0.96); // Hero 3/4 matching reference
+  else pos = new THREE.Vector3(d * 0.28, cy + d * 0.22, d * 0.96);
 
   isSyncing = true;
   for (const vp of Object.values(vps)) {
@@ -184,19 +158,20 @@ function setCamera(preset) {
   isSyncing = false;
 }
 
-async function loadModel(vp, url) {
-  if (vp.modelGroup) {
-    vp.scene.remove(vp.modelGroup);
-    vp.modelGroup.traverse(o => {
-      if (o.isMesh) {
-        if (o.geometry) o.geometry.dispose();
-        const ms = Array.isArray(o.material) ? o.material : [o.material];
-        ms.forEach(m => m && m.dispose());
-      }
-    });
-    vp.modelGroup = null;
-  }
-  const gltf = await new Promise((res, rej) => loader.load(url, res, undefined, rej));
+async function loadSlot(slotKey, armKey) {
+  const vp = vps[slotKey];
+  const a = DATA.arms[armKey];
+  disposeModel(vp);
+
+  const scoreId = slotKey === 'left' ? 'scoreCloud' : 'scoreHermes';
+  const metaId = slotKey === 'left' ? 'metaCloud' : 'metaHermes';
+  const dlId = slotKey === 'left' ? 'dlCloud' : 'dlHermes';
+  const tpsTag = a.decode_avg_tps ? ` · ${a.decode_avg_tps} tok/s` : '';
+  document.getElementById(scoreId).textContent = `${a.score}/100 · ${a.wall_seconds}s`;
+  document.getElementById(metaId).textContent = `${a.part_count} parts · WT=ok · 0 lint · ${a.eval_ms} ms${tpsTag}`;
+  document.getElementById(dlId).innerHTML = `<a href="${a.files.glb}" download>.glb ↓</a><a href="${a.files.threemf}" download>.3mf ↓</a><a href="${a.files.script}" download>.sculta ↓</a>`;
+
+  const gltf = await new Promise((res, rej) => loader.load(a.files.glb, res, undefined, rej));
   const group = new THREE.Group();
   const root = gltf.scene;
   root.traverse(o => {
@@ -242,52 +217,31 @@ function animate() {
 }
 
 async function init() {
-  const data = await (await fetch('data/house_diorama.json')).json();
-  createDioramaViewport('cloud', 'canvasCloud');
-  createDioramaViewport('hermes_iq4xs', 'canvasHermes');
+  DATA = await (await fetch('data/house_diorama.json')).json();
+  createDioramaViewport('left', 'canvasCloud');
+  createDioramaViewport('right', 'canvasHermes');
 
-  const armOrder = ['cloud', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high', 'hermes_iq4xs'].filter(k => Boolean(data.arms[k]));
-  const armTitle = k => data.arms[k].short || data.arms[k].label || (k === 'cloud' ? 'Cloud Frontier · Gemini' : 'Local 3090 · Hermes + UD-IQ4_XS (-p sculta-3d)');
-
+  const optsHtml = ARM_KEYS.filter(k => DATA.arms[k]).map(k => `<option value="${k}">${DATA.arms[k].short} (${DATA.arms[k].score}/100)</option>`).join('');
   const selL = document.getElementById('selLeft');
   const selR = document.getElementById('selRight');
-  const opts = armOrder.map(k => `<option value="${k}">${armTitle(k)} (${data.arms[k].score}/100)</option>`).join('');
-  selL.innerHTML = opts;
-  selR.innerHTML = opts;
-  selL.value = 'cloud';
-  selR.value = armOrder.includes('hermes_iq4xs_sp_xhigh') ? 'hermes_iq4xs_sp_xhigh' : (armOrder.includes('hermes_iq4xs_sp_high') ? 'hermes_iq4xs_sp_high' : 'hermes_iq4xs');
+  selL.innerHTML = optsHtml; selR.innerHTML = optsHtml;
+  selL.value = leftKey; selR.value = rightKey;
 
-  async function applySide(vpKey, armKey, scoreId, metaId, dlId) {
-    const a = data.arms[armKey];
-    document.getElementById(scoreId).textContent = `${a.score}/100 · ${a.wall_seconds}s`;
-    document.getElementById(metaId).textContent = `${a.part_count} parts · WT=ok · ${a.lint_warnings || 0} lint · ${a.eval_ms} ms eval${armKey === 'cloud' ? '' : ' · $0.00'}`;
-    document.getElementById(dlId).innerHTML = `<a href="${a.files.glb}" download>.glb ↓</a>${a.files.threemf ? `<a href="${a.files.threemf}" download>.3mf ↓</a>` : ''}<a href="${a.files.script}" download>.sculta ↓</a>`;
-    await loadModel(vps[vpKey], a.files.glb);
-  }
+  selL.addEventListener('change', async e => { leftKey = e.target.value; await loadSlot('left', leftKey); });
+  selR.addEventListener('change', async e => { rightKey = e.target.value; await loadSlot('right', rightKey); });
 
-  function updateSummary() {
-    document.getElementById('refMeta').innerHTML = `
-      <strong>Sculta v0.5.1 Japanese House Diorama — Cloud vs. Local 3090 (including Superpowers ablation):</strong><br/>
-      ${armOrder.map(k => {
-        const a = data.arms[k];
-        return `<b>${armTitle(k)} (${a.score}/100, ${a.wall_seconds}s):</b> ${a.visual_notes}`;
-      }).join('<br/>')}
-    `;
-  }
+  const c = DATA.arms.cloud;
+  const q = DATA.arms.qwen4_35b;
+  const h = DATA.arms.hermes_iq4xs;
+  document.getElementById('refMeta').innerHTML = `
+    <strong>3-Way Sculta v0.5.1 Japanese House Diorama Showdown (100% Watertight, 0 Lint Warnings):</strong><br/>
+    <b>1. Cloud Gemini (${c.score}/100 · ${c.wall_seconds}s):</b> ${c.visual_notes}<br/>
+    <b>2. Local 3090 · Qwen4-35B-A3B UD3.5 Q6_K_XL + Superpowers (${q.score}/100 · ${q.wall_seconds}s · ${q.decode_avg_tps} tok/s · $0.00):</b> ${q.visual_notes}<br/>
+    <b>3. Local 3090 · Muse-Glimmer UD-IQ4_XS (${h.score}/100 · ${h.wall_seconds}s · $0.00):</b> ${h.visual_notes}
+  `;
 
-  updateSummary();
-  await Promise.all([
-    applySide('cloud', selL.value, 'scoreCloud', 'metaCloud', 'dlCloud'),
-    applySide('hermes_iq4xs', selR.value, 'scoreHermes', 'metaHermes', 'dlHermes'),
-  ]);
+  await Promise.all([loadSlot('left', leftKey), loadSlot('right', rightKey)]);
   setCamera('hero');
-
-  selL.addEventListener('change', async () => {
-    await applySide('cloud', selL.value, 'scoreCloud', 'metaCloud', 'dlCloud');
-  });
-  selR.addEventListener('change', async () => {
-    await applySide('hermes_iq4xs', selR.value, 'scoreHermes', 'metaHermes', 'dlHermes');
-  });
 
   document.querySelectorAll('[data-cam]').forEach(btn => {
     btn.addEventListener('click', () => {
