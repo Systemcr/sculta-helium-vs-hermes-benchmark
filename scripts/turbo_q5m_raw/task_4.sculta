@@ -1,0 +1,16 @@
+units("mm")
+
+# Housing: pedestal 60 x 40 x 44 (Z 0..44) fused with base flange 84 x 40 x 8 (Z 0..8)
+housing = box(60, 40, 44, z0=0) | add(box(84, 40, 8, z0=0)) | cut(cyl(3, 12, at=(36, 0, 4))) | cut(cyl(3, 12, at=(-36, 0, 4))) | cut(cyl(11, 50, axis="y", at=(0, 0, 24))) | mat("dark_aluminum", color=(0.25, 0.30, 0.38), metallic=0.85, roughness=0.35)
+
+# Shaft: journal r=10, Y -32..+32; collar r=14, Y +21..+29 (1 mm gap from housing +Y face at Y=20)
+shaft = cyl(10, 64, axis="y", at=(0, 0, 24)) | add(cyl(14, 8, axis="y", at=(0, 25, 24))) | mat("brass", color=(0.85, 0.65, 0.25), metallic=0.95, roughness=0.15)
+
+assert clearance(housing, shaft) >= 0.9, "housing-shaft clearance >= 0.9 mm"
+assert clearance(housing, shaft) > 0.0, "housing and shaft do not intersect"
+assert size_x(housing) == 84, "housing X extent 84 mm"
+assert size_y(housing) == 40, "housing Y extent 40 mm"
+assert size_z(housing) == 44, "housing Z extent 44 mm"
+assert size_y(shaft) == 64, "shaft Y extent 64 mm"
+assert size_x(shaft) == 28, "shaft X extent 28 mm (collar)"
+assert grounded(housing, z=0)

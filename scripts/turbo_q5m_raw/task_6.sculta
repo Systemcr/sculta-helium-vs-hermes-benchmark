@@ -1,0 +1,41 @@
+units("mm")
+
+vise_base = box(120, 64, 8, at=(0, 0, 4))
+  | add(box(16, 44, 34, at=(-52, 0, 25)))
+  | add(box(18, 44, 26, at=(51, 0, 21)))
+  | add(box(86, 6, 6, at=(1, 18, 11)))
+  | add(box(86, 6, 6, at=(1, -18, 11)))
+  | cut(box(86, 12, 2, at=(1, 0, 8)))
+  | cut(cyl(6.5, 22, rot=(0, 90, 0), at=(51, 0, 20)))
+  | cut(cyl(3, 12, at=[(52, 26, 4), (52, -26, 4), (-52, 26, 4), (-52, -26, 4)]))
+  | cut(cyl(5, 4, at=[(52, 26, 6.5), (52, -26, 6.5), (-52, 26, 6.5), (-52, -26, 6.5)]))
+  | cut(box(3, 46, 1.4, at=[(-43.5, 0, 18), (-43.5, 0, 24), (-43.5, 0, 30)]))
+  | cut(box(3, 1.4, 36, at=[(-43.5, -10, 25), (-43.5, 0, 25), (-43.5, 10, 25)]))
+  | mat("cast_iron", color=(0.22, 0.24, 0.27), metallic=0.85, roughness=0.55)
+
+sliding_jaw = box(30, 36, 19.7, at=(-4, 0, 24.15))
+  | add(box(30, 3.3, 7, at=(-4, 22.95, 11.8)))
+  | add(box(30, 3.3, 7, at=(-4, -22.95, 11.8)))
+  | add(box(30, 7, 2, at=(-4, 20.5, 15.3)))
+  | add(box(30, 7, 2, at=(-4, -20.5, 15.3)))
+  | cut(cyl(5.2, 14, rot=(0, 90, 0), at=(5, 0, 20)))
+  | cut(box(3, 38, 1.4, at=[(-18.5, 0, 18), (-18.5, 0, 24), (-18.5, 0, 30)]))
+  | cut(box(3, 1.4, 21, at=[(-18.5, -10, 24), (-18.5, 0, 24), (-18.5, 10, 24)]))
+  | mat("satin_steel", color=(0.62, 0.65, 0.68), metallic=0.9, roughness=0.32)
+
+leadscrew = thread(3.8, 4.5, 3.0, 20)
+  | rot(0, 90, 0)
+  | move(-0.5, 0, 20)
+  | mat("stainless", color=(0.82, 0.84, 0.86), metallic=0.95, roughness=0.18)
+
+knurled_knob = cyl(16, 10, rot=(0, 90, 0), at=(68, 0, 20))
+  | add(cyl(6.5, 2.5, rot=(0, 90, 0), at=(61.75, 0, 20)))
+  | cut(cyl(2.5, 36, rot=(90, 0, 0), at=(68, 0, 20)))
+  | cut(box(11, 2.4, 2.4, at=[(68, 15.3 * sin(i * 2 * pi / 20), 20 + 15.3 * cos(i * 2 * pi / 20)) for i in range(20)]))
+  | mat("anodized_brass", color=(0.72, 0.55, 0.22), metallic=0.9, roughness=0.35)
+
+assert clearance(vise_base, sliding_jaw) >= 0.15, "vise_base / sliding_jaw clearance"
+assert clearance(vise_base, leadscrew) >= 0.15, "vise_base / leadscrew clearance"
+assert clearance(sliding_jaw, leadscrew) >= 0.15, "sliding_jaw / leadscrew clearance"
+assert clearance(leadscrew, knurled_knob) >= 0.15, "leadscrew / knurled_knob clearance"
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)

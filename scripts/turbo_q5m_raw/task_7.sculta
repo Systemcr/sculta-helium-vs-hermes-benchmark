@@ -1,0 +1,90 @@
+units("mm")
+# Print-in-place flat open build: lower Y<0, lid Y>0, hinge axis Y=0 Z=9 along X.
+# Lower body: 100 x 67.6 x 18, rounded plan corners R=8, flat on Z=0.
+_lower_body = rect2d(100, 67.6, at=(0, -34.2)) | fillet2d(8) | extrude2d(0, 18)
+# Interior cavity: 3.6 mm walls, 2.2 mm floor, open top.
+_cavity = rect2d(92.8, 60.4, at=(0, -34.2)) | fillet2d(4.4) | extrude2d(2.2, 19)
+lower_case = _lower_body | cut(_cavity)
+# Perimeter O-ring face groove on top rim: width 1.8, depth 1.4 (inset 1.0..2.8).
+_groove = (rect2d(98, 65.6, at=(0, -34.2)) | fillet2d(7) | cut2d(rect2d(94.4, 62.0, at=(0, -34.2)) | fillet2d(5.2))) | extrude2d(16.6, 18.5)
+lower_case = lower_case | cut(_groove)
+# Hinge relief groove in the inner edge: r=5.45 about (Y=0, Z=9) so lid
+# knuckles (r=5) fit with 0.45 clearance. Cut before platform/towers.
+_relief = circle2d(5.45, at=(0, 9)) | extrude2d(-50, 50, plane="yz")
+lower_case = lower_case | cut(_relief)
+# Organizer platform inside cavity, Z 2.2..6.0 (kept clear of relief groove).
+_platform = rect2d(92.2, 59.1, at=(0, -34.55)) | fillet2d(4.2) | extrude2d(2.2, 6.0)
+lower_case = lower_case | add(_platform)
+# 4x full-size SD pockets (25 x 12) cut through platform.
+_sd1 = rect2d(25, 12, at=(-27, -52)) | extrude2d(1.8, 6.5)
+_sd2 = rect2d(25, 12, at=(27, -52)) | extrude2d(1.8, 6.5)
+_sd3 = rect2d(25, 12, at=(-27, -38)) | extrude2d(1.8, 6.5)
+_sd4 = rect2d(25, 12, at=(27, -38)) | extrude2d(1.8, 6.5)
+lower_case = lower_case | cut(_sd1) | cut(_sd2) | cut(_sd3) | cut(_sd4)
+# 4x microSD pockets (12 x 8) cut through platform.
+_us1 = rect2d(12, 8, at=(-36, -22)) | extrude2d(1.8, 6.5)
+_us2 = rect2d(12, 8, at=(-12, -22)) | extrude2d(1.8, 6.5)
+_us3 = rect2d(12, 8, at=(12, -22)) | extrude2d(1.8, 6.5)
+_us4 = rect2d(12, 8, at=(36, -22)) | extrude2d(1.8, 6.5)
+lower_case = lower_case | cut(_us1) | cut(_us2) | cut(_us3) | cut(_us4)
+# 4x hex bit sockets: 11 mm deep towers (Z 6..17) with 6.7 mm across-flats hex bores.
+_t1 = rect2d(11, 11, at=(-36, -11)) | extrude2d(6.0, 17.0)
+_t2 = rect2d(11, 11, at=(-12, -11)) | extrude2d(6.0, 17.0)
+_t3 = rect2d(11, 11, at=(12, -11)) | extrude2d(6.0, 17.0)
+_t4 = rect2d(11, 11, at=(36, -11)) | extrude2d(6.0, 17.0)
+lower_case = lower_case | add(_t1) | add(_t2) | add(_t3) | add(_t4)
+_h1 = regpoly2d(6, 3.87, at=(-36, -11)) | extrude2d(5.5, 17.5)
+_h2 = regpoly2d(6, 3.87, at=(-12, -11)) | extrude2d(5.5, 17.5)
+_h3 = regpoly2d(6, 3.87, at=(12, -11)) | extrude2d(5.5, 17.5)
+_h4 = regpoly2d(6, 3.87, at=(36, -11)) | extrude2d(5.5, 17.5)
+lower_case = lower_case | cut(_h1) | cut(_h2) | cut(_h3) | cut(_h4)
+# 3 outer hinge knuckles (1, 3, 5), R=5, centred on (Y=0, Z=9), axis X.
+_k1 = circle2d(5, at=(0, 9)) | extrude2d(-28.4, -16.4, plane="yz")
+_k3 = circle2d(5, at=(0, 9)) | extrude2d(-6.0, 6.0, plane="yz")
+_k5 = circle2d(5, at=(0, 9)) | extrude2d(16.4, 28.4, plane="yz")
+# Captive hinge pin, dia 3.6, spanning all knuckles.
+_pin = circle2d(1.8, at=(0, 9)) | extrude2d(-29.2, 29.2, plane="yz")
+# Lower knuckle bars joining knuckles across the relief groove to the body.
+_lb1 = [(-12, 2), (0, 2), (0, 6), (-5, 6), (-5, 4), (-12, 4)] | extrude2d(-28.4, -16.4, plane="yz")
+_lb3 = [(-12, 2), (0, 2), (0, 6), (-5, 6), (-5, 4), (-12, 4)] | extrude2d(-6.0, 6.0, plane="yz")
+_lb5 = [(-12, 2), (0, 2), (0, 6), (-5, 6), (-5, 4), (-12, 4)] | extrude2d(16.4, 28.4, plane="yz")
+lower_case = lower_case | add(_k1) | add(_k3) | add(_k5) | add(_lb1) | add(_lb3) | add(_lb5) | add(_pin)
+# Front snap-latch catch recess on -Y exterior wall (2 mm deep, Z 11..16).
+_catch = rect2d(14, 3, at=(0, -67.5)) | extrude2d(11, 16)
+lower_case = lower_case | cut(_catch)
+lower_case = lower_case | mat("olive_charcoal", color=(0.20, 0.23, 0.15), roughness=0.85, metallic=0.05)
+
+# Lid main slab: YZ profile with hinge neck stepped to Z<=3.5 for Y<11 so the
+# 120 deg swing clears the lower body; intersected with rounded plan R=8.
+_lid_yz = [(0.45, 0), (68, 0), (68, 10), (13, 10), (13, 3.5), (0.45, 3.5)] | extrude2d(-50, 50, plane="yz")
+_lid_plan = rect2d(100, 67.55, at=(0, 34.225)) | fillet2d(8) | extrude2d(0, 10)
+upper_lid = _lid_yz | intersect(_lid_plan)
+# Hollow interior ceiling cavity: open bottom, 2.2 mm roof (cavity top Z=7.8).
+_lid_cavity = rect2d(94.4, 50.3, at=(0, 40.65)) | fillet2d(6) | extrude2d(-0.5, 7.8)
+upper_lid = upper_lid | cut(_lid_cavity)
+# Exterior stiffening ribs on lid top.
+_rib1 = rect2d(84, 3, at=(0, 18)) | extrude2d(10, 12)
+_rib2 = rect2d(84, 3, at=(0, 54)) | extrude2d(10, 12)
+upper_lid = upper_lid | add(_rib1) | add(_rib2)
+# Recessed nameplate pad on lid top.
+_pad = rect2d(44, 14, at=(0, 36)) | extrude2d(10, 11.2)
+upper_lid = upper_lid | add(_pad)
+# 2 interleaved inner hinge knuckles (2, 4) with dia 4.4 bore (0.4 radial clearance to pin).
+_lk2 = circle2d(5, at=(0, 9)) | extrude2d(-16.0, -6.4, plane="yz") | cut(circle2d(2.2, at=(0, 9)) | extrude2d(-17.0, -5.4, plane="yz"))
+_lk4 = circle2d(5, at=(0, 9)) | extrude2d(6.4, 16.0, plane="yz") | cut(circle2d(2.2, at=(0, 9)) | extrude2d(5.4, 17.0, plane="yz"))
+upper_lid = upper_lid | add(_lk2) | add(_lk4)
+# Chamfered hinge bars joining lid knuckles to the neck (top Z=6 for Y<5, Z=4 beyond).
+_bar2 = [(0, 2), (14, 2), (14, 4), (5, 4), (5, 6), (0, 6)] | extrude2d(-16.0, -6.4, plane="yz")
+_bar4 = [(0, 2), (14, 2), (14, 4), (5, 4), (5, 6), (0, 6)] | extrude2d(6.4, 16.0, plane="yz")
+upper_lid = upper_lid | add(_bar2) | add(_bar4)
+# Cantilever snap-fit latch tab on +Y outer edge, with hook undercut.
+_tab = rect2d(14, 4, at=(0, 70)) | extrude2d(3, 7)
+upper_lid = upper_lid | add(_tab)
+_hook = rect2d(14, 2, at=(0, 71)) | extrude2d(3, 4.6)
+upper_lid = upper_lid | cut(_hook)
+upper_lid = upper_lid | mat("tactical_orange", color=(0.85, 0.38, 0.08), roughness=0.80, metallic=0.05)
+
+assert grounded(lower_case, z=0, tol=0.05)
+assert grounded(upper_lid, z=0, tol=0.05)
+assert clearance(upper_lid, lower_case) >= 0.25
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)

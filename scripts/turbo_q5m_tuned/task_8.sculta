@@ -1,0 +1,130 @@
+units("mm")
+# Studio broadcast condenser microphone in elastic shock-mount rig
+# Mic axis = Z. Body bottom z=40, headbasket to z=217, yoke bottom z=22.
+
+# 1) Contoured revolved chassis: waist groove at local z 60-64, shoulder taper.
+mic_body = revolve([
+  (0, 0), (22, 0), (24, 3), (24, 18), (24, 58), (22.5, 60), (22.5, 64),
+  (24, 66), (24, 95), (23, 105), (21, 112), (18, 115), (0, 115)
+], segs=48)
+  | move(0, 0, 40)
+  | add(box(12, 3, 7) | move(9, -23.5, 120))
+  | add(box(7, 3, 4) | move(-9, -23.5, 120))
+  | mat("charcoal_enamel", color=(0.12, 0.12, 0.14), metallic=0.3, roughness=0.45)
+  | group("mic/chassis")
+
+# 2) Translucent emissive LED halo at the waist groove.
+status_ring = torus(24.6, 2.2, segs=48) | move(0, 0, 118)
+  | mat("led_acrylic", color=(0.35, 0.85, 0.95, 0.55), metallic=0.0, roughness=0.15, transmission=0.75, emissive=(0.0, 0.8, 0.9), emissive_strength=1.2)
+  | group("mic/chassis") | intent("seated")
+
+# 3) Brass dual-diaphragm capsule on an internal post, inside the grille.
+internal_capsule = union([
+  revolve([(0, 0), (8, 0), (11, 3), (11, 24), (8, 27), (0, 27)], segs=32) | move(0, 0, 156),
+  cyl(3, 8, z0=150)
+])
+  | mat("brass", color=(0.85, 0.65, 0.25), metallic=0.95, roughness=0.22)
+  | group("mic/head") | intent("seated")
+
+# 4) Open headbasket: 12 radial ribs + 4 hoops + tapered dome cap.
+headbasket_grille = union(
+  [box(2.0, 2.8, 52) | move(27, 0, 179) | rot(0, 0, i * 30) for i in range(12)]
+  + [torus(27, 1.1, segs=48) | move(0, 0, z) for z in [160, 178, 196, 204]]
+  + [cone(27, 12, 12, segs=48) | move(0, 0, 211)]
+)
+  | mat("satin_nickel", color=(0.78, 0.80, 0.82), metallic=0.92, roughness=0.25)
+  | group("mic/head")
+
+# 5) Recessed XLR-3M barrel (hollow) + separate gold contact pins.
+xlr_connector = union([
+  cyl(13, 14, z0=26) | cut(cyl(11, 16, z0=25)),
+  torus(13, 1.2, segs=32) | move(0, 0, 38)
+])
+  | mat("nickel_xlr", color=(0.70, 0.72, 0.74), metallic=0.9, roughness=0.3)
+  | group("mic/tail") | intent("seated")
+
+xlr_pins = union(
+  [cyl(7, 1.5, z0=28)]
+  + [cyl(1.2, 5, z0=25) | move(6 * cos(deg * pi / 180), 6 * sin(deg * pi / 180), 0) for deg in [90, 210, 330]]
+)
+  | mat("gold_pins", color=(0.95, 0.75, 0.30), metallic=0.98, roughness=0.18)
+  | group("mic/tail") | intent("seated")
+
+# 6) Clamp sleeve: pipe collar with 24 radial grip ribs + end rings.
+# Inner radius 24.6 vs body radius 24 => 0.6 mm clearance.
+clamp_sleeve = union(
+  [pipe(28.5, 24.6, 20, z0=95)]
+  + [box(1.6, 2.6, 18) | move(28.8, 0, 105) | rot(0, 0, i * 15) for i in range(24)]
+  + [torus(28.5, 1.3, segs=48) | move(0, 0, z) for z in [96, 114]]
+)
+  | mat("shock_rubber", color=(0.15, 0.15, 0.16), metallic=0.1, roughness=0.85)
+  | group("mount/core")
+
+# 7) Dual outer suspension rings (R44 + tube 3 => Dia 94) with spacers.
+suspension_frame = union(
+  [torus(44, 3, segs=48) | move(0, 0, z) for z in [110, 140]]
+  + [box(4, 4, 30) | move(44, 0, 125) | rot(0, 0, i * 90) for i in range(4)]
+)
+  | mat("satin_steel", color=(0.65, 0.68, 0.72), metallic=0.9, roughness=0.32)
+  | group("mount/suspension")
+
+# 8) Zig-zag elastomer cords: 3D bezier paths swept as tubes, sleeve <-> rings.
+# Two monotonic strands per quadrant (top ring -> sleeve, bottom ring -> sleeve),
+# fused by connector rings + diagonal braces so the part is one shell.
+def _cord_top(deg) = tube(bezier([
+  (44 * cos(deg * pi / 180), 44 * sin(deg * pi / 180), 138),
+  (36 * cos(deg * pi / 180), 36 * sin(deg * pi / 180), 124),
+  (29 * cos(deg * pi / 180), 29 * sin(deg * pi / 180), 112)
+], segs=16), r=1.5)
+
+def _cord_bot(deg) = tube(bezier([
+  (44 * cos(deg * pi / 180), 44 * sin(deg * pi / 180), 110),
+  (36 * cos(deg * pi / 180), 36 * sin(deg * pi / 180), 101),
+  (29 * cos(deg * pi / 180), 29 * sin(deg * pi / 180), 97)
+], segs=16), r=1.5)
+
+elastic_cords = union(
+  [_cord_top(d) for d in [45, 135, 225, 315]] + [_cord_bot(d) for d in [45, 135, 225, 315]]
+  + [torus(36, 1.0, segs=48) | move(0, 0, z) for z in [124, 101]]
+  + [box(2, 2, 24) | move(36 * cos(d * pi / 180), 36 * sin(d * pi / 180), 112.5) for d in [45, 135, 225, 315]]
+)
+  | mat("elastomer", color=(0.25, 0.08, 0.08), metallic=0.0, roughness=0.9)
+  | group("mount/suspension") | intent("seated")
+
+# 9) Contoured U-yoke (fillet2d + extrude2d on XZ), bottom bar below the XLR.
+_yoke_prof = fillet2d([
+  (-48, 12, 4), (48, 12, 4), (48, 105, 3), (42, 105, 2),
+  (42, 24, 2), (-42, 24, 2), (-42, 105, 2), (-48, 105, 3)
+], segs=4)
+swivel_yoke = extrude2d(_yoke_prof, -5, 5, plane="xz")
+  | mat("powder_steel", color=(0.20, 0.22, 0.25), metallic=0.6, roughness=0.4)
+  | group("mount/yoke")
+
+stand_adapter = union([
+  cyl(12, 12, z0=0),
+  cyl(14, 6, segs=6, z0=3),
+  cyl(9, 4, z0=0)
+])
+  | mat("zinc_adapter", color=(0.55, 0.58, 0.62), metallic=0.85, roughness=0.35)
+  | group("mount/yoke") | intent("seated")
+
+thumbwheel_right = union([
+  cyl(9, 6, segs=24) | rot(0, 90, 0) | move(51, 0, 92),
+  cyl(4, 10, segs=16) | rot(0, 90, 0) | move(51, 0, 92)
+])
+  | mat("knob_polymer", color=(0.08, 0.08, 0.09), metallic=0.1, roughness=0.6)
+  | group("mount/yoke") | intent("seated")
+
+thumbwheel_left = union([
+  cyl(9, 6, segs=24) | rot(0, 90, 0) | move(-51, 0, 92),
+  cyl(4, 10, segs=16) | rot(0, 90, 0) | move(-51, 0, 92)
+])
+  | mat("knob_polymer", color=(0.08, 0.08, 0.09), metallic=0.1, roughness=0.6)
+  | group("mount/yoke") | intent("seated")
+
+# Contracts: clearances, dimensions, visibility of the capsule.
+assert clearance(clamp_sleeve, mic_body) > 0.08, "clamp clearance >= 0.08 mm"
+assert clearance(internal_capsule, headbasket_grille) > 0.08, "capsule visible in grille"
+assert clearance(elastic_cords, mic_body) > 0.08, "cords clear of body"
+assert size_z(mic_body) > 110, "body height ~115 mm"
+assert volume(internal_capsule) > 1000, "capsule volume"

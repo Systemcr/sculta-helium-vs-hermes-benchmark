@@ -1,0 +1,95 @@
+units("mm")
+step = pi / 4
+ostep = pi / 8
+
+# 1. Contoured revolve chassis, z=20..135 (115 mm), waist groove z=67..73
+mic_body = revolve([(0, 20), (16, 20), (21, 22), (23.5, 25), (24, 30), (24, 62), (22.5, 65), (21.5, 67), (21.5, 73), (22.5, 76), (24, 79), (24, 128), (23, 132), (20, 135), (0, 135)], segs=48)
+  | cut(box(3, 9, 5, at=(23.2, 0, 45)))
+  | cut(box(9, 3, 5, at=(0, 23.2, 38)))
+  | mat("midnight_enamel", color=(0.08, 0.09, 0.11), metallic=0.35, roughness=0.38)
+  | group("mic/chassis")
+
+# 2. Translucent emissive status halo at the waist groove
+status_ring = torus(23.9, 2.0, segs=64, rings=20) | move(0, 0, 70)
+  | mat("cyan_acrylic", color=(0.25, 0.85, 1.0), alpha=0.75, metallic=0.0, roughness=0.15, transmission=0.75, emissive=(0.1, 0.55, 0.85), emissive_strength=1.4)
+  | group("mic/chassis")
+
+# 3. Dual-diaphragm brass capsule on an internal post (visible through grille)
+internal_capsule = cyl(4, 8, segs=24, z0=135.5)
+  | add(cyl(15, 3, segs=32, z0=143))
+  | add(cyl(16, 8, segs=32, z0=145))
+  | add(cyl(15, 3, segs=32, z0=152))
+  | add(cone(15, 6, 4, segs=32, z0=155))
+  | add(torus(15.5, 0.8, segs=48, rings=10) | move(0, 0, 144.5))
+  | add(torus(15.5, 0.8, segs=48, rings=10) | move(0, 0, 154))
+  | mat("polished_brass", color=(0.85, 0.62, 0.22), metallic=1.0, roughness=0.18)
+  | group("mic/head")
+
+# 4. Open headbasket: hoops + 12 radial ribs, no solid top
+headbasket_grille = torus(26, 2, segs=64, rings=14) | move(0, 0, 137.3)
+  | add(torus(25.2, 1.6, segs=64, rings=14) | move(0, 0, 151.5))
+  | add(torus(24, 2, segs=64, rings=14) | move(0, 0, 166))
+  | add(box(2, 3.6, 30) | move(0, 0, 151.5) | radial(12, r=25.6, axis=z))
+  | mat("satin_nickel", color=(0.82, 0.84, 0.87), metallic=1.0, roughness=0.22)
+  | group("mic/head")
+
+# 5. Recessed XLR barrel with three protruding pins (pins embedded in collar)
+xlr_connector = cyl(14, 16, segs=32, z0=3.5)
+  | add(cyl(16, 4, segs=32, z0=3.5))
+  | add(torus(14, 1.5, segs=48, rings=12) | move(0, 0, 17))
+  | add(cyl(1.6, 7, segs=16, z0=0), at=[(6, 0, 0), (-3, 5.2, 0), (-3, -5.2, 0)])
+  | mat("xlr_black", color=(0.09, 0.09, 0.10), metallic=0.6, roughness=0.4)
+  | group("mic/tail")
+
+# 6. Clamping collar: pipe shell + end rings + 24 radial grip ribs
+clamp_sleeve = pipe(27.5, 24.4, 26, segs=48, z0=92)
+  | add(torus(27.5, 1.8, segs=64, rings=14) | move(0, 0, 92.5))
+  | add(torus(27.5, 1.8, segs=64, rings=14) | move(0, 0, 117.5))
+  | add(box(2.2, 3.2, 20) | move(0, 0, 105) | radial(24, r=27.4, axis=z))
+  | mat("clamp_rubber", color=(0.07, 0.07, 0.08), metallic=0.1, roughness=0.65)
+  | group("mount/core")
+
+# 7a. Dual outer suspension rings (dia 92) joined by 4 diagonal straps
+suspension_frame = torus(46, 3, segs=64, rings=16) | move(0, 0, 48)
+  | add(torus(46, 3, segs=64, rings=16) | move(0, 0, 132))
+  | add(box(4, 2.6, 88) | move(0, 0, 90) | radial(4, r=46, axis=z) | rot(0, 0, 45))
+  | mat("frame_steel", color=(0.18, 0.19, 0.21), metallic=0.6, roughness=0.45)
+  | group("mount/suspension")
+
+# 7b. Zig-zag elastomer bands: 3D bezier tubes, clamp -> lower ring and clamp -> upper ring
+# Anchor rings + one vertical link join all 16 bands into a single shell.
+elastic_cords = union(
+    [tube(bezier([(30.5 * cos(step * i), 30.5 * sin(step * i), 96), (38 * cos(step * i), 38 * sin(step * i), 72), (42 * cos(step * i), 42 * sin(step * i), 52)], segs=16), r=1.5) for i in range(8)]
+    + [tube(bezier([(30.5 * cos(step * i + ostep), 30.5 * sin(step * i + ostep), 114), (38 * cos(step * i + ostep), 38 * sin(step * i + ostep), 120), (42 * cos(step * i + ostep), 42 * sin(step * i + ostep), 128)], segs=16), r=1.5) for i in range(8)]
+  )
+  | add(torus(30.5, 1.4, segs=48, rings=12) | move(0, 0, 96))
+  | add(torus(30.5, 1.4, segs=48, rings=12) | move(0, 0, 114))
+  | add(tube([(30.5, 0, 96), (30.5, 0, 114)], r=1.4))
+  | mat("elastomer_orange", color=(0.75, 0.35, 0.08), metallic=0.0, roughness=0.85)
+  | group("mount/suspension")
+
+# 7c. U-shaped swivel yoke (fillet2d + extrude2d), thumbwheel knobs, pivot pins, stand adapter.
+# Arms stop 1 mm below the lower ring; the bottom bar sits below the XLR pins.
+swivel_yoke = fillet2d([(-54, -22, 4), (54, -22, 4), (54, 44, 4), (42, 44, 4), (42, -8, 4), (-42, -8, 4), (-42, 44, 4), (-54, 44, 4)], segs=4) | extrude2d(-7, 7, plane="xz")
+  | add(cyl(6.5, 13, segs=24, axis=y) | move(48, 11, 36))
+  | add(cyl(6.5, 13, segs=24, axis=y) | move(-48, 11, 36))
+  | add(cyl(3.5, 16, segs=20, axis=y) | move(48, 0, 36))
+  | add(cyl(3.5, 16, segs=20, axis=y) | move(-48, 0, 36))
+  | add(cyl(11, 16, segs=32, z0=-36))
+  | add(cyl(14, 6, segs=6, z0=-32))
+  | add(torus(11, 1.2, segs=32, rings=10) | move(0, 0, -25))
+  | add(torus(11, 1.2, segs=32, rings=10) | move(0, 0, -28))
+  | add(torus(11, 1.2, segs=32, rings=10) | move(0, 0, -31))
+  | mat("gunmetal_yoke", color=(0.32, 0.34, 0.37), metallic=0.9, roughness=0.35)
+  | group("mount/suspension")
+
+# Contracts: clearances and kinematic / size checks
+assert clearance(mic_body, clamp_sleeve) > 0.3, "clamp clearance >= 0.08 mm"
+assert clearance(mic_body, status_ring) > 0.3, "status ring clearance"
+assert clearance(mic_body, xlr_connector) > 0.3, "xlr clearance"
+assert clearance(internal_capsule, headbasket_grille) > 5, "capsule visible through grille"
+assert size_z(mic_body) > 114, "mic body ~115 mm tall"
+assert size_x(mic_body) > 47, "mic body ~48 mm diameter"
+assert size_x(suspension_frame) > 95, "suspension rings ~92 mm diameter"
+assert size_x(swivel_yoke) > 100, "yoke spans suspension"
+assert volume(internal_capsule) > 1000, "capsule has volume"

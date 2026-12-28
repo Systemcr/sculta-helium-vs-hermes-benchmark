@@ -1,0 +1,136 @@
+units("mm")
+# '71 Plymouth 'Cuda Hot Wheels miniature - length ~83mm, nose +X, ground Z=0
+
+# --- BODY: contoured side profile intersected with tapered plan ---
+_side = fillet2d([(-40, 6.5, 1.5), (-40, 12.0, 1.5), (-37, 14.2, 2.0), (-24, 17.8, 2.0), (-8, 21.3, 3.0), (6, 20.6, 2.0), (20, 15.8, 2.0), (34, 13.8, 2.0), (40, 11.8, 2.0), (40, 8.2, 1.5), (36, 6.5, 1.5)], segs=6)
+_plan = fillet2d([(-40, -13.5, 3.0), (28, -14.5, 4.0), (39, -11.0, 4.0), (40, 0.0, 2.0), (39, 11.0, 4.0), (28, 14.5, 4.0), (-40, 13.5, 3.0)], segs=6)
+_side_ext = extrude2d(_side, -14.8, 14.8, plane="xz")
+_plan_ext = extrude2d(_plan, 0, 26)
+_well = cyl(7.9, 36, segs=36) | rot(90, 0, 0)
+_slot = box(15, 10.5, 4) | move(15, 0, 14.8)
+body = _side_ext
+  | intersect(_plan_ext)
+  | cut(_well, at=[(27, 0, 6.8), (-27, 0, 6.8)])
+  | cut(_slot)
+  | mat("gloss_white", color=(0.94, 0.94, 0.93), metallic=0.08, roughness=0.22)
+  | group("cuda/body")
+
+# --- GLASS: split into single-shell parts ---
+_win = fillet2d([(9, 15.0, 1.5), (5, 20.2, 2.0), (-6, 21.0, 2.0), (-20, 19.0, 2.0), (-27, 15.2, 1.5)], segs=4)
+glass_side_r = extrude2d(_win, 14.15, 14.95, plane="xz")
+  | mat("lime_glass", color=(0.55, 0.86, 0.42, 0.55), metallic=0.05, roughness=0.08, transmission=0.65, ior=1.5)
+  | intent("seated") | group("cuda/glass")
+glass_side_l = extrude2d(_win, -14.95, -14.15, plane="xz")
+  | mat("lime_glass", color=(0.55, 0.86, 0.42, 0.55), metallic=0.05, roughness=0.08, transmission=0.65, ior=1.5)
+  | intent("seated") | group("cuda/glass")
+windshield = extrude2d([(4.2, 20.9), (10.5, 15.3), (8.8, 14.9), (3.0, 20.5)], -12, 12, plane="xz")
+  | mat("lime_glass", color=(0.55, 0.86, 0.42, 0.55), metallic=0.05, roughness=0.08, transmission=0.65, ior=1.5)
+  | intent("seated") | group("cuda/glass")
+rear_glass = extrude2d([(-7.0, 21.2), (-35.0, 14.9), (-33.5, 14.4), (-6.0, 20.7)], -12, 12, plane="xz")
+  | mat("lime_glass", color=(0.55, 0.86, 0.42, 0.55), metallic=0.05, roughness=0.08, transmission=0.65, ior=1.5)
+  | intent("seated") | group("cuda/glass")
+
+# --- BLOWER (chrome supercharger through hood, overlapping unions) ---
+blower = union([
+  box(15, 11, 1.6) | move(15, 0, 14.6),
+  cyl(5.2, 5.5, segs=28) | move(15, 0, 17.5),
+  cyl(5.6, 0.8, segs=28) | move(15, 0, 20.5),
+  cyl(1.9, 3.6, segs=20) | move(12.3, 0, 22.4),
+  cyl(1.9, 3.6, segs=20) | move(17.7, 0, 22.4),
+  box(2.2, 9, 3.0) | move(20.6, 0, 16.0)
+])
+  | mat("chrome", color=(0.85, 0.88, 0.92), metallic=0.95, roughness=0.12)
+  | intent("seated") | group("cuda/blower")
+blower_cap_a = cyl(2.0, 0.9, segs=20) | move(12.3, 0, 24.0)
+  | mat("black_plastic", color=(0.04, 0.04, 0.04), metallic=0.1, roughness=0.5)
+  | intent("seated") | group("cuda/blower")
+blower_cap_b = cyl(2.0, 0.9, segs=20) | move(17.7, 0, 24.0)
+  | mat("black_plastic", color=(0.04, 0.04, 0.04), metallic=0.1, roughness=0.5)
+  | intent("seated") | group("cuda/blower")
+
+# --- WHEELS: hollow revolved tire ring + 10-spoke chrome rim, instanced ---
+_tire_proto = revolve([(5.0, -2.1), (7.5, -2.1), (7.5, 2.1), (5.0, 2.1), (5.0, -2.1)], segs=36) | rot(90, 0, 0)
+  | mat("rubber", color=(0.05, 0.05, 0.05), metallic=0.0, roughness=0.92)
+_rim_proto = union([revolve([(4.0, -2.15), (4.6, -2.15), (4.6, 2.15), (4.0, 2.15), (4.0, -2.15)], segs=32) | rot(90, 0, 0), cyl(1.4, 4.6, segs=20) | rot(90, 0, 0)] + [box(8.6, 3.9, 1.3) | rot(0, k * 36, 0) for k in range(5)])
+  | mat("chrome_rim", color=(0.82, 0.84, 0.88), metallic=0.95, roughness=0.18)
+_wheel_at = [(27, 13.2, 7.5), (27, -13.2, 7.5), (-27, 13.2, 7.5), (-27, -13.2, 7.5)]
+tires = inst(_tire_proto, at=_wheel_at, group="cuda/wheels")
+rims = inst(_rim_proto, at=_wheel_at, group="cuda/wheels")
+
+# --- CHASSIS ---
+chassis = union([
+  box(68, 24, 2.6) | move(0, 0, 4.3),
+  cyl(1.2, 50, segs=16) | rot(0, 90, 0) | move(0, 0, 5.6)
+])
+  | mat("chassis_gray", color=(0.42, 0.43, 0.44), metallic=0.3, roughness=0.6)
+  | intent("seated") | group("cuda/chassis")
+
+# --- SIDE PIPES: one per flank ---
+def _pipe(y) = union([
+  cyl(1.25, 26, segs=20) | rot(0, 90, 0) | move(0, y, 5.0),
+  cyl(1.55, 1.4, segs=20) | rot(0, 90, 0) | move(-9, y, 5.0),
+  cyl(1.55, 1.4, segs=20) | rot(0, 90, 0) | move(0, y, 5.0),
+  cyl(1.55, 1.4, segs=20) | rot(0, 90, 0) | move(9, y, 5.0),
+  cyl(1.6, 1.2, segs=20) | rot(0, 90, 0) | move(13.2, y, 5.0)
+])
+pipe_r = _pipe(14.6)
+  | mat("chrome_pipe", color=(0.86, 0.88, 0.92), metallic=0.95, roughness=0.15)
+  | intent("seated") | group("cuda/exhaust")
+pipe_l = _pipe(-14.6)
+  | mat("chrome_pipe", color=(0.86, 0.88, 0.92), metallic=0.95, roughness=0.15)
+  | intent("seated") | group("cuda/exhaust")
+
+# --- BUMPERS + FRONT PANEL ---
+front_bumper = box(2.5, 29, 3.6) | move(40.3, 0, 9.0)
+  | mat("bumper_gray", color=(0.55, 0.56, 0.57), metallic=0.4, roughness=0.5)
+  | intent("seated") | group("cuda/bumpers")
+rear_bumper = box(2.5, 29, 3.6) | move(-40.3, 0, 9.0)
+  | mat("bumper_gray", color=(0.55, 0.56, 0.57), metallic=0.4, roughness=0.5)
+  | intent("seated") | group("cuda/bumpers")
+front_panel = box(1.2, 24, 3.0) | move(41.0, 0, 10.8)
+  | mat("dark_gray", color=(0.25, 0.26, 0.27), metallic=0.3, roughness=0.5)
+  | intent("seated") | group("cuda/bumpers")
+
+# --- LIGHTS: one per lamp ---
+headlight_r = box(1.4, 6.5, 2.4) | move(40.9, 9, 11.8)
+  | mat("headlamp", color=(0.92, 0.92, 0.78), metallic=0.2, roughness=0.15, emissive=(0.9, 0.9, 0.6), emissive_strength=0.35)
+  | intent("seated") | group("cuda/lights")
+headlight_l = box(1.4, 6.5, 2.4) | move(40.9, -9, 11.8)
+  | mat("headlamp", color=(0.92, 0.92, 0.78), metallic=0.2, roughness=0.15, emissive=(0.9, 0.9, 0.6), emissive_strength=0.35)
+  | intent("seated") | group("cuda/lights")
+taillight_r = box(1.4, 6.0, 2.2) | move(-40.9, 9, 11.5)
+  | mat("taillamp", color=(0.75, 0.08, 0.08), metallic=0.1, roughness=0.2, emissive=(0.7, 0.05, 0.05), emissive_strength=0.4)
+  | intent("seated") | group("cuda/lights")
+taillight_l = box(1.4, 6.0, 2.2) | move(-40.9, -9, 11.5)
+  | mat("taillamp", color=(0.75, 0.08, 0.08), metallic=0.1, roughness=0.2, emissive=(0.7, 0.05, 0.05), emissive_strength=0.4)
+  | intent("seated") | group("cuda/lights")
+
+# --- FLAMES: orange outer + yellow inner, one part per flank/layer ---
+_flame_o = [(-38, 7.0), (-30, 7.0), (-26, 10.5), (-22, 7.5), (-18, 11.0), (-14, 7.5), (-10, 10.0), (-6, 7.2), (0, 9.5), (6, 7.2), (14, 9.0), (20, 7.2), (28, 8.5), (34, 7.0), (38, 8.5), (38, 6.8), (-38, 6.8)]
+_flame_y = [(-36, 7.6), (-28, 7.6), (-24, 9.8), (-20, 7.6), (-16, 10.0), (-12, 7.6), (-8, 9.2), (-4, 7.6), (2, 8.8), (8, 7.6), (14, 8.6), (20, 7.6), (26, 8.2), (32, 7.6), (36, 8.0), (36, 7.1), (-36, 7.1)]
+flame_orange_r = extrude2d(_flame_o, 14.15, 14.75, plane="xz")
+  | mat("flame_orange", color=(0.92, 0.38, 0.06), metallic=0.0, roughness=0.35)
+  | intent("seated") | group("cuda/livery")
+flame_orange_l = extrude2d(_flame_o, -14.75, -14.15, plane="xz")
+  | mat("flame_orange", color=(0.92, 0.38, 0.06), metallic=0.0, roughness=0.35)
+  | intent("seated") | group("cuda/livery")
+flame_yellow_r = extrude2d(_flame_y, 14.6, 15.05, plane="xz")
+  | mat("flame_yellow", color=(0.98, 0.82, 0.15), metallic=0.0, roughness=0.35)
+  | intent("seated") | group("cuda/livery")
+flame_yellow_l = extrude2d(_flame_y, -15.05, -14.6, plane="xz")
+  | mat("flame_yellow", color=(0.98, 0.82, 0.15), metallic=0.0, roughness=0.35)
+  | intent("seated") | group("cuda/livery")
+
+# --- TRIM: mirror + handles (single-shell each) ---
+mirror = union([
+  box(1.0, 3.0, 0.6) | move(5, 14.8, 17.5),
+  box(1.2, 1.0, 2.4) | move(5, 15.8, 17.8)
+])
+  | mat("chrome_trim", color=(0.85, 0.87, 0.9), metallic=0.95, roughness=0.15)
+  | intent("seated") | group("cuda/trim")
+handle_r = box(2.5, 0.6, 0.8) | move(-2, 14.9, 14.8)
+  | mat("chrome_trim", color=(0.85, 0.87, 0.9), metallic=0.95, roughness=0.15)
+  | intent("seated") | group("cuda/trim")
+handle_l = box(2.5, 0.6, 0.8) | move(-2, -14.9, 14.8)
+  | mat("chrome_trim", color=(0.85, 0.87, 0.9), metallic=0.95, roughness=0.15)
+  | intent("seated") | group("cuda/trim")
