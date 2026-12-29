@@ -1,0 +1,129 @@
+units("mm")
+# ============================================================================
+# TASK 7 — Print-in-Place Hinged Rugged EDC SD & Hex-Bit Field Case
+# Flat 180-deg open build-plate orientation:
+#   lower_case  Y in [-68, 0],  Z in [0, 18]   olive/charcoal
+#   upper_lid   Y in [0.4, 68.4], Z in [0, 10] tactical orange
+# Shared print-in-place hinge axis: along X at (Y=0, Z=9).
+# 5 interleaved knuckles: lower 1/3/5 + captive D3.6 pin, upper 2/4,
+#   0.4 mm radial bore clearance, 0.4 mm axial knuckle gaps.
+# ============================================================================
+
+# ---------------- hinge parameters (mm) ----------------
+hz    = 9.0     # hinge axis height (Z)
+pin_r = 1.8     # captive pin radius -> D3.6
+kw    = 12.0    # knuckle width along X
+# knuckle centers along X (5 knuckles, 0.4 axial gaps, centered on X=0)
+k1x = -24.8     # lower knuckle 1
+k2x = -12.4     # upper knuckle 2
+k3x =   0.0     # lower knuckle 3
+k4x =  12.4     # upper knuckle 4
+k5x =  24.8     # lower knuckle 5
+
+# ============================================================================
+# LOWER CASE — 100 x 68 x 18, R8 rounded corners, Y < 0 side of hinge
+# ============================================================================
+_body = rect2d(100, 68, at=(0, -34), r=8) | extrude2d(0, 18)
+
+# O-ring face gland groove around top sealing rim: 1.8 wide x 1.4 deep,
+# inset 1.2..3.0 mm from outer wall edge, cut through top face (Z=18).
+_oring_gland = (rect2d(97.6, 65.6, at=(0, -34), r=6.8)
+                | cut2d(rect2d(94, 62, at=(0, -34), r=5)))
+               | extrude2d(16.6, 18.5)
+
+# --- molded interior organizer pockets (open at top face Z=18) ---
+_sd_slot  = box(25, 2.6, 12.5, z0=6.0)                   # 4x SD  25x2.6x12 deep
+_msd_slot = box(12, 1.5, 8.5, z0=10.0)                   # 4x microSD 12x1.5x8 deep
+_hex_sock = regpoly2d(6, 3.87) | extrude2d(7.0, 18.5)    # 6.70 A/F hex, 11 deep
+
+lower_case = _body
+lower_case = lower_case | cut(_oring_gland)
+lower_case = lower_case | cut(_sd_slot,  at=[(-14, -27, 0), (14, -27, 0), (-14, -37, 0), (14, -37, 0)])
+lower_case = lower_case | cut(_msd_slot, at=[(-22.5, -54, 0), (-7.5, -54, 0), (7.5, -54, 0), (22.5, -54, 0)])
+lower_case = lower_case | cut(_hex_sock, at=[(-15, -11, 0), (-5, -11, 0), (5, -11, 0), (15, -11, 0)])
+
+# front snap-latch catch recess on -Y exterior wall (1.5 deep into 4.5 wall)
+lower_case = lower_case | cut(box(16, 2.0, 4.0, at=(0, -67.5, 12)))
+
+# relief notches in back wall so upper knuckles 2/4 wrap the pin 360 deg
+# (notch 13.2 wide = 12 knuckle + 2x0.6; 0.4 radial clearance to barrel r3.4)
+lower_case = lower_case | cut(box(13.2, 4.3, 7.6, at=(k2x, -1.65, hz)))
+lower_case = lower_case | cut(box(13.2, 4.3, 7.6, at=(k4x, -1.65, hz)))
+
+# 3 outer hinge knuckles (1, 3, 5): r3.2 barrels coaxial on hinge line,
+# lower halves fused into the solid back wall; + solid D3.6 captive pin
+lower_case = lower_case | add(cyl(3.2, kw, axis="x", at=(k1x, 0, hz)))
+lower_case = lower_case | add(cyl(3.2, kw, axis="x", at=(k3x, 0, hz)))
+lower_case = lower_case | add(cyl(3.2, kw, axis="x", at=(k5x, 0, hz)))
+lower_case = lower_case | add(cyl(pin_r, 62.4, axis="x", at=(0, 0, hz)))
+lower_case = lower_case | mat("olive_charcoal", color=(0.33, 0.36, 0.28), metallic=0.05, roughness=0.9)
+
+# ============================================================================
+# UPPER LID — 100 x 68 x 10, R8 rounded corners, Y > 0 side of hinge
+# ============================================================================
+# plate edge held 0.4 off the case back wall (Y=0) so the flat-open parts
+# never touch face-to-face; plate itself stays full 68 mm deep
+_lid_plate = rect2d(100, 68, at=(0, 34.4), r=8) | extrude2d(0, 10)
+
+# barrel relief notches along hinge edge for lower knuckles 1/3/5
+# (Y in [-0.5, 4.2] clears r3.2 barrels with 1.0; 13.2 wide = 12 + 2x0.6)
+_barrel_notch = box(13.2, 4.7, 11.0, at=(0, 1.85, 5))
+upper_lid = _lid_plate | cut(_barrel_notch, at=[(k1x, 0, 0), (k3x, 0, 0), (k5x, 0, 0)])
+
+# continuous pin relief groove along hinge edge (clears D3.6 pin between
+# notches with 0.4: groove Y up to 2.2, floor Z=6.8 vs pin bottom Z=7.2)
+upper_lid = upper_lid | cut(box(101, 2.7, 3.7, at=(0, 0.85, 8.65)))
+
+# rotational swing relief: lid material within ~radius 11.5 of the hinge
+# axis above the -31.8 deg ray would sweep into the case back wall during
+# the 120 deg opening arc; wedge above ray(z=9-0.62y) / rim-graze line
+# (0.866y - 0.5(z-9) = 9.4) is removed across the full lid width.
+_relief = extrude2d([(0.2, 8.876), (7.99, 4.05), (11.6, 10.29),
+                     (11.6, 11.5), (0.2, 11.5)], -51, 51, plane="yz")
+upper_lid = upper_lid | cut(_relief)
+
+# hollowed interior ceiling cavity: 2.2 roof, 3 mm walls, 5.6 mm hinge wall
+_cavity = rect2d(94, 59, at=(0, 35.5), r=5) | extrude2d(2.2, 10.5)
+upper_lid = upper_lid | cut(_cavity)
+
+# exterior (Z=0) face: recessed stiffening channels leaving raised rib lands
+_rib_chan = box(2.5, 44, 1.2, at=(0, 34, 0.1))
+upper_lid = upper_lid | cut(_rib_chan, at=[(-36, 0, 0), (-24, 0, 0), (-12, 0, 0), (12, 0, 0), (24, 0, 0), (36, 0, 0)])
+# recessed nameplate pad between center ribs
+upper_lid = upper_lid | cut(box(18, 16, 1.1, at=(0, 34, 0.05)))
+
+# barb relief pocket in front (+Y) edge for the snap tab barb
+upper_lid = upper_lid | cut(box(16, 1.6, 2.6, at=(0, 67.4, 6.7)))
+
+# 2 interleaved upper knuckles (2, 4): r3.4 tube, r2.2 bore = 0.4 radial
+# clearance around the D3.6 captive pin; 0.4 axial gaps to knuckles 1/3/5
+_tube = cyl(3.4, kw, axis="x") | cut(cyl(2.2, 14, axis="x"))
+upper_lid = upper_lid | add(_tube, at=(k2x, 0, hz))
+upper_lid = upper_lid | add(_tube, at=(k4x, 0, hz))
+
+# knuckle leaves bridging upper barrels to lid plate. Trimmed with the same
+# swing-relief prism so the leaf top follows the -31.8 deg ray through the
+# hinge axis: every leaf point then stays at alpha <= -31.8 deg and never
+# crosses the case wall plane during the 120 deg arc (r <= 3.46 inside the
+# k2/k4 notches otherwise). Leaf keeps r >= 2.47 from the pin axis.
+_leaf = box(11.6, 1.4, 6.5, at=(0, 2.8, 4.75)) | cut(_relief)
+upper_lid = upper_lid | add(_leaf, at=(k2x, 0, 0))
+upper_lid = upper_lid | add(_leaf, at=(k4x, 0, 0))
+
+# front cantilever snap-fit latch tab on +Y outer edge:
+# root bridge + vertical beam + inward barb; when lid is closed the barb
+# snaps into the lower_case catch recess (0.8 engagement into 1.5 recess)
+upper_lid = upper_lid | add(box(14.0, 1.6, 2.0, at=(0, 67.8, 3.0)))   # root bridge
+upper_lid = upper_lid | add(box(13.6, 1.6, 7.0, at=(0, 68.8, 5.5)))   # cantilever beam Y[68.0,69.6]
+upper_lid = upper_lid | add(box(13.2, 1.4, 1.6, at=(0, 67.9, 6.7)))   # snap barb
+upper_lid = upper_lid | mat("tactical_orange", color=(0.82, 0.40, 0.10), metallic=0.05, roughness=0.85)
+
+# ============================================================================
+# Mandatory kinematic / manufacturing contracts
+# ============================================================================
+assert grounded(lower_case, z=0, tol=0.05)
+assert grounded(upper_lid, z=0, tol=0.05)
+assert clearance(upper_lid, lower_case) >= 0.25
+# +120 deg about +X swings the lid UP and over the case (+Y rotates to +Z),
+# never down through Z < 0
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, hz), axis=(1, 0, 0), deg=120, steps=48)

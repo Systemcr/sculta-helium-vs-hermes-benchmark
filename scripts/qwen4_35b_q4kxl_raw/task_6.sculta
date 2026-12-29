@@ -1,0 +1,86 @@
+# ============================================================================
+# TASK 6 — Functional Machinist Mini Desk Vise (PCB & small-parts clamping)
+# 4 named parts: vise_base, sliding_jaw, leadscrew, knurled_knob
+# Units: mm, Z-up. Base plate rests flat on Z=0, footprint 120 x 64.
+# Leadscrew axis: horizontal along X at Y=0, Z=20. Mid-travel jaw gap: 25 mm.
+# ============================================================================
+units("mm")
+
+# ----------------------------------------------------------------------------
+# Shared parameters & helper macros
+# ----------------------------------------------------------------------------
+SCREW_PITCH = 3.5          # leadscrew pitch (task range 3.0..4.0)
+SCREW_ROOT  = 3.2          # thread root radius
+SCREW_CREST = 4.0          # thread crest radius
+AXIS_Z      = 20.0         # leadscrew / journal-bore axis height
+VD          = 4.2426       # half-diagonal of a 6 mm square V-groove cutter
+
+# Fixed-jaw clamping face at X=-38 (material at X<=-38): cutter centers sunk
+# 2.0 mm deep. Sliding-jaw clamping face at X=-13 (material at X>=-13).
+_gx = -38.0 - 2.0 + VD     # = -35.7574
+_sx = -13.0 + 2.0 - VD     # = -15.2426
+
+# Horizontal V-groove cutter: diamond prism, axis along Y
+def _vh(xc, z, L) = box(6, L, 6) | rot(0, 45, 0) | move(xc, 0, z)
+# Vertical V-groove cutter: diamond prism, axis along Z
+def _vv(xc, y, zc, L) = box(6, 6, L) | rot(0, 0, 45) | move(xc, y, zc)
+# Counterbored mounting-hole cutter (Sculta stdlib macro)
+def cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))
+
+# ----------------------------------------------------------------------------
+# Part 1: vise_base — flanged plate, fixed jaw tower, twin rails, journal block
+# ----------------------------------------------------------------------------
+vise_base = box(120, 64, 10, at=(0, 0, 5))                                   # plate 120x64x10, Z 0..10
+          | add(box(22, 38, 42, at=(-49, 0, 21)))                            # fixed jaw tower X -60..-38, Z 0..42
+          | add([box(78, 8, 6, at=(9, 18, 13)),                              # twin guide rails X -30..48, Z 10..16
+                 box(78, 8, 6, at=(9, -18, 13))])
+          | add(box(14, 30, 34, at=(51, 0, 17)))                             # thrust journal block X 44..58, Z 0..34
+          | cut(cbore_hole(2.75, 5.0, 5.5, 10), at=[(52, 25, 0), (52, -25, 0), (-52, 25, 0), (-52, -25, 0)])
+          | cut(box(68, 16, 5, at=(8, 0, 8.5)))                              # central leadscrew channel in plate top
+          | cut(cyl(4.5, 18, 32, axis="x", at=(51, 0, AXIS_Z)))              # smooth journal through-bore, Y=0 Z=20
+          | cut([_vh(_gx, 16, 44), _vh(_gx, 24, 44), _vh(_gx, 32, 44),      # crossed V-grooves, fixed jaw face
+                 _vv(_gx, -12, 27, 26), _vv(_gx, 0, 27, 26), _vv(_gx, 12, 27, 26)])
+          | mat("cast_iron", color=(0.32, 0.34, 0.37), metallic=0.72, roughness=0.82)
+
+# ----------------------------------------------------------------------------
+# Part 2: sliding_jaw — movable carriage at mid-travel (25 mm open gap)
+# ----------------------------------------------------------------------------
+sliding_jaw = box(20, 52, 30, at=(-3, 0, 27))                                # body X -13..7, Y -26..26, Z 12..42
+              | cut([box(24, 8.6, 7, at=(-3, 18, 13.5)),                     # guideway runner pockets, 0.30 clearance
+                     box(24, 8.6, 7, at=(-3, -18, 13.5))])
+              | cut(cyl(4.5, 24, 32, axis="x", at=(-3, 0, AXIS_Z)))          # internal leadscrew nut bore
+              | cut([_vh(_sx, 20, 48), _vh(_sx, 28, 48), _vh(_sx, 36, 48),  # V-grooved clamping face (-X)
+                     _vv(_sx, -13, 29, 22), _vv(_sx, 0, 29, 22), _vv(_sx, 13, 29, 22)])
+              | mat("satin_steel", color=(0.71, 0.73, 0.77), metallic=0.92, roughness=0.32)
+
+# ----------------------------------------------------------------------------
+# Part 3: leadscrew — helical spindle along X, 23 turns x 3.5 = 80.5 mm
+# ----------------------------------------------------------------------------
+leadscrew = thread(SCREW_ROOT, SCREW_CREST, SCREW_PITCH, 23)                 # built along +Z, Z 0..80.5
+            | rot(0, 90, 0)                                                  # +Z -> +X
+            | move(-18, 0, AXIS_Z)                                           # axis Y=0 Z=20, X -18..62.5
+            | mat("stainless_bright", color=(0.87, 0.88, 0.90), metallic=1.0, roughness=0.12)
+
+# ----------------------------------------------------------------------------
+# Part 4: knurled_knob — 20-flute thumbwheel + hub with tommy-bar cross-hole
+# ----------------------------------------------------------------------------
+knurled_knob = cyl(14, 11, 48, axis="x", at=(67.5, 0, AXIS_Z))               # wheel disc X 62..73, r14
+               | cut(cyl(4.35, 12.5, 48, axis="x", at=(66.75, 0, AXIS_Z)))   # leadscrew bore (0.34 clearance)
+               | cut(cyl(1.8, 14, 16, axis="x",                              # 20 radial grip flutes
+                         at=[(67.5, 14*cos(2*pi*i/20), AXIS_Z + 14*sin(2*pi*i/20)) for i in range(20)]))
+               | add(cyl(5.5, 9, 32, axis="x", at=(76.5, 0, AXIS_Z)))        # hub X 72..81
+               | cut(cyl(2.5, 20, 24, axis="y", at=(76.5, 0, AXIS_Z)))       # transverse tommy-bar cross-hole
+               | mat("anodized_crimson", color=(0.78, 0.12, 0.17), metallic=0.85, roughness=0.38)
+
+# ----------------------------------------------------------------------------
+# Mandatory assert contracts
+# ----------------------------------------------------------------------------
+assert grounded(vise_base, z=0)
+assert size_x(vise_base) >= 119.9
+assert size_y(vise_base) >= 63.9
+assert clearance(vise_base, sliding_jaw) >= 0.15        # ~0.30 rail/pocket print clearance
+assert clearance(vise_base, leadscrew) >= 0.15          # ~0.48 journal bore clearance
+assert clearance(sliding_jaw, leadscrew) >= 0.20        # ~0.48 nut bore clearance
+assert clearance(leadscrew, knurled_knob) >= 0.20       # ~0.34 knob bore clearance
+assert clearance(knurled_knob, vise_base) >= 0.20       # ~2.0 wheel-to-block/plate clearance
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)  # 16 mm travel, zero collision

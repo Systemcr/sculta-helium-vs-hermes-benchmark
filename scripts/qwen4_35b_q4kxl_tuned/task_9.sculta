@@ -1,0 +1,149 @@
+# Task 9 — Hot Wheels-style blown-engine dragster coupe (mm, Z-up, front = +X)
+units("mm")
+
+# ---------- BODY SIDE PROFILE (sketch x,z -> extruded along Y) ----------
+_side = extrude2d([
+  (40, 5.5), (40, 14.5), (8, 17.2), (-14, 17.2),
+  (-17, 19.3), (-27, 19.3), (-31, 18.2), (-37, 16.2),
+  (-38.8, 17.8), (-40, 17.5), (-40, 5.5)
+], -14, 14, plane="xz")
+
+# ---------- BODY PLAN PROFILE (sketch x,y -> extruded along Z) ----------
+_plan = extrude2d([
+  (40, -7), (40, 7), (37, 10.5), (31, 13.5), (20, 13.5),
+  (-34, 13.5), (-38, 11), (-40, 7),
+  (-40, -7), (-38, -11), (-34, -13.5), (20, -13.5),
+  (31, -13.5), (37, -10.5)
+], 4, 20)
+
+_hull = _side | intersect(_plan)
+
+# cutters: wheel wells, hood pocket, grille recess, door seams
+_wf = cyl(7.8, 40) | rot(90, 0, 0) | move(28, 0, 6.8)
+_wr = cyl(8.75, 40) | rot(90, 0, 0) | move(-24, 0, 7.75)
+_pocket = box(14, 11, 12) | move(17, 0, 20)
+_grille = box(4, 12, 4.5) | move(40, 0, 9)
+_seam1 = box(0.35, 30, 10) | move(5, 0, 11)
+_seam2 = box(0.35, 30, 10) | move(-12, 0, 11)
+
+_lip = box(2.5, 13, 1.6) | move(39.5, 0, 6.0)
+
+body = _hull
+  | cut([_wf, _wr, _pocket, _grille, _seam1, _seam2])
+  | add(_lip)
+  | mat("gloss_white", color=(0.93, 0.93, 0.94), metallic=0.15, roughness=0.12)
+  | group("carosserie")
+
+# ---------- CHASSIS PAN ----------
+chassis = box(70, 15, 1.2) | move(-1, 0, 4.9)
+  | mat("chassis_dark", color=(0.20, 0.20, 0.21), metallic=0.2, roughness=0.7)
+  | group("carosserie")
+  | intent("seated")
+
+# ---------- GREENHOUSE GLASS CANOPY ----------
+_can_side = extrude2d([
+  (8, 17.2), (2.5, 23.6), (-6.5, 23.2), (-13, 17.2)
+], -11, 11, plane="xz")
+_can_plan = extrude2d([
+  (-13, -10.2), (2, -9), (8, -6.5), (8, 6.5), (2, 9), (-13, 10.2)
+], 16, 24.5)
+canopy = _can_side | intersect(_can_plan)
+  | mat("tint_glass", color=(0.45, 0.85, 0.55, 0.5), alpha=0.5,
+        transmission=0.75, roughness=0.08, metallic=0.0)
+  | group("carosserie/glass")
+  | intent("seated")
+
+# ---------- SUPERCHARGED ENGINE (chrome) ----------
+_ebase = box(12, 9, 1.6) | move(17, 0, 14.8)
+_eblock = box(10.5, 8, 7.4) | move(17, 0, 19.3)
+_eplate = box(11.5, 9, 1.2) | move(17, 0, 23.6)
+_eruns = [cyl(0.85, 8.4, z0=16.8) | move(22.8, y, 0) for y in (-3.2, -1.6, 0, 1.6, 3.2)]
+_etrain = cyl(0.7, 8.4) | rot(90, 0, 0) | move(23.5, 0, 24.5)
+_esnout = cyl(2.0, 2.2) | rot(0, 90, 0) | move(23.3, 0, 19.0)
+
+engine = _ebase | add(_eblock) | add(_eplate) | add(_eruns) | add(_etrain) | add(_esnout)
+  | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08)
+  | group("powertrain/engine")
+  | intent("seated")
+
+# ---------- SIDE EXHAUST HEADERS (4 pipes per side + collector bar) ----------
+_pipes_l = [cyl(0.85, 11) | rot(-120, 0, 10) | move(x, 11.0, 8.2) for x in (-3, -6.5, -10, -13.5)]
+_pipes_r = [cyl(0.85, 11) | rot(120, 0, -10) | move(x, -11.0, 8.2) for x in (-3, -6.5, -10, -13.5)]
+_collector_l = cyl(1.0, 11.5) | rot(0, 90, 0) | move(-8.2, 11.6, 7.9)
+_collector_r = cyl(1.0, 11.5) | rot(0, 90, 0) | move(-8.2, -11.6, 7.9)
+
+exhaust_l = _pipes_l[0] | add(_pipes_l[1:]) | add(_collector_l)
+  | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08)
+  | group("powertrain/exhaust")
+  | intent("seated")
+exhaust_r = _pipes_r[0] | add(_pipes_r[1:]) | add(_collector_r)
+  | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08)
+  | group("powertrain/exhaust")
+  | intent("seated")
+
+# ---------- WHEELS ----------
+def tire(ro, ri, w) = revolve([
+  (ri, -w / 2), (ro - 0.8, -w / 2), (ro, -w / 2 + 0.85),
+  (ro, w / 2 - 0.85), (ro - 0.8, w / 2), (ri, w / 2), (ri, -w / 2)
+], segs=40) | rot(90, 0, 0)
+
+def rim(rr, w, side) = cyl(rr, w, z0=-w / 2)
+  | cut(cyl(rr - 0.9, 1.4, z0=w / 2 - 0.7))
+  | add([box(0.9, rr - 1.4, 0.85) | move(0, (rr + 0.6) / 2, w / 2 - 0.275) | rot(0, 0, 36 * i) for i in range(10)])
+  | rot(-90 * side, 0, 0)
+
+def hub(r, w, side) = cyl(r, 1.3, z0=-0.65) | rot(-90 * side, 0, 0) | move(0, side * (w / 2 + 0.35), 0)
+
+# front axle x=28 z=7 (r=7); rear axle x=-24 z=8.5 (r=8.5); track y=+-10.8
+tire_fl = tire(7, 4.6, 5.5) | move(28, 10.75, 7) | mat("tire_rubber", color=(0.09, 0.09, 0.09), roughness=0.85) | group("wheels/front_left") | intent("seated")
+rim_fl = rim(4.65, 5.5, 1) | move(28, 10.75, 7) | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08) | group("wheels/front_left") | intent("seated")
+hub_fl = hub(1.7, 5.5, 1) | move(28, 10.75, 7) | mat("dark_hub", color=(0.16, 0.16, 0.17), metallic=0.4, roughness=0.4) | group("wheels/front_left") | intent("seated")
+
+tire_fr = tire(7, 4.6, 5.5) | move(28, -10.75, 7) | mat("tire_rubber", color=(0.09, 0.09, 0.09), roughness=0.85) | group("wheels/front_right") | intent("seated")
+rim_fr = rim(4.65, 5.5, -1) | move(28, -10.75, 7) | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08) | group("wheels/front_right") | intent("seated")
+hub_fr = hub(1.7, 5.5, -1) | move(28, -10.75, 7) | mat("dark_hub", color=(0.16, 0.16, 0.17), metallic=0.4, roughness=0.4) | group("wheels/front_right") | intent("seated")
+
+tire_rl = tire(7.75, 5.15, 6.0) | move(-24, 10.5, 7.75) | mat("tire_rubber", color=(0.09, 0.09, 0.09), roughness=0.85) | group("wheels/rear_left") | intent("seated")
+rim_rl = rim(5.25, 6.0, 1) | move(-24, 10.5, 7.75) | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08) | group("wheels/rear_left") | intent("seated")
+hub_rl = hub(1.8, 6.0, 1) | move(-24, 10.5, 7.75) | mat("dark_hub", color=(0.16, 0.16, 0.17), metallic=0.4, roughness=0.4) | group("wheels/rear_left") | intent("seated")
+
+tire_rr = tire(7.75, 5.15, 6.0) | move(-24, -10.5, 7.75) | mat("tire_rubber", color=(0.09, 0.09, 0.09), roughness=0.85) | group("wheels/rear_right") | intent("seated")
+rim_rr = rim(5.25, 6.0, -1) | move(-24, -10.5, 7.75) | mat("chrome", color=(0.93, 0.94, 0.96), metallic=1.0, roughness=0.08) | group("wheels/rear_right") | intent("seated")
+hub_rr = hub(1.8, 6.0, -1) | move(-24, -10.5, 7.75) | mat("dark_hub", color=(0.16, 0.16, 0.17), metallic=0.4, roughness=0.4) | group("wheels/rear_right") | intent("seated")
+
+# ---------- FLAME LIVERY (thin inlay decals, kept clear of wheel arches) ----------
+# main flame: door/sill band between arches (x -14..20), tongues point forward (+X)
+_flame = [
+  (-14, 7.8), (19, 7.8), (20, 9.5), (16, 13.8), (11.5, 10.2),
+  (7, 14.0), (2.5, 10.4), (-2, 13.7), (-6.5, 10.0), (-11, 13.2),
+  (-13.5, 9.6), (-14, 8.8)
+]
+# thin yellow pinstripe above the flame
+_pinstripe = [
+  (-13.5, 14.6), (-8, 15.5), (-2, 14.7), (4, 15.6), (10, 14.8),
+  (16, 15.4), (19.5, 15.0), (16, 14.8), (10, 14.2), (4, 15.0),
+  (-2, 14.1), (-8, 14.9), (-13.5, 14.0)
+]
+# small green badge on rear quarter, above the rear arch
+_badge = [(-33.4, 15.3), (-31.2, 16.7), (-30.6, 16.0), (-32.8, 14.9)]
+
+flame_l = extrude2d(_flame, 13.5, 13.82, plane="xz")
+  | mat("flame_orange", color=(0.98, 0.42, 0.04), metallic=0.1, roughness=0.2)
+  | group("graphics/flames") | intent("seated")
+flame_r = extrude2d(_flame, -13.82, -13.5, plane="xz")
+  | mat("flame_orange", color=(0.98, 0.42, 0.04), metallic=0.1, roughness=0.2)
+  | group("graphics/flames") | intent("seated")
+
+pinstripe_l = extrude2d(_pinstripe, 13.5, 13.7, plane="xz")
+  | mat("streak_yellow", color=(1.0, 0.82, 0.10), metallic=0.1, roughness=0.25)
+  | group("graphics/flames") | intent("seated")
+pinstripe_r = extrude2d(_pinstripe, -13.7, -13.5, plane="xz")
+  | mat("streak_yellow", color=(1.0, 0.82, 0.10), metallic=0.1, roughness=0.25)
+  | group("graphics/flames") | intent("seated")
+
+badge_l = extrude2d(_badge, 13.5, 13.75, plane="xz")
+  | mat("logo_green", color=(0.15, 0.70, 0.25), metallic=0.3, roughness=0.35)
+  | group("graphics/flames") | intent("seated")
+badge_r = extrude2d(_badge, -13.75, -13.5, plane="xz")
+  | mat("logo_green", color=(0.15, 0.70, 0.25), metallic=0.3, roughness=0.35)
+  | group("graphics/flames") | intent("seated")

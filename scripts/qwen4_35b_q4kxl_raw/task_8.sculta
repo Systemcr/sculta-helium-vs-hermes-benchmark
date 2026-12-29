@@ -1,0 +1,146 @@
+units("mm")
+
+# ============================================================
+# Studio Broadcast Condenser Mic + Elastic Shock-Mount Rig
+# Z-up, mm. Mic axis = Z. 9 named parts, 8 PBR materials.
+# ============================================================
+
+# ------------------------------------------------------------
+# 1. mic_body -- contoured revolve, waist groove, switch pocket
+#    profile (r,z): z 0..97, max r 24 (O48), waist groove r 22.3
+# ------------------------------------------------------------
+_body_prof = [(0,0),(20,0),(23,1),(24,3),(24,52),(22.3,54.5),(22.3,61.5),(24,64),(24,90),(22.5,94),(22.5,97),(0,97)]
+mic_body = revolve(_body_prof, segs=48)
+mic_body = mic_body
+  | cut(cyl(13.5, 12, z0=-1))                          # XLR bore, recessed tail
+  | cut(box(2.4, 7, 13, at=(23.6, 0, 76)))             # low-cut/pad switch pocket
+  | add(box(1.5, 4, 8, at=(23.0, 0, 76)))              # recessed switch button
+  | mat("charcoal_enamel", color=(0.11,0.12,0.14), metallic=0.2, roughness=0.5)
+  | group("mic/chassis")
+
+# ------------------------------------------------------------
+# 2. status_ring -- translucent emissive acrylic halo at waist
+#    inner r=22.3 seats on groove floor; outer 24.9 proud of body
+# ------------------------------------------------------------
+status_ring = pipe(24.9, 22.5, 6, z0=55)
+  | mat("halo_acrylic", color=(0.15,0.85,0.95), transmission=0.75, emissive=(0.0,0.85,1.0), emissive_strength=1.8, roughness=0.12, alpha=0.92)
+  | group("mic/chassis")
+
+# ------------------------------------------------------------
+# 3. internal_capsule -- dual-diaphragm brass capsule on post
+#    post seats on body top face z=97; visible through grille
+# ------------------------------------------------------------
+_post = cyl(3, 25, z0=97)
+_caps_shell = cyl(14, 12, z0=110) | add(sphere(13, segs=32) | scale(1,1,0.35) | move(0,0,122))
+_caps_ring = torus(14.6, 1.0, segs=48) | move(0,0,116)
+internal_capsule = _post | add(_caps_shell) | add(_caps_ring)
+  | mat("polished_brass", color=(0.85,0.64,0.25), metallic=1.0, roughness=0.15)
+  | group("mic/head")
+
+# ------------------------------------------------------------
+# 4. headbasket_grille -- collar + 12 radial ribs + hoops + dome
+#    collar bore r=22.5 seats on body neck; open sightlines
+# ------------------------------------------------------------
+_gr_collar = pipe(25.5, 22.7, 8, z0=94)
+_gr_ribs = [box(2.4, 2.4, 37, at=(24*cos(2*pi*i/12), 24*sin(2*pi*i/12), 120.5), rot=(0,0,30*i)) for i in range(12)]
+_gr_hoops = [torus(24, 1.3, segs=48) | move(0,0,z) for z in (110, 122, 134)]
+_gr_topring = torus(24, 1.6, segs=48) | move(0,0,140)
+_gr_dome = sphere(24.5, segs=48, rings=24) | scale(1,1,0.5) | move(0,0,140) | cut(box(120,120,60, at=(0,0,110)))
+headbasket_grille = _gr_collar | add(_gr_ribs) | add(_gr_hoops) | add(_gr_topring) | add(_gr_dome)
+  | mat("satin_nickel", color=(0.73,0.75,0.79), metallic=1.0, roughness=0.3)
+  | group("mic/head")
+
+# ------------------------------------------------------------
+# 5. xlr_connector -- recessed barrel + face + 3 gold pins
+#    barrel OD 13.5 seats in body bore; pins face down into recess
+# ------------------------------------------------------------
+_x_barrel = pipe(13.5, 11.8, 8.3, z0=1)
+_x_face = cyl(13.5, 1.5, z0=9.3)
+_x_pins = [cyl(1.6, 5.3, z0=4) | move(6.5*cos(2*pi*i/3 + pi/2), 6.5*sin(2*pi*i/3 + pi/2), 0) for i in range(3)]
+xlr_connector = _x_barrel | add(_x_face) | add(_x_pins)
+  | mat("gold_plated", color=(0.85,0.70,0.35), metallic=1.0, roughness=0.25)
+  | group("mic/tail")
+
+# ------------------------------------------------------------
+# 6. clamp_sleeve -- shock collar with radial grip-rib grooves
+#    bore 25.2 clears body (24) and halo ring (24.9) by >= 0.3
+# ------------------------------------------------------------
+_sleeve_grooves = [box(1.4, 1.4, 12, at=(29*cos(2*pi*i/20 + 0.157), 29*sin(2*pi*i/20 + 0.157), 58), rot=(0,0,360*i/20 + 9)) for i in range(20)]
+clamp_sleeve = pipe(29, 25.2, 16, z0=50)
+  | cut(_sleeve_grooves)
+  | mat("gunmetal", color=(0.35,0.37,0.40), metallic=0.9, roughness=0.45)
+  | group("mount/core")
+
+# ------------------------------------------------------------
+# 7. suspension_frame -- twin O92 rings + 4 posts + 2 pivot lugs
+#    ring wall r 43..46; cords anchor on inner wall r=43
+# ------------------------------------------------------------
+_fr_ring1 = pipe(46, 43, 7, z0=42.5)
+_fr_ring2 = pipe(46, 43, 7, z0=66.5)
+_fr_posts = [cyl(2, 28, z0=44) | move(46*cos(2*pi*i/4), 46*sin(2*pi*i/4), 0) for i in range(4)]
+_fr_lug_p = cyl(3.5, 6, z0=0) | rot(0,90,0) | move(44,0,58)
+_fr_lug_m = cyl(3.5, 6, z0=0) | rot(0,-90,0) | move(-44,0,58)
+suspension_frame = _fr_ring1 | add(_fr_ring2) | add(_fr_posts) | add(_fr_lug_p) | add(_fr_lug_m)
+  | mat("gunmetal", color=(0.35,0.37,0.40), metallic=0.9, roughness=0.45)
+  | group("mount/suspension")
+
+# ------------------------------------------------------------
+# 8. elastic_cords -- bezier+tube elastomer suspension, zig-zag
+#    3 V-pairs (upper to ring2 z=70, lower to ring1 z=46) share
+#    radial handles at sleeve anchors (r=29.4, z=58) so the part
+#    is ONE connected shell; 3 lower ring connectors (z=46) link
+#    the pairs around. All ends stand 0.4 off walls (r=29 / r=43)
+#    with radial end tangents -> zero interpenetration.
+# ------------------------------------------------------------
+def _uc(a1, a2) = tube(bezier([(42.6*cos(a2), 42.6*sin(a2), 70), (36*cos(a2), 36*sin(a2), 70), (36*cos(a1), 36*sin(a1), 58), (29.4*cos(a1), 29.4*sin(a1), 58)], segs=20), r=1.6)
+def _lc(a1, a2) = tube(bezier([(29.4*cos(a1), 29.4*sin(a1), 58), (36*cos(a1), 36*sin(a1), 58), (36*cos(a2), 36*sin(a2), 46), (42.6*cos(a2), 42.6*sin(a2), 46)], segs=20), r=1.6)
+def _ccs(x, y) = tube(bezier([(42.6*cos(x), 42.6*sin(x), 46), (40*cos(x), 40*sin(x), 46), (40*cos(y), 40*sin(y), 46), (42.6*cos(y), 42.6*sin(y), 46)], segs=16), r=1.6)
+
+elastic_cords = _uc(30*pi/180, 75*pi/180)
+  | add(_lc(30*pi/180, 75*pi/180))
+  | add(_uc(150*pi/180, 195*pi/180))
+  | add(_lc(150*pi/180, 195*pi/180))
+  | add(_uc(270*pi/180, 315*pi/180))
+  | add(_lc(270*pi/180, 315*pi/180))
+  | add(_ccs(75*pi/180, 135*pi/180))
+  | add(_ccs(135*pi/180, 195*pi/180))
+  | add(_ccs(195*pi/180, 255*pi/180))
+  | add(_ccs(255*pi/180, 315*pi/180))
+  | add(_ccs(315*pi/180, 375*pi/180))
+  | add(_ccs(375*pi/180, 435*pi/180))
+  | mat("elastomer_black", color=(0.09,0.09,0.10), metallic=0.0, roughness=0.85)
+  | group("mount/suspension")
+
+# ------------------------------------------------------------
+# 9. swivel_yoke -- U-yoke, thumbwheels, threaded stand adapter
+#    arm inner faces x=+-50 meet frame pivot lugs at x=+-50, z=58
+# ------------------------------------------------------------
+_y_prof = [(-58,-28),(58,-28),(58,62),(50,62),(50,-20),(-50,-20),(-50,62),(-58,62)]
+_yoke_body = extrude2d(_y_prof | fillet2d(3), -6, 6, plane="xz")
+_y_wheel_p = cyl(7, 6, segs=32) | rot(0,90,0) | move(57,0,58)
+_y_wheel_m = cyl(7, 6, segs=32) | rot(0,-90,0) | move(-57,0,58)
+_y_hub_p = cyl(3, 3, z0=0) | rot(0,90,0) | move(62,0,58)
+_y_hub_m = cyl(3, 3, z0=0) | rot(0,-90,0) | move(-62,0,58)
+_y_knurl = [box(4, 1.2, 1.2, at=(61, 7*cos(2*pi*i/12), 58+7*sin(2*pi*i/12))) for i in range(12)]
+_y_knurl_m = [box(4, 1.2, 1.2, at=(-61, 7*cos(2*pi*i/12), 58+7*sin(2*pi*i/12))) for i in range(12)]
+_y_adapter = cyl(13, 7, z0=-34.5) | add(thread(2.4, 3.2, 2.5, 5) | move(0,0,-46.5))
+swivel_yoke = _yoke_body | add(_y_wheel_p) | add(_y_wheel_m) | add(_y_hub_p) | add(_y_hub_m)
+  | cut(_y_knurl) | cut(_y_knurl_m) | add(_y_adapter)
+  | mat("yoke_black", color=(0.13,0.13,0.15), metallic=0.6, roughness=0.5)
+  | group("mount/base")
+
+# ------------------------------------------------------------
+# Contracts: clearances, kinematics, sizes, grounding
+# ------------------------------------------------------------
+assert clearance(clamp_sleeve, mic_body) >= 0.08, "sleeve-body clearance"
+assert clearance(status_ring, clamp_sleeve) >= 0.08, "halo-sleeve clearance"
+assert clearance(headbasket_grille, internal_capsule) >= 4.0, "capsule sightline clearance"
+assert clearance(elastic_cords, mic_body) >= 2.0, "cords-body clearance"
+assert clearance(clamp_sleeve, elastic_cords) >= 0.08, "cords-sleeve clearance"
+assert clearance(elastic_cords, suspension_frame) >= 0.08, "cords-frame clearance"
+assert size_x(mic_body) == 48, "mic body diameter 48"
+assert size_z(mic_body) == 97, "mic body height 97"
+assert volume(mic_body) > 1000, "mic body volume"
+assert grounded(swivel_yoke, z=-46.5, tol=0.01), "yoke grounded at stand thread"
+assert swing_clear(mic_body, swivel_yoke, origin=(0,0,0), axis=(1,0,0), deg=10, steps=12) >= 0.5, "mic articulates in cradle"
+assert swing_clear(swivel_yoke, suspension_frame, origin=(0,0,58), axis=(1,0,0), deg=12, steps=12) >= 0.0, "yoke swivels on pivot lugs"

@@ -1,0 +1,41 @@
+units("mm")
+
+# ---- parameters (all mm) ----
+_w  = 100.0          # outer X
+_d  = 68.0           # outer Y
+_h  = 28.0           # outer Z (0..28)
+_t  = 2.5            # wall + floor thickness
+_rc = 6.0            # outer corner fillet radius
+_st_r   = 3.0        # standoff outer radius (dia 6)
+_st_bot = 2.5        # standoff base Z (= interior floor top)
+_st_top = 8.5        # standoff top Z (6 mm above floor)
+_ph_r   = 1.25       # pilot hole radius (dia 2.5)
+_ph_bot = 4.0        # pilot hole bottom Z (8.5 - 4.5 deep, does not pierce floor)
+_usb_w  = 9.2        # USB-C width (X)
+_usb_h  = 3.4        # USB-C height (Z)
+_usb_z  = 13.5       # USB-C center Z
+
+# ---- outer shell: rounded-rect 2D sketch extruded 0..28 ----
+_outer = rect2d(_w, _d) | fillet2d(_rc) | extrude2d(0, _h)
+
+# ---- interior cavity: open top, 2.5 wall / 2.5 floor ----
+# inner profile = outer offset inward by _t; corner radius _rc - _t keeps uniform walls
+_cavity = rect2d(_w - 2*_t, _d - 2*_t) | fillet2d(_rc - _t) | extrude2d(_t, _h + 1.0)
+
+_body = _outer | cut(_cavity)
+
+# ---- four PCB standoffs, base Z=2.5, top Z=8.5 ----
+# (cyl at= places the primitive CENTER at z, so center = (2.5+8.5)/2 = 5.5)
+_st = [(40, 24), (40, -24), (-40, 24), (-40, -24)]
+_body = _body | add(cyl(_st_r, _st_top - _st_bot, at=[(x, y, (_st_bot + _st_top)/2) for (x, y) in _st]))
+
+# ---- coaxial blind pilot holes: dia 2.5, 4.5 deep from standoff top (bottom Z=4.0) ----
+# cut cylinder spans 4.0..8.6 (0.1 past standoff top for a clean open cut)
+_body = _body | cut(cyl(_ph_r, _st_top - _ph_bot + 0.1, at=[(x, y, (_ph_bot + _st_top + 0.1)/2) for (x, y) in _st]))
+
+# ---- USB-C cutout through -Y wall: 9.2 x 3.4, centered X=0, Z=13.5 ----
+# wall spans y=-34..-31.5; cut box (centered) spans y=-35..-31 (through + into cavity)
+_body = _body | cut(box(_usb_w, 4.0, _usb_h, at=(0, -33.0, _usb_z)))
+
+# ---- matte dark-slate/charcoal polymer ----
+enclosure = _body | mat("charcoal_polymer", color=(0.16, 0.17, 0.19), metallic=0.0, roughness=0.9)

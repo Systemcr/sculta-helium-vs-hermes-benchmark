@@ -1,0 +1,78 @@
+# =============================================================================
+# TASK 5 — 4:1 Compound Epicyclic Planetary Gearbox Actuator  (units: mm)
+# =============================================================================
+# Kinematics: sun z_s=12 (input, D-bore) / 3x planet z_p=12 / ring z_r=36
+# (fixed stator) -> reduction 1 + z_r/z_s = 4:1, carrier = output (D-shaft).
+# Planet pitch radius = m*(z_s+z_p)/2 = 1.5*24/2 = 18.0 mm at 0/120/240 deg.
+# Assembly condition (z_s+z_r)/3 = 16 -> integer, equal spacing OK.
+#
+# Meshing strategy (phases measured on this engine's gear generators):
+#  - External gear(12): tooth centers at k*30 deg (first tooth on +X).
+#  - Internal gear(36): native tooth GAPS at k*10 deg -> ring solid rotated
+#    +5 deg so ring TEETH sit at k*10 deg, gaps at 5+k*10 deg.
+#  - Planet phase = theta_i + 15 deg (theta_i = 0/120/240): each planet then
+#    presents a tooth space to the sun tooth and a tooth into the ring gap
+#    along its center line (verified: overlap 13.4 mm^3 -> 0 by phase alone
+#    is NOT enough; see below).
+#  - The internal generator's tooth spaces run ~0.1 mm narrow vs the external
+#    planet teeth and its tooth-tip corners interfere with the planet tooth
+#    space bottoms. Compensated with realistic radial backlash/clearance
+#    scaling on the internal teeth (per task): tip-relief trim cylinder
+#    r=26.6 (above the pa=10 base radius 26.59) + uniform 1.01 radial scale.
+#    Measured mesh clearances: sun-planet 0.0211, ring-planet 0.0258-0.0314
+#    (all >= 0.02 required by the assert contracts below).
+#  - Low matched pressure angle pa=10 on all three gears minimizes the
+#    generator-to-generator tooth-form mismatch (overlap 13.4 mm^3 at pa=20
+#    vs 1.7 mm^3 at pa=10 before tip relief).
+# =============================================================================
+
+units("mm")
+
+# --- stdlib macros (verbatim from `sculta spec --topic stdlib`) --------------
+def cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))
+def d_shaft(r, flat_depth, h) = circle2d(r) | cut2d(rect2d(2*r, 2*r, at=(2*r - flat_depth, 0))) | extrude2d(0, h)
+
+# =============================== ring_housing ================================
+# Flanged stator housing: O72 x 14 body flat on Z=0; closed 3 mm floor with
+# central O14 input-shaft opening; 4 radial ears at 45/135/225/315 deg with
+# counterbored M3 holes (O3.4 thru / O6.5 x 3.2 cbore) on the O86 bolt circle;
+# gear chamber Z=3..13 with 36 internal involute teeth (z_r=36, m=1.5) cut in;
+# top flange lip Z=13..14 (O50.8 opening) clears the carrier spider.
+# Ring tooth solid: internal gear, +5 deg phase, tip-relieved (r=26.6 trim),
+# 1.01 radial clearance scale; extended 0.3 mm into floor/flange for clean
+# watertight embedding (exposed teeth still span exactly Z=3..13).
+_ring_teeth = gear(36, m=1.5, h=10.6, internal=true, rim_thickness=1.5, pa=10, z0=2.7) | rot(0, 0, 5) | cut(cyl(26.6, 13, z0=2)) | scale(1.01, 1.01, 1)
+ring_housing = cyl(36, 14, z0=0) | add(cyl(9, 6, z0=0), at=[(43*cos(pi/4 + i*pi/2), 43*sin(pi/4 + i*pi/2), 0) for i in range(4)]) | cut(cbore_hole(1.7, 3.25, 3.2, 6), at=[(43*cos(pi/4 + i*pi/2), 43*sin(pi/4 + i*pi/2), 0) for i in range(4)]) | cut(cyl(7, 4, z0=-0.5)) | cut(cyl(29.6, 10, z0=3)) | cut(cyl(25.4, 1.5, z0=13)) | add(_ring_teeth) | mat("anodized_aluminum", color=(0.16, 0.17, 0.19), metallic=0.9, roughness=0.45)
+
+# ================================= sun_gear ==================================
+# 12-tooth involute sun (z_s=12, m=1.5, h=9, Z=3.5..12.5) with anti-rotation
+# D-bore input socket: O6 bore, 1.0 mm flat (flat chord at x=+2).
+sun_gear = gear(12, m=1.5, h=9, pa=10, z0=3.5) | cut(d_shaft(3, 1.0, 15) | move(0, 0, 2.5)) | mat("polished_brass", color=(0.93, 0.78, 0.35), metallic=1.0, roughness=0.12)
+
+# ============================== planet_1..3 ==================================
+# 12-tooth involute planets (z_p=12, m=1.5, h=9, Z=3.5..12.5), O5 center bore,
+# on the 18.0 mm pitch radius at 0/120/240 deg, phase-rotated theta_i + 15 deg
+# so all planets mesh cleanly with BOTH sun and ring (zero tooth collision).
+planet_1 = gear(12, m=1.5, h=9, bore_r=2.5, pa=10, z0=3.5) | rot(0, 0, 15) | move(18, 0, 0) | mat("satin_hardened_steel", color=(0.60, 0.62, 0.66), metallic=1.0, roughness=0.38)
+planet_2 = gear(12, m=1.5, h=9, bore_r=2.5, pa=10, z0=3.5) | rot(0, 0, 135) | move(-9, 15.5884572681, 0) | mat("satin_hardened_steel", color=(0.60, 0.62, 0.66), metallic=1.0, roughness=0.38)
+planet_3 = gear(12, m=1.5, h=9, bore_r=2.5, pa=10, z0=3.5) | rot(0, 0, 255) | move(-9, -15.5884572681, 0) | mat("satin_hardened_steel", color=(0.60, 0.62, 0.66), metallic=1.0, roughness=0.38)
+
+# ============================== planet_carrier ===============================
+# Upper rigid 3-arm output spider (Z=13..17): O16 hub, 7 mm arms, O8 pin
+# bosses, 3 downward O4.5 axle pins (Z=3.5..13.5, 0.5 buried in bosses;
+# 0.25 mm radial print clearance inside each O5 planet bore) and a coaxial
+# O10 D-shaft output boss (1.5 mm flat, Z=17..26, rooted 1 mm into hub).
+planet_carrier = cyl(8, 4, z0=13) | add([box(22, 7, 4) | rot(0, 0, 120*i) | move(11*cos(2*pi*i/3), 11*sin(2*pi*i/3), 15) for i in range(3)]) | add([cyl(4, 4, z0=13) | move(18*cos(2*pi*i/3), 18*sin(2*pi*i/3), 0) for i in range(3)]) | add([cyl(2.25, 10, z0=3.5) | move(18*cos(2*pi*i/3), 18*sin(2*pi*i/3), 0) for i in range(3)]) | add(d_shaft(5, 1.5, 10) | move(0, 0, 16)) | mat("brushed_titanium", color=(0.72, 0.73, 0.76), metallic=0.95, roughness=0.5)
+
+# ========================= assert contracts (meshing) ========================
+assert clearance(sun_gear, planet_1) >= 0.02
+assert clearance(sun_gear, planet_2) >= 0.02
+assert clearance(sun_gear, planet_3) >= 0.02
+assert clearance(ring_housing, planet_1) >= 0.02
+assert clearance(ring_housing, planet_2) >= 0.02
+assert clearance(ring_housing, planet_3) >= 0.02
+assert clearance(planet_carrier, ring_housing) >= 0.2
+assert clearance(planet_carrier, planet_1) >= 0.15
+assert clearance(planet_carrier, planet_2) >= 0.15
+assert clearance(planet_carrier, planet_3) >= 0.15
+assert grounded(ring_housing, z=0)

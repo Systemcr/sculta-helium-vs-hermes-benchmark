@@ -1,0 +1,197 @@
+# =====================================================================
+#  Studio Broadcast Condenser Microphone & Elastic Shock-Mount Rig
+#  Sculta-Pipe | units: mm | Z-up
+#  Hierarchy: mic/{chassis,head,tail}  +  mount/{core,suspension,yoke}
+#  10 named parts + 2 thumbwheel instances, 11 PBR materials
+# =====================================================================
+units("mm")
+
+# ---------- small vector helpers ----------
+def _polar(r, adeg, z) = (r*cos(adeg*pi/180), r*sin(adeg*pi/180), z)
+def _lerp3(p, q, t) = (p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t, p[2]+(q[2]-p[2])*t)
+def _add3(p, q) = (p[0]+q[0], p[1]+q[1], p[2]+q[2])
+def _mul3(p, s) = (p[0]*s, p[1]*s, p[2]*s)
+
+# =====================================================================
+#  MIC  (axis = Z, centered on origin)
+# =====================================================================
+
+# ---- mic_body: revolved studio condenser chassis, ~O48 x 115 ----
+# profile: bottom face z=30 -> barrel r=24 -> waist groove (status ring)
+#          -> upper barrel -> neck taper r=21 for headbasket skirt
+_mb_solid = revolve([
+  (0,30),(19,30),(22.5,31.5),(24,34),(24,66),
+  (22.6,68.5),(22.6,75.5),(24,78),(24,132),(23,134),(21,140),(21,145),(0,145)
+], segs=64)
+_mb_pocket = cyl(9.6, 6.2, z0=29.9)                 # recessed XLR pocket (ceiling z=36.1)
+_mb_swcut  = box(8, 3, 16) | move(0, -23.2, 88)     # low-cut / pad switch recess (-Y side)
+_sw1 = cyl(1.5, 2.8, segs=16) | rot(90,0,0) | move(2.2, -21.5, 88)
+_sw2 = cyl(1.5, 2.8, segs=16) | rot(90,0,0) | move(-2.2, -21.5, 88)
+_mb_label = text3d("SC-87", height=4, depth=0.6) | map_surface(_mb_solid, mode="wrap", offset=-0.25)
+mic_body = _mb_solid
+  | cut(_mb_pocket)
+  | cut(_mb_swcut)
+  | add([_sw1, _sw2])
+  | add(_mb_label)
+  | mat("charcoal_enamel", color=(0.13,0.13,0.15), metallic=0.35, roughness=0.55)
+  | group("mic/chassis")
+  | intent("seated")
+
+# ---- status_ring: translucent emissive acrylic halo in the waist groove ----
+status_ring = pipe(24.6, 22.8, 5.5, z0=69.25)
+  | mat("acrylic_halo", color=(0.20,0.90,1.00), metallic=0.0, roughness=0.12,
+        transmission=0.70, ior=1.49, emissive=(0.0,0.60,0.80), emissive_strength=1.6)
+  | group("mic/chassis")
+  | intent("seated")
+
+# ---- internal_capsule: dual-diaphragm brass capsule on internal post ----
+_ic_post  = cyl(3, 12.2, z0=145)                    # post lands on body top face z=145
+_ic_shell = cyl(11, 16, z0=155)
+  | cut(torus(11, 0.7, segs=48, rings=16) | move(0,0,160))
+  | cut(torus(11, 0.7, segs=48, rings=16) | move(0,0,166))
+_ic_top = cyl(6, 1.6, z0=170.5) | add(sphere(2.2, segs=24, rings=12) | move(0,0,173))
+internal_capsule = _ic_shell
+  | add(_ic_post)
+  | add(_ic_top)
+  | mat("polished_brass", color=(0.85,0.66,0.26), metallic=0.95, roughness=0.18)
+  | group("mic/head")
+
+# ---- headbasket_grille: rib cage + hoops + solid dome, satin nickel ----
+_hb_skirt = pipe(24, 21.25, 8, z0=140)              # skirt slips over body neck (0.25 clr)
+_hb_ribs  = [box(1.8, 1.8, 45) | move(0, 23.5, 169.5) | rot(0,0,i*36) for i in range(10)]
+_hb_hoop1 = torus(23.5, 1.7, segs=64, rings=20) | move(0,0,149.5)
+_hb_hoop2 = torus(23.5, 1.7, segs=64, rings=20) | move(0,0,191.5)
+_hb_dome  = revolve([(25*cos(t*pi/24), 190 + 13*sin(t*pi/24)) for t in range(13)] + [(0,190)], segs=48)
+headbasket_grille = _hb_skirt
+  | add(_hb_ribs)
+  | add(_hb_hoop1)
+  | add(_hb_hoop2)
+  | add(_hb_dome)
+  | mat("satin_nickel", color=(0.76,0.78,0.80), metallic=0.9, roughness=0.30)
+  | group("mic/head")
+  | intent("seated")
+
+# ---- xlr_connector: recessed XLR-3M barrel with face plate ----
+_xl_barrel = pipe(9.4, 7.8, 6, z0=30)               # z=30..36, inside pocket (r=9.6)
+_xl_face   = cyl(8.3, 1.2, z0=34.8)                 # r=8.3 overlaps barrel wall (7.8..9.4)
+xlr_connector = _xl_barrel
+  | add(_xl_face)
+  | mat("nickel_plated", color=(0.62,0.64,0.68), metallic=0.9, roughness=0.35)
+  | group("mic/tail")
+  | intent("seated")
+
+# ---- xlr_pins: 3 gold contacts on a carrier face plate ----
+_xl_pins = [cyl(1.1, 4.6, segs=16)
+            | move(4*cos((90+i*120)*pi/180), 4*sin((90+i*120)*pi/180), 30.2)
+            for i in range(3)]
+_xl_plate = cyl(6.5, 1.4, z0=29.2)
+xlr_pins = _xl_pins[0]
+  | add(_xl_pins[1:] + [_xl_plate])
+  | mat("gold_plated", color=(0.95,0.78,0.35), metallic=1.0, roughness=0.15)
+  | group("mic/tail")
+
+# =====================================================================
+#  MOUNT
+# =====================================================================
+
+# ---- clamp_sleeve: knurled clamping collar around mic_body ----
+_cs_core = pipe(28, 24.3, 20, z0=92)                # z=92..112, 0.3 radial clr on body
+_cs_ribs = [box(1.8, 1.8, 16) | move(0, 28.7, 102) | rot(0,0,i*22.5) for i in range(16)]
+_cs_tabs = [box(6, 5, 5) | move(29, 0, zc) | rot(0,0,a)
+            for (a, zc) in [(0,95), (60,108), (120,95), (180,108), (240,95), (300,108)]]
+clamp_sleeve = _cs_core
+  | add(_cs_ribs)
+  | add(_cs_tabs)
+  | mat("gunmetal_anodized", color=(0.30,0.32,0.38), metallic=0.85, roughness=0.42)
+  | group("mount/core")
+  | intent("seated")
+
+# ---- suspension_frame: dual O92 rings + 4 struts + cord anchor tabs ----
+_sf_ring_top = torus(46, 2.6, segs=80, rings=24) | move(0,0,118)
+_sf_ring_bot = torus(46, 2.6, segs=80, rings=24) | move(0,0,88)
+_sf_struts = [box(3.4, 3.4, 36) | move(46*cos(i*90*pi/180), 46*sin(i*90*pi/180), 103)
+              for i in range(4)]
+_sf_tabs = [box(4.5, 5, 5) | move(41.75, 0, zc) | rot(0,0,a)
+            for (a, zc) in [(30,118), (90,88), (150,118), (210,88), (270,118), (330,88)]]
+suspension_frame = _sf_ring_top
+  | add(_sf_ring_bot)
+  | add(_sf_struts)
+  | add(_sf_tabs)
+  | mat("frame_aluminum", color=(0.22,0.23,0.26), metallic=0.85, roughness=0.40)
+  | group("mount/suspension")
+
+# ---- elastic_cords: continuous zig-zag elastomer suspension ----
+# Closed 12-anchor loop: 6 sleeve tabs (z=95/108, face r=32) interleaved with
+# 6 ring tabs (z=88/118, face r=39.5) at 30 deg steps.  Every chord sweeps
+# only 30 deg so the whole cord web stays inside the radial band
+# r = 32.6 .. 38.9 -- it can never reach a tab face (<=32 / >=39.5).
+# Bezier control points sit near the chord (bow 0.8 outward) giving taut
+# slightly-arced elastomer bands; beads (r=1.7) fuse all 12 segments into
+# ONE connected shell.
+_A = [
+  _polar(34.0,   0,  95), _polar(37.6,  30, 118), _polar(34.0,  60, 108),
+  _polar(37.6,  90,  88), _polar(34.0, 120,  95), _polar(37.6, 150, 118),
+  _polar(34.0, 180, 108), _polar(37.6, 210,  88), _polar(34.0, 240,  95),
+  _polar(37.6, 270, 118), _polar(34.0, 300, 108), _polar(37.6, 330,  88)
+]
+def _seg(p0, p3, amid, bow=1.2) = tube(bezier([
+  p0,
+  _add3(_lerp3(p0, p3, 0.33), _polar(bow, amid, 0)),
+  _add3(_lerp3(p0, p3, 0.66), _polar(bow, amid, 0)),
+  p3
+], segs=16), r=1.7)
+_ec_segs = [_seg(_A[i], _A[(i+1)%12], 15 + i*30) for i in range(12)]
+_bead_pts = [
+  _polar(35.4, 0, 95), _polar(36.2, 30, 118), _polar(35.4, 60, 108), _polar(36.2, 90, 88),
+  _polar(35.4, 120, 95), _polar(36.2, 150, 118), _polar(35.4, 180, 108), _polar(36.2, 210, 88),
+  _polar(35.4, 240, 95), _polar(36.2, 270, 118), _polar(35.4, 300, 108), _polar(36.2, 330, 88)
+]
+_beads = [sphere(1.9, segs=16, rings=10)
+          | move(_bead_pts[i][0], _bead_pts[i][1], _bead_pts[i][2]) for i in range(12)]
+elastic_cords = _ec_segs[0]
+  | add(_ec_segs[1:])
+  | add(_beads)
+  | mat("elastomer_black", color=(0.09,0.09,0.10), metallic=0.0, roughness=0.85)
+  | group("mount/suspension")
+  | intent("seated")
+
+# ---- swivel_yoke: contoured U-yoke, pivot studs, stand adapter ----
+_yk_profile = fillet2d([
+  (-57.5,14,5),(57.5,14,5),(57.5,108,4),(49.5,108,3),
+  (49.5,24,4),(-49.5,24,4),(-49.5,108,3),(-57.5,108,4)
+], segs=6)
+_yk_body   = extrude2d(_yk_profile, -5, 5, plane="xz")
+_yk_stud_r = cyl(3.5, 11, segs=24) | rot(0,90,0) | move(47.7, 0, 102)
+_yk_stud_l = cyl(3.5, 11, segs=24) | rot(0,-90,0) | move(-47.7, 0, 102)
+_yk_collar = cyl(7.5, 6, z0=9)
+_yk_washer = cyl(9, 2.5, z0=7)
+_yk_stud   = thread(3.6, 4.2, 2, 4)                 # 5/8"-class stand stud, z=0..8
+swivel_yoke = _yk_body
+  | add(_yk_stud_r)
+  | add(_yk_stud_l)
+  | add(_yk_collar)
+  | add(_yk_washer)
+  | add(_yk_stud)
+  | mat("yoke_steel", color=(0.45,0.47,0.52), metallic=0.9, roughness=0.38)
+  | group("mount/yoke")
+  | intent("seated")
+
+# ---- thumbwheels: side locking knobs (instanced pair) ----
+_knob = cyl(6, 5, segs=32)
+  | rot(0,90,0)
+  | cut(torus(6, 0.6, segs=32, rings=12) | rot(0,90,0) | move(2.5,0,0))
+  | mat("knob_anodized_red", color=(0.72,0.16,0.14), metallic=0.55, roughness=0.45)
+thumbwheels = inst(_knob, at=[(58.7, 0, 102), (-58.7, 0, 102)],
+                   group="mount/yoke", name="thumbwheel")
+
+# =====================================================================
+#  CONTRACTS
+# =====================================================================
+assert clearance(clamp_sleeve, mic_body) >= 0.08, "clamp sleeve radial clearance"
+assert clearance(status_ring, mic_body) >= 0.08, "status ring groove clearance"
+assert clearance(headbasket_grille, internal_capsule) >= 0.08, "capsule sightline clearance"
+assert clearance(elastic_cords, clamp_sleeve) >= 0.08, "cord-to-sleeve-tab clearance"
+assert clearance(elastic_cords, suspension_frame) >= 0.08, "cord-to-frame-tab clearance"
+assert grounded(swivel_yoke, z=0, tol=1e-4), "stand adapter grounded on Z=0"
+assert size_z(mic_body) >= 114.9, "mic body height ~115"
+assert size_x(suspension_frame) >= 96.9, "suspension rings span ~O92"

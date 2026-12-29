@@ -15,7 +15,7 @@ let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
 
-const ARM_ORDER = ['helium', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
+const ARM_ORDER = ['helium', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
@@ -41,9 +41,11 @@ function getAvailableArms(task) {
 function resolvePresetArms(task, preset) {
   const bestOf = (rawK, tunedK) => (task.arms[tunedK] && task.arms[tunedK].score > task.arms[rawK].score) ? tunedK : rawK;
   const qwenBest = bestOf('qwen4_35b_raw', 'qwen4_35b_tuned');
+  const qwenQ4Best = bestOf('qwen4_35b_q4kxl_raw', 'qwen4_35b_q4kxl_tuned');
   const iqBest = bestOf('turbo_iq4xs_raw', 'turbo_iq4xs_tuned');
   const q5mBest = bestOf('turbo_q5m_raw', 'turbo_q5m_tuned');
   const q5lBest = bestOf('turbo_q5_raw', 'turbo_q5_tuned');
+  if (preset === 'q6_vs_q4') return [qwenBest, qwenQ4Best];
   if (preset === 'he_vs_qwen4') return ['helium', qwenBest];
   if (preset === 'iq4xs_vs_qwen4') return [iqBest, qwenBest];
   if (preset === 'iq4xs_vs_q5m') return [iqBest, q5mBest];
@@ -365,6 +367,8 @@ function renderSummaryTable() {
     const he = t.arms.helium;
     const qw4r = t.arms.qwen4_35b_raw;
     const qw4t = t.arms.qwen4_35b_tuned;
+    const qw4q4r = t.arms.qwen4_35b_q4kxl_raw;
+    const qw4q4t = t.arms.qwen4_35b_q4kxl_tuned;
     const iqr = t.arms.turbo_iq4xs_raw;
     const iqt = t.arms.turbo_iq4xs_tuned;
     const q5mr = t.arms.turbo_q5m_raw;
@@ -380,6 +384,7 @@ function renderSummaryTable() {
         <td><strong>Task ${t.id}: ${esc(t.short)}</strong></td>
         <td>${scorePill(he)}</td>
         <td>${pairPill(qw4r, qw4t)}</td>
+        <td>${pairPill(qw4q4r, qw4q4t)}</td>
         <td>${pairPill(iqr, iqt)}</td>
         <td>${pairPill(q5mr, q5mt)}</td>
         <td>${pairPill(q5lr, q5lt)}</td>

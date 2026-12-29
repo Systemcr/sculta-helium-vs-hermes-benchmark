@@ -1,0 +1,41 @@
+# Task 4 — Multi-Part Flanged Bearing Block + Stepped Shaft Assembly (units: mm)
+units("mm")
+
+# ---------- Part 1: housing ----------
+# Pedestal block: 60 (X, -30..+30) x 40 (Y, -20..+20) x 44 (Z, 0..44)
+_pedestal = box(60, 40, 44, at=(0, 0, 22))
+# Base mounting flange: 84 (X, -42..+42) x 40 (Y, -20..+20) x 8 (Z, 0..8)
+_flange = box(84, 40, 8, at=(0, 0, 4))
+housing = _pedestal | add(_flange)
+
+# Horizontal bearing bore along Y: diameter 22 (r=11), through the pedestal,
+# axis at X=0, Z=24. Cutter 44 long (> 40 wide pedestal) to avoid coplanar caps.
+housing = housing | cut(cyl(11, 44, axis=y), at=(0, 0, 24))
+
+# Two vertical mounting holes, diameter 6 (r=3), at X=+/-36, Y=0, through the
+# flange (Z 0..8). Cutters 12 long, centered at Z=4 -> span Z -2..10.
+housing = housing | cut(cyl(3, 12), at=[(36, 0, 4), (-36, 0, 4)])
+
+# Dark anodized aluminum
+housing = housing | mat("dark_anodized_aluminum", color=(0.23, 0.26, 0.31), metallic=0.85, roughness=0.45)
+
+# ---------- Part 2: shaft ----------
+# Coaxial with the bore: axis along Y at X=0, Z=24.
+# Journal: diameter 20 (r=10), Y -32..+32 (length 64), 1.0 mm radial clearance in the 22 bore.
+_journal = cyl(10, 64, axis=y, at=(0, 0, 24))
+# Shoulder collar: diameter 28 (r=14), length 8, Y +21..+29 -> 1.0 mm axial gap
+# from the housing +Y face at Y=+20.
+_collar = cyl(14, 8, axis=y, at=(0, 25, 24))
+shaft = _journal | add(_collar)
+
+# Polished brass
+shaft = shaft | mat("polished_brass", color=(0.83, 0.66, 0.26), metallic=0.95, roughness=0.15)
+
+# ---------- Spatial assert contracts ----------
+# Housing and shaft must not intersect and must keep positive clearance.
+# Radial gap >= 0.947 mm (32-seg polygonal approximation of the 1.0 mm nominal),
+# axial collar gap = 1.0 mm exactly.
+assert clearance(housing, shaft) >= 0.9, "housing and shaft must not intersect; keep >= 0.9 mm clearance"
+assert grounded(housing, z=0), "housing flange base must sit on Z=0"
+assert size_x(housing) >= 83.9, "housing flange width must be 84 mm"
+assert size_y(shaft) >= 63.9, "shaft overall length must be 64 mm"

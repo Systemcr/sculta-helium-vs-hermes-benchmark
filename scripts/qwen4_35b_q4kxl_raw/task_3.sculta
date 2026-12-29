@@ -1,0 +1,33 @@
+# Task 3 - Smooth SDF organic-mechanical gimbal L-bracket (all dims in mm)
+units("mm")
+
+# Stdlib macro: right-triangular gusset rib (X=0..len, Z=0..h, thickness t on Y)
+def gusset(len, h, t) = extrude2d([(0, 0), (len, 0), (0, h)], -t/2, t/2) | rot(90, 0, 0)
+
+# Horizontal base arm: 60 (X: 0..60) x 36 (Y: -18..+18) x 8 (Z: 0..8)
+base = box(60, 36, 8, at=(30, 0, 4))
+
+# Vertical upright arm: 8 (X: 0..8) x 36 (Y: -18..+18) x 60 (Z: 0..60), at the -X corner
+upright = box(8, 36, 60, at=(4, 0, 30))
+
+# Smooth C1-blended union of the two arms -> organic fillet along the inner L corner
+# (small blend radius keeps the overall bounding box close to 60 x 36 x 60 mm)
+l_arm = base | smooth_add(upright, 1.0)
+
+# Diagonal reinforcement gusset: 7 mm thick, centered in Y, right angle embedded
+# 4 mm into both arms; exposed rib spans the inner corner with a 45 deg hypotenuse
+gus = gusset(30, 30, 7) | move(4, 0, 4)
+
+# Smooth-blend the gusset into the arms with a generous organic C1 fillet
+body = l_arm | smooth_add(gus, 2.5)
+
+# Two 8 mm (r=4) bolt through-holes in the base at (X=42, Y=+10) and (X=42, Y=-10),
+# cutters extended past both faces (z=-2..10) for clean vertical piercing
+drilled = body | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)])
+
+# 12 mm (r=6) horizontal pivot bore through the upper upright, along X, at (Y=0, Z=44);
+# cutter extended past both faces (x=-2..10) for clean piercing
+bored = drilled | cut(cyl(6, 12, axis="x"), at=(4, 0, 44))
+
+# Anodized aluminum metallic PBR finish
+bracket = bored | mat("anodized_aluminum", color=(0.62, 0.64, 0.68), metallic=0.9, roughness=0.38)
