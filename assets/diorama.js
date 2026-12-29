@@ -3,15 +3,15 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 let DATA = null;
-let leftKey = 'cloud';
-let rightKey = 'qwen4_35b';
+let leftKey = 'qwen4_35b';
+let rightKey = 'qwen4_35b_q4kxl';
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
 let isSyncing = false;
 let soloMode = false;
 
-const PREFERRED_ARM_ORDER = ['cloud', 'qwen4_35b', 'hermes_iq4xs', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high'];
+const PREFERRED_ARM_ORDER = ['cloud', 'qwen4_35b', 'qwen4_35b_q4kxl', 'hermes_iq4xs', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high'];
 const loader = new GLTFLoader();
 const vps = {};
 
@@ -164,11 +164,26 @@ async function loadSlot(slotKey, armKey) {
   disposeModel(vp);
 
   const scoreId = slotKey === 'left' ? 'scoreCloud' : 'scoreHermes';
+  const paramsId = slotKey === 'left' ? 'paramsCloud' : 'paramsHermes';
   const metaId = slotKey === 'left' ? 'metaCloud' : 'metaHermes';
   const dlId = slotKey === 'left' ? 'dlCloud' : 'dlHermes';
+  const rt = a.runtime || {};
   const tpsTag = a.decode_avg_tps ? ` · ${a.decode_avg_tps} tok/s` : '';
-  document.getElementById(scoreId).textContent = `${a.score}/100 · ${a.wall_seconds}s`;
-  document.getElementById(metaId).textContent = `${a.part_count} parts · WT=ok · 0 lint · ${a.eval_ms} ms${tpsTag}`;
+  const callsTag = rt.api_calls ? ` · ${rt.api_calls} calls${rt.vision_calls ? ` (${rt.vision_calls} vis)` : ''}` : '';
+  const exitTag = a.turn_exit_reason ? ` · ${a.turn_exit_reason}` : '';
+  const eng = a.eng_score ?? a.eng_score_50 ?? '—';
+  const vis = a.visual_score ?? a.visual_score_50 ?? '—';
+  document.getElementById(scoreId).textContent = `${a.score}/100 (E:${eng} V:${vis}) · ${a.wall_seconds}s`;
+  document.getElementById(paramsId).textContent = [
+    rt.quant,
+    rt.engine,
+    rt.context_len,
+    rt.kv_cache,
+    rt.vision,
+    rt.reasoning_effort ? `effort=${rt.reasoning_effort}` : null,
+    rt.sampling,
+  ].filter(Boolean).join(' · ');
+  document.getElementById(metaId).textContent = `${a.part_count} parts · WT=ok · 0 lint · ${a.eval_ms} ms${tpsTag}${callsTag}${exitTag}`;
   document.getElementById(dlId).innerHTML = `<a href="${a.files.glb}" download>.glb ↓</a><a href="${a.files.threemf}" download>.3mf ↓</a><a href="${a.files.script}" download>.sculta ↓</a>`;
 
   const gltf = await new Promise((res, rej) => loader.load(a.files.glb, res, undefined, rej));
@@ -235,15 +250,51 @@ async function init() {
   selL.addEventListener('change', async e => { leftKey = e.target.value; await loadSlot('left', leftKey); });
   selR.addEventListener('change', async e => { rightKey = e.target.value; await loadSlot('right', rightKey); });
 
-  const summaryRows = allKeys.map((k, idx) => {
+  const tableRows = allKeys.map(k => {
     const a = DATA.arms[k];
-    const tps = a.decode_avg_tps ? ` · ${a.decode_avg_tps} tok/s` : '';
-    const cost = k === 'cloud' ? '' : ' · $0.00';
-    return `<b>${idx + 1}. ${a.short || a.label} (${a.score}/100 · ${a.wall_seconds}s${tps}${cost}):</b> ${a.visual_notes || ''}`;
-  }).join('<br/>');
+    const rt = a.runtime || {};
+    const eng = a.eng_score ?? a.eng_score_50 ?? '—';
+    const vis = a.visual_score ?? a.visual_score_50 ?? '—';
+    const tps = a.decode_avg_tps ? `${a.decode_avg_tps} tok/s` : '—';
+    const calls = rt.api_calls ? `${rt.api_calls}${rt.vision_calls ? ` (${rt.vision_calls}v)` : ''}` : '—';
+    const toks = rt.total_tokens ? `${(rt.total_tokens / 1e6).toFixed(2)}M` : '—';
+    return `
+      <tr>
+        <td><b>${a.short || a.label}</b><br/><span style="color:#94a3b8">${rt.model_id || k}</span></td>
+        <td><b>${rt.quant || '—'}</b></td>
+        <td>${rt.engine || '—'}<br/><span style="color:#94a3b8">${rt.gpu_vram || ''}</span></td>
+        <td>${rt.context_len || '—'}<br/><span style="color:#94a3b8">${rt.kv_cache || ''}</span></td>
+        <td>${rt.vision || '—'}</td>
+        <td>${rt.harness || '—'}<br/><span style="color:#94a3b8">effort=${rt.reasoning_effort || '—'} · ${rt.sampling || ''}</span></td>
+        <td>${a.part_count} parts · WT=ok · 0 lint${a.turn_exit_reason ? `<br/><span style="color:#fbbf24">${a.turn_exit_reason}</span>` : ''}</td>
+        <td>${a.wall_seconds}s · <b>${tps}</b><br/><span style="color:#94a3b8">${calls} calls · ${toks} tok</span></td>
+        <td><b>${a.score}/100</b><br/><span style="color:#94a3b8">E:${eng}/50 · V:${vis}/50</span></td>
+      </tr>
+    `;
+  }).join('');
+  const summaryNotes = allKeys.map((k, idx) => {
+    const a = DATA.arms[k];
+    return `<div><b>${idx + 1}. ${a.short || a.label} (${a.score}/100):</b> ${a.visual_notes || ''}</div>`;
+  }).join('');
   document.getElementById('refMeta').innerHTML = `
-    <strong>${allKeys.length}-Way Sculta v0.5.1 Japanese House Diorama Showdown (100% Watertight, 0 Lint Warnings):</strong><br/>
-    ${summaryRows}
+    <strong style="font-size:14px">${allKeys.length}-Arm Sculta v0.5.1 Japanese House Diorama Showdown — Full Model, Quant &amp; Runtime Parameters</strong>
+    <table class="spec-table">
+      <thead>
+        <tr>
+          <th>Arm / Model ID</th>
+          <th>Quant</th>
+          <th>Engine &amp; VRAM</th>
+          <th>Context &amp; KV</th>
+          <th>Vision</th>
+          <th>Harness / Effort / Sampling</th>
+          <th>Geometry &amp; Exit</th>
+          <th>Wall / Speed / Calls</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+    <div class="notes-list">${summaryNotes}</div>
   `;
 
   await Promise.all([loadSlot('left', leftKey), loadSlot('right', rightKey)]);

@@ -55,12 +55,14 @@ All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** in both Raw Baselin
 
 ---
 
-## Bonus Architectural Challenge — 3-Way Japanese 2-Story House Diorama (`HOUSE // 1989`)
+## Bonus Architectural Challenge — Japanese 2-Story House Diorama (`HOUSE // 1989`)
 
-> **Launch the 3-Way Stylized Three.js House Diorama Viewer (Left/Right Arm Dropdowns + Sky Dome + Clouds + Shadows + Sunny / Golden Hour / Night):**  
+> **Launch the 6-Arm Stylized Three.js House Diorama Viewer (Full Quant & Runtime Parameter Table + Sky Dome + Clouds + Shadows + Sunny / Golden Hour / Night):**  
 > 👉 **[https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/diorama.html)**
 
-| Cloud Gemini (`99/100`, `10.8m`, `98` parts + `730` inst) | **Local 3090 · Qwen4-35B-A3B + Superpowers (`95/100`, `29.4m`, `176 tok/s`, $0.00)** | Local 3090 · Muse-Glimmer `UD-IQ4_XS` (`90/100`, `13.95m`, $0.00) |
-| :---: | :---: | :---: |
-| ![Cloud House Diorama](assets/renders/diorama_cloud_iso.png) | ![Qwen4 House Diorama](assets/renders/diorama_qwen4_35b_iso.png) | ![Glimmer House Diorama](assets/renders/diorama_hermes_iq4xs_iso.png) |
-| [3D GLB](assets/models/diorama_cloud.glb) · [.3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_qwen4_35b.glb) · [.3MF](assets/printable/diorama_qwen4_35b.3mf) · [Script](scripts/diorama/qwen4_35b.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |
+| Cloud Gemini (`99/100`, `10.8m`, `98` parts) | **Qwen4-35B-A3B `UD3.5 Q6_K_XL`** (`Strata 0.1.94 + MTP`, `192K int8 KV`, `mmproj-BF16 GPU`, `95/100`, `29.4m`, `176.0 tok/s`) | **Qwen4-35B-A3B `UD3.5 Q4_K_XL`** (`Strata 0.1.94 + MTP`, `192K int8 KV`, `mmproj-BF16 GPU`, `70/100`*, `34.7m`, `221.7 tok/s`) | Muse-Glimmer `UD-IQ4_XS` (`glimmer-turbo v0.8.1`, `1M ctx`, `90/100`, `13.95m`, `185.0 tok/s`) |
+| :---: | :---: | :---: | :---: |
+| ![Cloud House Diorama](assets/renders/diorama_cloud_iso.png) | ![Qwen4 Q6_K_XL House Diorama](assets/renders/diorama_qwen4_35b_iso.png) | ![Qwen4 Q4_K_XL House Diorama](assets/renders/diorama_qwen4_35b_q4kxl_iso.png) | ![Glimmer House Diorama](assets/renders/diorama_hermes_iq4xs_iso.png) |
+| [3D GLB](assets/models/diorama_cloud.glb) · [.3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_qwen4_35b.glb) · [.3MF](assets/printable/diorama_qwen4_35b.3mf) · [Script](scripts/diorama/qwen4_35b.sculta) | [3D GLB](assets/models/diorama_qwen4_35b_q4kxl.glb) · [.3MF](assets/printable/diorama_qwen4_35b_q4kxl.3mf) · [Script](scripts/diorama/qwen4_35b_q4kxl.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |
+
+> \* **`Qwen4-35B-A3B UD3.5 Q4_K_XL`** hit `max_iterations_reached(80/80)` during Stage 4 zoom polish before running final `.glb`/`.3mf` export (`30/50` strict eng + `40/50` visual = `70/100`); its `model.sculta` itself evaluates cleanly (`94` watertight parts, `0` lint) and was exported via `sculta eval --strict` so you can orbit it live in `diorama.html`.
