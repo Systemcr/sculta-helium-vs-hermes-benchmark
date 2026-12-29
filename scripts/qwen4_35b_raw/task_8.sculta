@@ -1,0 +1,130 @@
+# =============================================================================
+# TASK 8 — Studio Broadcast Condenser Microphone + Elastic Shock-Mount Rig
+# Units: mm. Z-up. 11 named parts, 11 PBR materials, group("mic/..")/"mount/.."
+# hierarchy. Mic axis = Z. Body O48 x 115, cage O92, yoke swivel pivot z=40.
+# =============================================================================
+units("mm")
+def _th(k) = 2 * pi * k / 6
+
+# ----------------------------- MIC ------------------------------------------------
+# 1) mic_body: revolved chassis O48 x 115 with waist shelf-groove (LED ring seats
+#    on the z=50 shelf), recessed low-cut/pad switch pocket on +X flank, and a
+#    recessed XLR cavity in the bottom face (r11, ceiling z=6).
+_body_prof = [(0, 0), (19, 0), (19, 4), (24, 10), (24, 50), (22.8, 50), (22.8, 60), (24, 60), (24, 96), (21, 104), (21, 115), (0, 115)]
+mic_body = revolve(_body_prof, 48) |
+    cut(cyl(11, 7, z0=-1)) |
+    cut(box(4, 10, 16, at=(23, 0, 78))) |
+    add(box(3, 2.5, 3.5, at=(21.5, -2.5, 74.5))) |
+    add(box(3, 2.5, 3.5, at=(21.5, 2.5, 81.5))) |
+    mat("midnight_charcoal", color=(0.13, 0.14, 0.16), metallic=0.15, roughness=0.55) |
+    group("mic/chassis")
+
+# 2) status_ring: translucent emissive acrylic LED halo seated on the waist shelf
+#    (bottom face z=50 butts the shelf; 0.2 mm radial clearance to the groove wall).
+_ring_prof = [(23.0, 50), (26.6, 50), (27.2, 50.8), (27.2, 57.2), (26.6, 58), (23.0, 58)]
+status_ring = revolve(_ring_prof, 48) |
+    mat("led_acrylic", color=(0.10, 0.80, 0.95), alpha=0.72, transmission=0.65, emissive=(0.0, 0.85, 1.0), double_sided=true) |
+    group("mic/chassis")
+
+# 3) internal_capsule: dual-diaphragm brass capsule on an internal post. The post
+#    (r2.5) seats on the body top face z=115 and passes through the grille flange
+#    bore (r2.7). Two barrel sections + waist groove = dual diaphragm faces.
+_post = cyl(2.5, 8, z0=115)
+_cap_prof = [(0, 122.5), (12.7, 122.5), (13.5, 123.3), (13.5, 126.5), (12.0, 127.75), (12.0, 128.25), (13.5, 129.5), (13.5, 132.2), (12.7, 133), (0, 133)]
+internal_capsule = _post |
+    add(revolve(_cap_prof, 48)) |
+    add(sphere(3.2, at=(0, 0, 133.5))) |
+    mat("polished_brass", color=(0.85, 0.64, 0.22), metallic=1.0, roughness=0.18) |
+    group("mic/head")
+
+# 4) headbasket_grille: flange collar + 16 open vertical ribs + 3 hoop rings +
+#    revolved spherical dome shell. Open cage leaves clear sightlines to capsule.
+_flange = circle2d(26) | cut2d(circle2d(2.7)) | extrude2d(115, 117.5)
+_zc = 115.83333
+_Ro = 34.16667
+_Ri = 32.56667
+_phir = atan(26 / 22.16667)
+_dome_prof = [(_Ro * sin(_phir * (1 - i / 12)), _zc + _Ro * cos(_phir * (1 - i / 12))) for i in range(13)] + [(_Ri * sin(_phir * i / 12), _zc + _Ri * cos(_phir * i / 12)) for i in range(13)]
+headbasket_grille = _flange |
+    add(box(1.6, 1.6, 23.5, at=[(25 * cos(2 * pi * k / 16), 25 * sin(2 * pi * k / 16), 127.75) for k in range(16)])) |
+    add(torus(25, 1.3, at=[(0, 0, 121), (0, 0, 129), (0, 0, 137)])) |
+    add(revolve(_dome_prof, 48)) |
+    mat("satin_nickel", color=(0.74, 0.76, 0.80), metallic=0.9, roughness=0.35) |
+    group("mic/head")
+
+# 5) xlr_connector: recessed XLR-3M barrel (face recessed 1.5 mm into the bottom
+#    cavity) with a retaining flange whose top face seats on the cavity ceiling.
+xlr_connector = cyl(9.5, 4.5, z0=1.5) |
+    add(cyl(10.8, 1.5, z0=4.5)) |
+    mat("dark_nickel", color=(0.30, 0.31, 0.34), metallic=0.9, roughness=0.42) |
+    group("mic/tail")
+
+# 6) xlr_pins: three gold-plated contacts, tops butting the barrel face z=1.5,
+#    tips protruding 3 mm below the chassis bottom.
+xlr_pins = cyl(1.5, 4.5, z0=-3, at=[(4.2 * cos(a), 4.2 * sin(a), 0) for a in (pi / 2, 7 * pi / 6, 11 * pi / 6)]) |
+    mat("gold_plated", color=(0.95, 0.78, 0.33), metallic=1.0, roughness=0.22) |
+    group("mic/tail")
+
+# ----------------------------- MOUNT ---------------------------------------------
+# 7) clamp_sleeve: shock-mount collar (0.3 mm clearance over the chassis) with 24
+#    radial grip ribs, top/bottom rim beads, and 12 cord lugs (6 lower z=23 at
+#    0..300deg, 6 upper z=37 at 30..330deg) whose outer faces anchor the cords.
+_grip = cyl(1.1, 16, z0=22, at=[(29 * cos(_th(k)), 29 * sin(_th(k)), 0) for k in range(24)])
+_lug_lo = box(5.5, 3, 5, at=(29.75, 0, 23))
+_lug_hi = box(5.5, 3, 5, at=(29.75, 0, 37))
+_lugs = [_lug_lo | rot(0, 0, a) for a in range(0, 360, 60)] + [_lug_hi | rot(0, 0, a) for a in range(30, 390, 60)]
+clamp_sleeve = pipe(28.5, 24.3, 20, z0=20) |
+    add(_grip) |
+    add(union(_lugs)) |
+    add(torus(28.9, 0.9, at=[(0, 0, 20.6), (0, 0, 39.4)])) |
+    mat("dark_anodized_alu", color=(0.34, 0.36, 0.40), metallic=0.85, roughness=0.45) |
+    group("mount/core")
+
+# 8) suspension_frame: dual O92 hoops (z=18 / z=62) joined by 4 struts at 45deg
+#    positions, plus 12 inward anchor pads (faces at r37.5) for the elastic cords.
+def _pad_at(z) = cyl(2, 2.5) | rot(0, 90, 0) | move(37.5, 0, z)
+_pads = [_pad_at(18) | rot(0, 0, a) for a in (30, 90, 150, 210, 270, 330)] + [_pad_at(62) | rot(0, 0, a) for a in (30, 90, 150, 210, 270, 330)]
+_struts = cyl(2.5, 44, z0=18, at=[(42.5 * cos(pi / 4 + k * pi / 2), 42.5 * sin(pi / 4 + k * pi / 2), 0) for k in range(4)])
+suspension_frame = torus(42.5, 3.5, at=[(0, 0, 18), (0, 0, 62)]) |
+    add(_struts) |
+    add(union(_pads)) |
+    mat("gunmetal", color=(0.40, 0.42, 0.47), metallic=0.9, roughness=0.42) |
+    group("mount/suspension")
+
+# 9) elastic_cords: 12 zig-zag elastomer bands. Each 3D bezier leaves its lug /
+#    pad face exactly perpendicular (radial end tangents) so the tube end caps
+#    butt the anchor faces with zero interpenetration.
+_cords_lo = [tube(bezier([(32.5 * cos(_th(k)), 32.5 * sin(_th(k)), 23), (35.5 * cos(_th(k)), 35.5 * sin(_th(k)), 23), (34.5 * cos(_th(k) + pi / 6), 34.5 * sin(_th(k) + pi / 6), 18), (37.5 * cos(_th(k) + pi / 6), 37.5 * sin(_th(k) + pi / 6), 18)], segs=16), r=1.1) for k in range(6)]
+_cords_hi = [tube(bezier([(32.5 * cos(_th(k)), 32.5 * sin(_th(k)), 37), (35.5 * cos(_th(k)), 35.5 * sin(_th(k)), 37), (34.5 * cos(_th(k) - pi / 6), 34.5 * sin(_th(k) - pi / 6), 62), (37.5 * cos(_th(k) - pi / 6), 37.5 * sin(_th(k) - pi / 6), 62)], segs=16), r=1.1) for k in range(6)]
+elastic_cords = union(_cords_lo + _cords_hi) |
+    mat("rubber_black", color=(0.08, 0.08, 0.09), metallic=0.0, roughness=0.9) |
+    group("mount/suspension")
+
+# 10) swivel_yoke: fillet2d+extrude2d contoured U-yoke (arms O111 wide, pivot
+#     z=40), round stand boss + threaded 3/8"-style adapter, and trunnion pins
+#     bearing on the suspension-cage swivel axis.
+_yk_prof = [(-9, -40), (9, -40), (9, -22, 4), (55.5, -22, 3), (55.5, 48, 3), (47.5, 48, 3), (47.5, -14, 8), (-47.5, -14, 8), (-47.5, 48, 3), (-55.5, 48, 3), (-55.5, -22, 3), (-9, -22, 4)]
+_pin = cyl(3.5, 4) | rot(0, 90, 0) | move(44, 0, 40)
+swivel_yoke = extrude2d(fillet2d(_yk_prof, segs=4), -6, 6, plane="xz") |
+    add(cyl(9, 8, z0=-40)) |
+    add(thread(6, 8, 2, 5.5) | move(0, 0, -50)) |
+    add(_pin | mirror(x)) |
+    mat("powder_black", color=(0.12, 0.12, 0.13), metallic=0.2, roughness=0.7) |
+    group("mount/yoke")
+
+# 11) thumbwheel_knob: knurled locking wheels on both yoke arms, inner faces
+#     seated flat against the arm outer faces at the pivot height.
+_knob = gear(12, m=1.1, h=5) | rot(0, 90, 0) | move(58, 0, 40) | add(cyl(2.5, 2.5) | rot(0, 90, 0) | move(60, 0, 40))
+thumbwheel_knob = _knob | mirror(x) |
+    mat("steel_dark", color=(0.50, 0.51, 0.53), metallic=0.95, roughness=0.3) |
+    group("mount/yoke")
+
+# ----------------------------- CONTRACTS -----------------------------------------
+assert clearance(clamp_sleeve, mic_body) >= 0.08, "clamp sleeve must clear the chassis by >= 0.08 mm"
+assert clearance(internal_capsule, headbasket_grille) >= 0.1, "capsule post must clear the grille flange bore"
+assert clearance(swivel_yoke, suspension_frame) >= 1.0, "yoke arms must clear the suspension cage"
+assert clearance(xlr_pins, swivel_yoke) >= 1.0, "XLR pins must clear the yoke crossbar"
+assert size_z(mic_body) == 115, "chassis length must be 115 mm"
+assert volume(internal_capsule) > 3000, "capsule assembly must have real volume"
+assert swing_clear(suspension_frame, swivel_yoke, origin=(0, 0, 40), axis="x", deg=25, steps=12, tol=0) >= 0.0, "cage must swivel freely in the yoke"
+assert swing_clear(mic_body, swivel_yoke, origin=(0, 0, 40), axis="x", deg=10, steps=8, tol=0) >= 0.0, "tilted mic must clear the yoke"

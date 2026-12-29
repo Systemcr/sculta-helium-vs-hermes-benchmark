@@ -1,0 +1,197 @@
+units("mm")
+# Task 9: white Hot-Wheels-style die-cast hot-rod toy car (~83 mm long)
+# Nose at +X, tail at -X, width along Y, ground at Z=0.
+# Reference: glossy white chopped-roof fastback body, orange/yellow flame decals,
+# chrome blown engine with 4 velocity stacks through the hood, quad chrome side
+# headers under the sill, green-tinted glass, gray unpainted front/rear valances,
+# chrome multi-spoke wheels on matte-black tires.
+
+# ---------------------------------------------------------------- body shell
+# Side profile (x, z, fillet radius), CCW: blunt nose -> hood -> cowl ->
+# windshield -> chopped roof peak -> fastback deck -> spoiler lip -> tail.
+_profile = fillet2d([
+    (40.0, 8.6, 1.2),      # nose bottom corner
+    (39.0, 10.4, 1.2),     # nose top corner (blunt front face)
+    (28.0, 11.9, 2.0),     # hood mid
+    (14.0, 13.2, 1.5),     # hood rear / cowl
+    (8.0, 13.8, 1.0),      # windshield base
+    (-2.0, 23.4, 1.5),     # windshield top
+    (-7.5, 24.3, 2.2),     # chopped roof peak (just behind door)
+    (-15.0, 23.0, 1.8),    # roof rear
+    (-25.0, 18.6, 2.2),    # fastback deck
+    (-33.0, 14.6, 1.8),    # deck rear
+    (-37.5, 12.6, 1.0),    # deck end
+    (-40.3, 12.6, 0.5),    # spoiler lip tip
+    (-40.6, 10.0, 0.8),    # tail face
+    (-38.6, 6.8, 1.2),     # tail bottom
+    (-33.0, 4.0, 1.5),     # underbody rear
+    (28.0, 4.0, 1.0),      # underbody front
+    (34.5, 5.0, 1.2),      # front clip ramp
+], segs=6)
+
+# Front / rear gray valance profiles (wrap the lower nose and tail).
+_fv_prof = fillet2d([
+    (33.5, 3.0, 1.0), (40.5, 3.6, 1.5), (41.8, 5.5, 1.2),
+    (41.2, 7.6, 1.2), (39.6, 8.8, 1.0), (36.0, 9.2, 1.5), (33.5, 8.0, 1.0),
+], segs=5)
+_rv_prof = fillet2d([
+    (-41.2, 3.0, 1.0), (-37.5, 2.8, 1.2), (-36.0, 4.5, 1.2),
+    (-36.6, 7.2, 1.2), (-38.5, 9.2, 1.2), (-40.8, 9.8, 1.0), (-41.8, 6.0, 1.2),
+], segs=5)
+
+_front_valance_blank = _fv_prof | extrude2d(-14.7, 14.7, plane="xz")
+_rear_valance_blank  = _rv_prof | extrude2d(-14.3, 14.3, plane="xz")
+
+# Cuts: wheel arches, valance notches, blower pocket, glass recesses,
+# side-window pockets, exhaust-header pockets, door shut lines.
+_arch_f = cyl(5.5, 30, axis="y", at=(26, 0, 5.5))
+_arch_r = cyl(5.5, 30, axis="y", at=(-26, 0, 5.5))
+_blower_pocket = box(14.4, 11.4, 11.3, at=(14, 0, 13.65))
+_ws_recess  = box(3.0, 21, 11.5) | rot(0, -46.1, 0) | move(3.3, 0, 18.2)
+_rw_recess  = box(2.4, 18, 10.0) | rot(0, 66.3, 0) | move(-20, 0, 20.8)
+_side_pocket_r = box(17.5, 2.6, 7.0, at=(-9.5, 13.4, 19.0))
+_side_pocket_l = box(17.5, 2.6, 7.0, at=(-9.5, -13.4, 19.0))
+_hdr_x = (10.5, 12.7, 14.9, 17.1)
+_hdr_pockets = [cyl(0.95, 5.4, axis="y", at=(x, s * 13.9, 5.1)) for x in _hdr_x for s in (1, -1)]
+_seam_f = box(0.28, 29, 9.5, at=(0.5, 0, 10.75))
+_seam_r = box(0.28, 29, 9.5, at=(-19.0, 0, 10.75))
+
+body = (_profile | extrude2d(-14, 14, plane="xz"))
+body = body | cut(_arch_f) | cut(_arch_r)
+body = body | cut(_front_valance_blank) | cut(_rear_valance_blank)
+body = body | cut(_blower_pocket)
+body = body | cut(_ws_recess) | cut(_rw_recess)
+body = body | cut(_side_pocket_r) | cut(_side_pocket_l)
+body = body | cut(_hdr_pockets)
+body = body | cut(_seam_f) | cut(_seam_r)
+body = body | mat("body_white", color=(0.93, 0.93, 0.91), metallic=0.05, roughness=0.15)
+body = body | group("car/shell/body")
+
+# ---------------------------------------------------------------- valances
+front_valance = _front_valance_blank
+front_valance = front_valance | cut(box(2.6, 13, 1.7, at=(41.4, 0, 6.0)))
+front_valance = front_valance | cut(cyl(1.15, 1.4, axis="x", at=(41.4, 7.3, 6.7)))
+front_valance = front_valance | cut(cyl(1.15, 1.4, axis="x", at=(41.4, -7.3, 6.7)))
+front_valance = front_valance | mat("gray_plastic", color=(0.60, 0.60, 0.62), roughness=0.55)
+front_valance = front_valance | group("car/shell/valances") | intent("seated")
+
+rear_valance = _rear_valance_blank
+rear_valance = rear_valance | cut([box(1.6, 0.7, 5.2, at=(-41.9, y, 5.8)) for y in (-7, -3.5, 0, 3.5, 7)])
+rear_valance = rear_valance | mat("gray_plastic", color=(0.60, 0.60, 0.62), roughness=0.55)
+rear_valance = rear_valance | group("car/shell/valances") | intent("seated")
+
+# ---------------------------------------------------------------- green glass
+# Four single-shell panes seated in body recesses (translucent green).
+_ws_pane = box(1.0, 19.5, 11.0) | rot(0, -46.1, 0) | move(3.06, 0, 17.95)
+_rw_pane = box(1.0, 16.5, 9.2) | rot(0, 66.3, 0) | move(-19.84, 0, 20.43)
+_sw_prof = fillet2d([
+    (-1.5, 16.4, 1.0), (-17.5, 16.4, 2.2), (-17.5, 21.6, 2.2), (-1.5, 21.6, 1.0),
+], segs=5)
+
+glass_windshield = _ws_pane | mat("glass_green", color=(0.55, 0.85, 0.45, 0.42), alpha=0.42, transmission=0.75, roughness=0.08)
+glass_windshield = glass_windshield | group("car/glass") | intent("seated")
+
+glass_rear = _rw_pane | mat("glass_green", color=(0.55, 0.85, 0.45, 0.42), alpha=0.42, transmission=0.75, roughness=0.08)
+glass_rear = glass_rear | group("car/glass") | intent("seated")
+
+glass_side_r = (_sw_prof | extrude2d(12.7, 13.7, plane="xz"))
+glass_side_r = glass_side_r | mat("glass_green", color=(0.55, 0.85, 0.45, 0.42), alpha=0.42, transmission=0.75, roughness=0.08)
+glass_side_r = glass_side_r | group("car/glass") | intent("seated")
+
+glass_side_l = (_sw_prof | extrude2d(-13.7, -12.7, plane="xz"))
+glass_side_l = glass_side_l | mat("glass_green", color=(0.55, 0.85, 0.45, 0.42), alpha=0.42, transmission=0.75, roughness=0.08)
+glass_side_l = glass_side_l | group("car/glass") | intent("seated")
+
+# ---------------------------------------------------------------- blown engine
+_block  = box(13, 10.5, 11.3, at=(14, 0, 13.65))
+_plate  = box(11.5, 9.5, 1.2, at=(14, 0, 19.4))
+_grooves = [box(0.5, 12, 7, at=(xf, yi, 13)) for xf in (7.6, 20.4) for yi in (-4, -2, 0, 2, 4)]
+_stacks = [cyl(1.0, 3.4, at=(14, yi, 21.5)) for yi in (-3.6, -1.2, 1.2, 3.6)]
+_stacks = _stacks + [cone(1.0, 1.7, 1.8, at=(14, yi, 23.9)) for yi in (-3.6, -1.2, 1.2, 3.6)]
+_pulleys = [cyl(1.25, 0.7, axis="x", at=(20.65, yi, 15.8)) for yi in (-2.5, 2.5)]
+
+blower = union([_block, _plate] + _stacks + _pulleys)
+blower = blower | cut(_grooves)
+blower = blower | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08)
+blower = blower | group("car/engine/blower") | intent("seated")
+
+# ---------------------------------------------------------------- side headers
+# Quad chrome pipes per side bundled into a collector bar under the sill.
+headers_r = union([cyl(0.85, 4.1, axis="y", at=(x, 13.55, 5.1)) for x in _hdr_x]
+                  + [box(8.4, 1.4, 1.7, at=(13.8, 15.0, 5.1))])
+headers_r = headers_r | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08)
+headers_r = headers_r | group("car/exhaust/headers") | intent("seated")
+
+headers_l = union([cyl(0.85, 4.1, axis="y", at=(x, -13.55, 5.1)) for x in _hdr_x]
+                  + [box(8.4, 1.4, 1.7, at=(13.8, -15.0, 5.1))])
+headers_l = headers_l | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08)
+headers_l = headers_l | group("car/exhaust/headers") | intent("seated")
+
+# Dark tip caps on the collector outlets (8 instances of one proto).
+_tip_proto = cyl(0.5, 0.18, axis="y") | mat("dark_tip", color=(0.12, 0.12, 0.13), metallic=0.4, roughness=0.4)
+inst(_tip_proto, at=[(x, s * 15.79, 5.1) for x in _hdr_x for s in (1, -1)], group="car/exhaust/tips", name="tip")
+
+# ---------------------------------------------------------------- wheels
+def _tire() = pipe(5.5, 4.0, 4.6) | rot(90, 0, 0)
+def _rim() = ([pipe(3.85, 3.0, 4.8), pipe(1.3, 1.0, 4.8)]
+    + [box(2.4, 0.7, 1.4, at=(2.35 * cos(i * 2 * pi / 10), 2.35 * sin(i * 2 * pi / 10), 0), rot=(0, 0, i * 2 * pi / 10)) for i in range(10)]
+) | rot(90, 0, 0)
+
+tire_fl = _tire() | move(26, 12.2, 5.5)  | mat("tire_black", color=(0.09, 0.09, 0.09), roughness=0.85) | group("car/wheels/tires") | intent("seated")
+tire_fr = _tire() | move(26, -12.2, 5.5) | mat("tire_black", color=(0.09, 0.09, 0.09), roughness=0.85) | group("car/wheels/tires") | intent("seated")
+tire_rl = _tire() | move(-26, 12.2, 5.5)  | mat("tire_black", color=(0.09, 0.09, 0.09), roughness=0.85) | group("car/wheels/tires") | intent("seated")
+tire_rr = _tire() | move(-26, -12.2, 5.5) | mat("tire_black", color=(0.09, 0.09, 0.09), roughness=0.85) | group("car/wheels/tires") | intent("seated")
+
+rim_fl = _rim() | move(26, 12.2, 5.5)  | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08) | group("car/wheels/rims") | intent("seated")
+rim_fr = _rim() | move(26, -12.2, 5.5) | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08) | group("car/wheels/rims") | intent("seated")
+rim_rl = _rim() | move(-26, 12.2, 5.5)  | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08) | group("car/wheels/rims") | intent("seated")
+rim_rr = _rim() | move(-26, -12.2, 5.5) | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.08) | group("car/wheels/rims") | intent("seated")
+
+# ---------------------------------------------------------------- flame decals
+# Six-tongue flame band across the door (flat side panels), baseline z=6.4.
+_fl_o = [
+    (15.0, 6.4), (15.0, 8.6),
+    (11.8, 12.4), (9.6, 9.0),
+    (7.2, 13.0), (4.6, 9.2),
+    (1.8, 12.2), (-0.8, 8.8),
+    (-4.2, 12.8), (-6.8, 9.0),
+    (-10.2, 11.6), (-12.8, 8.6),
+    (-14.8, 10.4), (-16.0, 8.0), (-16.0, 6.4),
+]
+_fl_y = [
+    (13.5, 6.9), (13.5, 8.4),
+    (11.0, 11.2), (9.2, 8.9),
+    (6.8, 11.8), (4.2, 9.1),
+    (1.4, 10.9), (-1.2, 8.7),
+    (-4.6, 11.4), (-7.2, 8.9),
+    (-10.6, 10.2), (-13.2, 8.2), (-14.0, 7.4), (-14.0, 6.9),
+]
+
+flames_orange_r = extrude2d(_fl_o, 14.0, 14.3, plane="xz")
+flames_orange_r = flames_orange_r | mat("flame_orange", color=(0.95, 0.42, 0.05), metallic=0.1, roughness=0.2)
+flames_orange_r = flames_orange_r | group("car/trim/flames") | intent("seated")
+
+flames_orange_l = extrude2d(_fl_o, -14.3, -14.0, plane="xz")
+flames_orange_l = flames_orange_l | mat("flame_orange", color=(0.95, 0.42, 0.05), metallic=0.1, roughness=0.2)
+flames_orange_l = flames_orange_l | group("car/trim/flames") | intent("seated")
+
+flames_yellow_r = extrude2d(_fl_y, 14.3, 14.55, plane="xz")
+flames_yellow_r = flames_yellow_r | mat("flame_yellow", color=(1.0, 0.82, 0.10), metallic=0.1, roughness=0.2)
+flames_yellow_r = flames_yellow_r | group("car/trim/flames") | intent("seated")
+
+flames_yellow_l = extrude2d(_fl_y, -14.55, -14.3, plane="xz")
+flames_yellow_l = flames_yellow_l | mat("flame_yellow", color=(1.0, 0.82, 0.10), metallic=0.1, roughness=0.2)
+flames_yellow_l = flames_yellow_l | group("car/trim/flames") | intent("seated")
+
+# Small green flame logo on the tail quarter panel (both sides).
+_logo = [
+    (-34.0, 8.5), (-34.0, 9.3), (-34.8, 10.8), (-35.3, 9.4),
+    (-36.0, 10.5), (-36.5, 9.2), (-36.5, 8.5),
+]
+logo_r = extrude2d(_logo, 14.0, 14.25, plane="xz")
+logo_r = logo_r | mat("logo_green", color=(0.15, 0.70, 0.25), roughness=0.3)
+logo_r = logo_r | group("car/trim/logos") | intent("seated")
+
+logo_l = extrude2d(_logo, -14.25, -14.0, plane="xz")
+logo_l = logo_l | mat("logo_green", color=(0.15, 0.70, 0.25), roughness=0.3)
+logo_l = logo_l | group("car/trim/logos") | intent("seated")

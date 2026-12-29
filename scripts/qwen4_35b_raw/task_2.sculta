@@ -1,0 +1,27 @@
+units("mm")
+# ---------------------------------------------------------------------------
+# Parametric 2D-extruded open-top electronics project enclosure.
+# Outer footprint 100 (X) x 68 (Y) x 28 (Z), centered in X/Y, bottom at Z=0.
+# ---------------------------------------------------------------------------
+# Interior cavity sketch: 95 x 63 rounded rectangle, corner radius 3.5. Its
+# corner-arc centers (+/-44, +/-28) coincide with the outer body's, so the
+# perimeter wall is a uniform 2.5 mm everywhere (sides AND corners). Extruded
+# from the floor top (Z=2.5) up past the open top (Z=30 > 28).
+_cavity = rect2d(95, 63) | fillet2d(3.5) | extrude2d(2.5, 30)
+# Outer body: 100 x 68 rectangle with 6 mm vertical-corner fillets extruded
+# Z=0..28, hollowed by the cavity -> 2.5 mm floor + 2.5 mm wall, open top.
+enclosure = rect2d(100, 68) | fillet2d(6) | extrude2d(0, 28) | cut(_cavity)
+# Four internal PCB standoffs at (+/-40, +/-24): outer radius 3 (dia 6).
+# Embedded from Z=1.0 (inside the 2.5 mm floor) up to Z=8.5 so the union fuses
+# cleanly; they stand 6 mm proud of the interior floor (Z=2.5 -> Z=8.5).
+enclosure = enclosure | add(cyl(3, 7.5, z0=1.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+# Coaxial blind pilot holes: radius 1.25 (dia 2.5), from Z=4.0 up through the
+# standoff top (Z=8.5) -> 4.5 mm deep from the top. Bottom at Z=4.0 stops
+# 1.5 mm above the floor (Z=2.5), so the floor is never pierced.
+enclosure = enclosure | cut(cyl(1.25, 5.5, z0=4.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+# Centered USB-C cutout piercing the -Y wall: 9.2 (X) x 3.4 (Z), centered
+# X=0, Z=13.5 (above the standoffs). Box centered at Y=-32.5 with 6 mm depth
+# spans Y=-35.5..-29.5, fully through the wall (outer -34, inner -31.5).
+enclosure = enclosure | cut(box(9.2, 6, 3.4, at=(0, -32.5, 13.5)))
+# Matte dark-slate / charcoal polymer PBR material.
+enclosure = enclosure | mat("charcoal_polymer", color=(0.15, 0.16, 0.18), metallic=0.0, roughness=0.9)

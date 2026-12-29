@@ -15,7 +15,7 @@ let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
 
-const ARM_ORDER = ['helium', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
+const ARM_ORDER = ['helium', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
@@ -40,9 +40,12 @@ function getAvailableArms(task) {
 
 function resolvePresetArms(task, preset) {
   const bestOf = (rawK, tunedK) => (task.arms[tunedK] && task.arms[tunedK].score > task.arms[rawK].score) ? tunedK : rawK;
+  const qwenBest = bestOf('qwen4_35b_raw', 'qwen4_35b_tuned');
   const iqBest = bestOf('turbo_iq4xs_raw', 'turbo_iq4xs_tuned');
   const q5mBest = bestOf('turbo_q5m_raw', 'turbo_q5m_tuned');
   const q5lBest = bestOf('turbo_q5_raw', 'turbo_q5_tuned');
+  if (preset === 'he_vs_qwen4') return ['helium', qwenBest];
+  if (preset === 'iq4xs_vs_qwen4') return [iqBest, qwenBest];
   if (preset === 'iq4xs_vs_q5m') return [iqBest, q5mBest];
   if (preset === 'iq4xs_raw_vs_tuned') return task.arms.turbo_iq4xs_tuned ? ['turbo_iq4xs_raw', 'turbo_iq4xs_tuned'] : ['turbo_iq4xs_raw', 'turbo_q5m_raw'];
   if (preset === 'iq4xs_vs_q5l') return [iqBest, q5lBest];
@@ -312,6 +315,7 @@ async function loadArenaTask(taskId) {
 
 function renderKPIs() {
   const sAll = DATA.summary.all;
+  const q4 = DATA.summary.qwen4_35b;
   const tqi = DATA.summary.turbo_iq4xs;
   const tqm = DATA.summary.turbo_q5m;
   const tql = DATA.summary.turbo_q5;
@@ -324,17 +328,17 @@ function renderKPIs() {
     <div class="kpi-card">
       <div class="kpi-label">Hermes + UD-IQ4_XS (1M · VRAM-Swap)</div>
       <div class="kpi-val" style="color:#f43f5e">${tqi.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${tqi.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Best</span></div>
-      <div class="kpi-sub"><b>11/11</b> clean exit (<b>0 timeouts</b>) · <b>45m</b> total (45% faster than Q5) · <b>$0.00</b></div>
+      <div class="kpi-sub"><b>11/11</b> clean exit (<b>0 timeouts</b>) · <b>45m</b> total · <b>$0.00</b></div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Hermes + UD-Q5_K_M (Speculative)</div>
-      <div class="kpi-val" style="color:#22c55e">${tqm.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${tqm.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Best</span></div>
-      <div class="kpi-sub"><b>100.0</b> Tier 2 Raw · <b>${tqm.avg_decode_tps} tok/s</b> avg (peak <b>${tqm.max_decode_tps}</b>)</div>
+      <div class="kpi-label">Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata + MTP)</div>
+      <div class="kpi-val" style="color:#f59e0b">${q4.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${q4.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Tuned</span></div>
+      <div class="kpi-sub">Tuned T8: <b>${q4.tuned_t8_score}</b> · T9: <b>${q4.tuned_t9_score}</b> (29 parts) · <b>${q4.avg_decode_tps} tok/s</b> avg</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Hermes + UD-Q5_K_L vs. Prev Q4_K</div>
-      <div class="kpi-val" style="color:#38bdf8">${tql.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Q5_L</span> · ${DATA.summary.ablation.overall_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Q4_K</span></div>
-      <div class="kpi-sub">Raw: Q5_L <b>${tql.raw_all_avg}</b> vs. Q4_K <b>${sAll.hermes_avg_score}</b></div>
+      <div class="kpi-label">Muse-Glimmer Q5_K_M / Q5_K_L / Q4_K</div>
+      <div class="kpi-val" style="color:#22c55e">${tqm.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Q5_M</span> · ${tql.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Q5_L</span></div>
+      <div class="kpi-sub">Q5_M Raw <b>${tqm.raw_all_avg}</b> (${tqm.avg_decode_tps} tok/s) · Q4_K Tuned <b>${DATA.summary.ablation.overall_9_task_tuned_avg}</b></div>
     </div>
   `;
 }
@@ -359,6 +363,8 @@ function renderSummaryTable() {
   const tbody = document.querySelector('#summaryTable tbody');
   tbody.innerHTML = getFilteredTasks().map(t => {
     const he = t.arms.helium;
+    const qw4r = t.arms.qwen4_35b_raw;
+    const qw4t = t.arms.qwen4_35b_tuned;
     const iqr = t.arms.turbo_iq4xs_raw;
     const iqt = t.arms.turbo_iq4xs_tuned;
     const q5mr = t.arms.turbo_q5m_raw;
@@ -373,6 +379,7 @@ function renderSummaryTable() {
         <td><span class="pill ${t.tier >= 2 ? 'pill-helium' : 'pill-neutral'}">T${t.tier}</span></td>
         <td><strong>Task ${t.id}: ${esc(t.short)}</strong></td>
         <td>${scorePill(he)}</td>
+        <td>${pairPill(qw4r, qw4t)}</td>
         <td>${pairPill(iqr, iqt)}</td>
         <td>${pairPill(q5mr, q5mt)}</td>
         <td>${pairPill(q5lr, q5lt)}</td>

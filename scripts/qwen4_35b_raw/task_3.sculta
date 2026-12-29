@@ -1,0 +1,28 @@
+units("mm")
+
+# L-bracket: horizontal base arm 60 x 36 x 8 (x 0..60, y -18..18, z 0..8)
+base = box(60, 36, 8, at=(30, 0, 4))
+# Vertical upright arm 8 x 36 x 60 (x 0..8, y -18..18, z 0..60)
+upright = box(8, 36, 60, at=(4, 0, 30))
+# Diagonal gusset, 7 mm thick, centered in Y; embedded 2 mm into both arms.
+# Hypotenuse x+z=38 keeps the rib clear of the pivot bore (z >= 38).
+gusset = extrude2d([(6, 6), (32, 6), (6, 32)], -3.5, 3.5, plane="xz")
+
+# C1 smooth-union the upright and gusset into the base with organic fillets
+bracket = base | smooth_add(upright, 3) | smooth_add(gusset, 2.5)
+# Trim the smooth-union bulge on the coplanar outer faces back to the exact
+# 60 x 36 x 60 envelope (sharp intersect; done before bores so rims stay flat)
+bracket = bracket | intersect(box(60, 36, 60, at=(30, 0, 30)))
+
+# Bolt through-holes: dia 8 at (42, +10) and (42, -10), vertical through base
+h1 = cyl(4, 20, axis=z, at=(42, 10, 4))
+h2 = cyl(4, 20, axis=z, at=(42, -10, 4))
+# Pivot bore: dia 12 along X through upright at (y=0, z=44)
+pivot = cyl(6, 20, axis=x, at=(4, 0, 44))
+
+bracket = bracket | smooth_cut(h1, 1) | smooth_cut(h2, 1) | smooth_cut(pivot, 1)
+
+# Anodized aluminum PBR finish
+bracket = bracket | mat("anodized_aluminum", color=(0.58, 0.62, 0.68), metallic=0.9, roughness=0.3)
+
+del("base"); del("upright"); del("gusset"); del("h1"); del("h2"); del("pivot")

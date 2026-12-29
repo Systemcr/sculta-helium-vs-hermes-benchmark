@@ -1,0 +1,195 @@
+# ============================================================
+# TASK 9 — Blown Hot-Rod Coupe (die-cast, Hot-Wheels style)
+# Blind multimodal image-to-3D reconstruction, units = mm
+# Length 80 (X -40 rear .. +40 front), width 34, roof Z=26
+# ============================================================
+units("mm")
+
+# ---------- material table ----------
+def _white(m)  = m | mat("gloss_white",  color=(0.94, 0.94, 0.92), metallic=0.08, roughness=0.08)
+def _chrome(m) = m | mat("chrome",       color=(0.86, 0.88, 0.91), metallic=0.95, roughness=0.08)
+def _tire(m)   = m | mat("tire_black",   color=(0.055, 0.055, 0.06), metallic=0.0, roughness=0.92)
+def _glass(m)  = m | mat("green_glass",  color=(0.30, 0.74, 0.42), metallic=0.0, roughness=0.14, transmission=0.30, alpha=0.85)
+def _orange(m) = m | mat("flame_orange", color=(0.95, 0.42, 0.04), metallic=0.0, roughness=0.30)
+def _yellow(m) = m | mat("flame_yellow", color=(0.99, 0.82, 0.08), metallic=0.0, roughness=0.28)
+def _lime(m)   = m | mat("flame_lime",   color=(0.52, 0.86, 0.16), metallic=0.0, roughness=0.30)
+def _gray(m)   = m | mat("gray_chrome",  color=(0.58, 0.59, 0.62), metallic=0.70, roughness=0.30)
+def _dark(m)   = m | mat("dark_grille",  color=(0.07, 0.07, 0.08), metallic=0.3, roughness=0.55)
+
+# ============================================================
+# PART 1 — body shell (side profile x plan profile intersect)
+# ============================================================
+# full side silhouette (front = +X): nose, hood, cowl, raked
+# windshield, chopped roof, fastback rear glass, deck, tail
+_side = fillet2d([
+    (40, 8.0, 2.0),    # nose bottom
+    (40, 15.0, 2.5),   # nose top
+    (35.5, 17.6, 2.0), # hood front
+    (9.0, 18.6, 1.2),  # cowl
+    (2.5, 26.0, 2.0),  # roof front
+    (-5.5, 25.6, 2.0), # roof rear
+    (-14, 17.8, 1.5),  # rear glass base
+    (-22, 16.4, 1.5),  # deck front
+    (-33, 15.4, 1.5),  # deck rear
+    (-40, 13.6, 2.0),  # tail top
+    (-40, 8.0, 2.0),   # tail bottom
+    (-20, 6.6, 1.0),   # belly rear
+    (20, 6.6, 1.0),    # belly front
+], segs=6)
+_side_solid = extrude2d(_side, -17, 17, plane="xz")
+
+# plan view (top): rounded rectangle, fat nose/tail corners
+_plan = fillet2d([
+    (40, 17, 8), (40, -17, 8), (-40, -17, 10), (-40, 17, 10),
+], segs=8)
+_plan_solid = extrude2d(_plan, 6.0, 27.0, plane="xy")
+
+body = _side_solid | intersect(_plan_solid)
+
+# wheel-arch pockets (blind, one per side per axle so axle
+# studs can seat against the pocket wall)
+_arches = cyl(8.8, 8, axis=y)
+_arch_ats = [(25, 14, 6.8), (-24, 14, 6.8), (25, -14, 6.8), (-24, -14, 6.8)]
+body = body | cut(_arches, at=_arch_ats)
+
+# hood cut-out for the blown engine
+body = body | cut(box(13, 17, 14, at=(28, 0, 18)))
+
+# door shut-lines (shallow grooves both flanks) + hood + deck shut-lines
+body = body | cut(box(0.5, 0.9, 9.5, at=(-9.6, 16.9, 13.5)))
+body = body | cut(box(0.5, 0.9, 9.5, at=(-9.6, -16.9, 13.5)))
+body = body | cut(box(0.5, 30, 1.2, at=(14, 0, 18.6)))
+body = body | cut(box(0.5, 24, 1.2, at=(-20, 0, 16.7)))
+body = body | cut(box(0.5, 18, 1.2, at=(-30, 0, 15.6)))
+
+# grille recess in the nose
+body = body | cut(box(1.6, 14.6, 3.2, at=(40, 0, 12.4)))
+
+body = body | _white() | smooth(35) | intent("seated") | group("hotrod/body")
+
+# ============================================================
+# PARTS 2-5 — greenhouse glass (proud panes, back face on body)
+# ============================================================
+# side windows (flat flanks, Y = +/-17)
+_glass_side = fillet2d([(-12.5, 20.2, 1.4), (3.2, 20.2, 1.4), (3.2, 25.0, 1.6), (-12.5, 25.0, 1.6)], segs=6)
+glass_side_l = extrude2d(_glass_side, 17.0, 17.7, plane="xz")
+glass_side_l = glass_side_l | _glass() | intent("seated") | group("hotrod/body")
+glass_side_r = extrude2d(_glass_side, -17.7, -17.0, plane="xz")
+glass_side_r = glass_side_r | _glass() | intent("seated") | group("hotrod/body")
+
+# windshield (raked face from (7,19.3) to (2.5,26), outward normal ~(0.83,0,0.56))
+glass_windshield = box(0.8, 26, 7.2, at=(0, 0, 0)) | rot(0, -34, 0) | move(5.08, 0, 22.87)
+glass_windshield = glass_windshield | _glass() | intent("seated") | group("hotrod/body")
+
+# rear glass (face (-5.5,25.6) to (-14,17.8), normal ~(-0.68,0,0.74))
+glass_rear = box(0.8, 24, 9.0, at=(0, 0, 0)) | rot(0, 47.5, 0) | move(-9.97, 0, 21.95)
+glass_rear = glass_rear | _glass() | intent("seated") | group("hotrod/body")
+
+# ============================================================
+# PARTS 6-11 — flame livery (layered conformal side panels)
+# ============================================================
+# orange base flame, tongues pointing forward (+X)
+_f_green = [
+   (-23.5, 7.62), (-16.33, 7.46), (-9.17, 7.23), (-2, 7.21), (5.17, 7.42), (12.33, 7.61), (19.5, 7.55), (21, 9), (19.5, 10.99), (18.67, 11.79), (17.85, 12.59), (17.02, 13.25), (16.19, 13.65), (15.37, 13.74), (14.54, 13.49), (13.71, 12.94), (12.88, 12.2), (12.06, 11.38), (11.23, 10.63), (10.4, 10.08), (9.58, 9.81), (8.75, 9.8), (8.75, 10.94), (7.92, 11.61), (7.1, 12.4), (6.27, 13.19), (5.44, 13.83), (4.62, 14.22), (3.79, 14.29), (2.96, 14.02), (2.13, 13.47), (1.31, 12.73), (0.48, 11.92), (-0.35, 11.19), (-1.17, 10.66), (-2, 10.41), (-2, 10.84), (-2.83, 11.79), (-3.65, 12.84), (-4.48, 13.79), (-5.31, 14.5), (-6.13, 14.83), (-6.96, 14.74), (-7.79, 14.23), (-8.62, 13.4), (-9.44, 12.38), (-10.27, 11.35), (-11.1, 10.49), (-11.92, 9.95), (-12.75, 9.8), (-12.75, 11.77), (-13.58, 12.77), (-14.4, 13.8), (-15.23, 14.66), (-16.06, 15.23), (-16.88, 15.4), (-17.71, 15.14), (-18.54, 14.5), (-19.37, 13.58), (-20.19, 12.55), (-21.02, 11.58), (-21.85, 10.83), (-22.67, 10.44), (-23.5, 10.4), (-24.3, 8.6)
+]
+_f_orange = [
+   (-22.5, 7.82), (-15.67, 7.66), (-8.83, 7.43), (-2, 7.41), (4.83, 7.62), (11.67, 7.81), (18.5, 7.75), (20, 9.2), (18.5, 10.74), (17.71, 11.48), (16.92, 12.2), (16.13, 12.78), (15.35, 13.13), (14.56, 13.18), (13.77, 12.93), (12.98, 12.41), (12.19, 11.72), (11.4, 10.98), (10.62, 10.31), (9.83, 9.82), (9.04, 9.61), (8.25, 9.6), (8.25, 10.62), (7.46, 11.25), (6.67, 11.98), (5.88, 12.7), (5.1, 13.28), (4.31, 13.63), (3.52, 13.68), (2.73, 13.43), (1.94, 12.91), (1.15, 12.22), (0.37, 11.48), (-0.42, 10.81), (-1.21, 10.32), (-2, 10.11), (-2, 10.59), (-2.79, 11.47), (-3.58, 12.42), (-4.37, 13.28), (-5.15, 13.91), (-5.94, 14.19), (-6.73, 14.08), (-7.52, 13.6), (-8.31, 12.82), (-9.1, 11.89), (-9.88, 10.96), (-10.67, 10.19), (-11.46, 9.71), (-12.25, 9.6), (-12.25, 11.43), (-13.04, 12.36), (-13.83, 13.29), (-14.62, 14.07), (-15.4, 14.57), (-16.19, 14.69), (-16.98, 14.42), (-17.77, 13.81), (-18.56, 12.95), (-19.35, 12), (-20.13, 11.12), (-20.92, 10.46), (-21.71, 10.12), (-22.5, 10.1), (-23.3, 8.8)
+]
+_f_yellow = [
+   (-16.44, 9.13), (-11.79, 9.03), (-7.14, 8.87), (-2.5, 8.86), (2.15, 9), (6.8, 9.13), (11.44, 9.09), (12.46, 10.07), (11.44, 11.12), (10.91, 11.62), (10.37, 12.11), (9.83, 12.51), (9.3, 12.75), (8.76, 12.78), (8.23, 12.61), (7.69, 12.26), (7.15, 11.79), (6.62, 11.28), (6.09, 10.83), (5.55, 10.49), (5.01, 10.35), (4.47, 10.35), (4.47, 11.04), (3.94, 11.47), (3.4, 11.96), (2.86, 12.45), (2.33, 12.85), (1.79, 13.09), (1.26, 13.12), (0.72, 12.95), (0.18, 12.6), (-0.35, 12.13), (-0.88, 11.62), (-1.42, 11.17), (-1.96, 10.83), (-2.5, 10.69), (-2.5, 11.02), (-3.03, 11.62), (-3.57, 12.26), (-4.11, 12.85), (-4.64, 13.28), (-5.18, 13.47), (-5.71, 13.39), (-6.25, 13.07), (-6.79, 12.53), (-7.32, 11.9), (-7.85, 11.27), (-8.39, 10.75), (-8.93, 10.42), (-9.47, 10.35), (-9.47, 11.59), (-10, 12.22), (-10.54, 12.85), (-11.08, 13.38), (-11.61, 13.72), (-12.15, 13.81), (-12.68, 13.62), (-13.22, 13.21), (-13.76, 12.62), (-14.29, 11.98), (-14.82, 11.38), (-15.36, 10.93), (-15.9, 10.7), (-16.44, 10.69), (-16.98, 9.8)
+]
+
+# layered flame sticker: green outline (bottom, largest) -> orange
+# body (middle) -> yellow core (top, smallest); each layer overlaps
+# the one below so the stack is connected and reads from outside.
+flames_green_l = extrude2d(_f_green, 17.0, 17.25, plane="xz")
+flames_green_l = flames_green_l | _lime() | smooth(20) | intent("seated") | group("hotrod/body")
+flames_green_r = extrude2d(_f_green, -17.25, -17.0, plane="xz")
+flames_green_r = flames_green_r | _lime() | smooth(20) | intent("seated") | group("hotrod/body")
+
+flames_orange_l = extrude2d(_f_orange, 17.2, 17.55, plane="xz")
+flames_orange_l = flames_orange_l | _orange() | smooth(20) | intent("seated") | group("hotrod/body")
+flames_orange_r = extrude2d(_f_orange, -17.55, -17.2, plane="xz")
+flames_orange_r = flames_orange_r | _orange() | smooth(20) | intent("seated") | group("hotrod/body")
+
+flames_yellow_l = extrude2d(_f_yellow, 17.5, 17.9, plane="xz")
+flames_yellow_l = flames_yellow_l | _yellow() | smooth(20) | intent("seated") | group("hotrod/body")
+flames_yellow_r = extrude2d(_f_yellow, -17.9, -17.5, plane="xz")
+flames_yellow_r = flames_yellow_r | _yellow() | smooth(20) | intent("seated") | group("hotrod/body")
+
+# small green flame accent on the rear tail panel (flat face, |y|<=7)
+_f_tail = [(-3.0, 9.9), (-1.8, 11.6), (-0.6, 10.4), (0.6, 12.0), (1.8, 10.8), (3.0, 11.6),
+           (2.6, 9.9), (-0.4, 9.6)]
+tail_flame = extrude2d(_f_tail, -40.3, -39.95, plane="yz")
+tail_flame = tail_flame | _lime() | intent("seated") | group("hotrod/body")
+
+# ============================================================
+# PARTS 12-19 — wheels: 4 tires (black) + 4 chrome rims w/ studs
+# ============================================================
+# tire cross-section revolved (closed loop = hollow ring, axis Z local)
+_tire_prof = [(4.6, -3.25), (6.3, -3.25), (6.8, -2.3), (6.8, 2.3), (6.3, 3.25), (4.6, 3.25), (4.6, -3.25)]
+
+def _tire_at(x, sy) = revolve(_tire_prof, segs=48) | rot(90, 0, 0) | move(x, sy * 13.75, 6.8)
+def _rim_at(x, sy) = ((_hub | add(_spokes) | add(_ring)) | rot(90, 0, 0) | move(x, sy * 13.4, 6.8)) | add(cyl(1.25, 6.0, axis=y) | move(x, sy * 12.6, 6.8))
+
+# rim: hub + 5 split spokes + outer ring, built around local Z
+_spokes = [box(1.15, 3.6, 1.5, at=(0, 2.75, 0)) | rot(0, 0, 72 * i) for i in range(5)]
+_hub = cyl(1.9, 3.4, segs=24)
+_ring = cyl(4.75, 1.7, segs=48) | cut(cyl(3.95, 2.2, segs=48))
+
+tire_fl = _tire_at(25, 1)   | _tire() | smooth(30) | intent("seated") | group("hotrod/wheels")
+tire_fr = _tire_at(25, -1)  | _tire() | smooth(30) | intent("seated") | group("hotrod/wheels")
+tire_rl = _tire_at(-24, 1)  | _tire() | smooth(30) | intent("seated") | group("hotrod/wheels")
+tire_rr = _tire_at(-24, -1) | _tire() | smooth(30) | intent("seated") | group("hotrod/wheels")
+
+rim_fl = _rim_at(25, 1)   | _chrome() | smooth(30) | intent("seated") | group("hotrod/wheels")
+rim_fr = _rim_at(25, -1)  | _chrome() | smooth(30) | intent("seated") | group("hotrod/wheels")
+rim_rl = _rim_at(-24, 1)  | _chrome() | smooth(30) | intent("seated") | group("hotrod/wheels")
+rim_rr = _rim_at(-24, -1) | _chrome() | smooth(30) | intent("seated") | group("hotrod/wheels")
+
+# ============================================================
+# PART 20 — blown V8 engine through the hood
+# ============================================================
+_engine_base = box(11, 14, 7.5, at=(28, 0, 13.25)) | bevel(vertical, 1.0, segs=2)
+_blower = box(9, 13, 5.5, at=(28, 0, 19.5)) | bevel(vertical, 1.6, segs=3)
+engine = _engine_base | add(_blower)
+# 8 velocity stacks in V pattern (4 per bank), flared trumpets
+def _stack(x, sy) = (cyl(0.95, 5.8, segs=20) | move(x, sy * 3.8, 22.5)) | add(cone(0.95, 1.18, 2.3, segs=20) | move(x, sy * 3.8, 26.0))
+_stacks = [_stack(x, sy) for x in (24.5, 26.9, 29.3, 31.7) for sy in (1, -1)]
+_pulley = cyl(2.3, 1.3, segs=28, axis=x) | move(23.1, 0, 20.2)   # crank pulley on blower nose
+engine = engine | add(_stacks) | add(_pulley)
+engine = engine | _chrome() | smooth(25) | intent("seated") | group("hotrod/powertrain")
+
+# ============================================================
+# PARTS 21-22 — 4-pipe side exhaust headers (each flank)
+# ============================================================
+# 4 distinct header pipes per flank: short tubes with rounded tips
+# spaced so all four tips read from the side, on a mounting plate
+# that overlaps the body sill (seated).
+def _exhaust_side(sy) = box(11.5, 1.6, 2.4, at=(-9.0, sy * 17.2, 5.8)) | add([(cyl(0.85, 2.6, axis=x) | move(_x, sy * 18.0, 5.8)) | add(sphere(0.85, segs=16, rings=8) | move(_x - 1.8, sy * 18.0, 5.8)) for _x in (-4.5, -7.5, -10.5, -13.5)])
+
+exhaust_l = _exhaust_side(1)  | _chrome() | smooth(25) | intent("seated") | group("hotrod/powertrain")
+exhaust_r = _exhaust_side(-1) | _chrome() | smooth(25) | intent("seated") | group("hotrod/powertrain")
+
+# ============================================================
+# PARTS 23-27 — bumpers, grille, headlights
+# ============================================================
+bumper_front = box(2.6, 26, 3.6, at=(39.6, 0, 9.0)) | bevel(all, 0.8, segs=2)
+bumper_front = bumper_front | _gray() | intent("seated") | group("hotrod/body")
+
+bumper_rear = box(2.6, 23, 3.4, at=(-39.6, 0, 8.0)) | bevel(all, 0.8, segs=2)
+bumper_rear = bumper_rear | _gray() | intent("seated") | group("hotrod/body")
+
+grille = box(1.1, 13.8, 2.9, at=(39.7, 0, 12.4))
+grille = grille | _dark() | intent("seated") | group("hotrod/body")
+
+headlight_l = box(1.3, 3.2, 2.4, at=(39.9, 8.8, 12.8))
+headlight_l = headlight_l | _chrome() | intent("seated") | group("hotrod/body")
+headlight_r = box(1.3, 3.2, 2.4, at=(39.9, -8.8, 12.8))
+headlight_r = headlight_r | _chrome() | intent("seated") | group("hotrod/body")
+
+# ============================================================
+# PART 28 — chrome rocker trim between the wheel arches
+# ============================================================
+_rocker = box(30, 34.7, 1.6, at=(1, 0, 7.0)) | cut(body)
+rocker_trim = _rocker | _chrome() | intent("seated") | group("hotrod/body")

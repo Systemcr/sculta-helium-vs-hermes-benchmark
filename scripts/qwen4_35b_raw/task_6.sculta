@@ -1,0 +1,88 @@
+units("mm")
+# =====================================================================
+# TASK 6 - Functional Machinist Mini Desk Vise (4 named parts)
+#   vise_base | sliding_jaw | leadscrew | knurled_knob
+# Z-up, mm. Leadscrew axis: Y=0, Z=20, along X.
+# Fixed jaw clamping face X=-38; jaw open gap 25 mm (mid-travel);
+# 16 mm kinematic travel toward the fixed jaw verified by slide_clear.
+# =====================================================================
+
+# --- stdlib macro: counterbored fastener cutter -----------------------
+def cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))
+
+# =====================================================================
+# vise_base : flanged plate + fixed jaw tower + rails + channel + journal
+# =====================================================================
+# 120 x 64 base plate, Z 0..12
+_base = box(120, 64, 12, z0=0)
+# fixed jaw tower at -X end: X -60..-38, Y -20..20, Z 0..42
+_base = _base | add(box(22, 40, 42, z0=0) | move(-49, 0, 0))
+# crossed V-grooves on the inner +X clamping face (face plane X=-38)
+# diamond cutters: square side 2 rotated 45 deg, half-diagonal 1.4142,
+# vertex poking 0.4 past the face -> ~2.4 mm deep, ~2 mm wide V grooves
+_fjx = -39.0142
+_base = _base | cut([box(2, 44, 2) | rot(0, 45, 0) | move(_fjx, 0, z) for z in [15, 22, 29, 36]])
+_base = _base | cut([box(2, 2, 34) | rot(0, 0, 45) | move(_fjx, y, 27) for y in [-15, -7.5, 0, 7.5, 15]])
+# twin longitudinal guide rails on the plate: X -36..44, Y +/-12, Z 12..18
+_base = _base | add(box(80, 8, 6, z0=12) | move(4, 12, 0))
+_base = _base | add(box(80, 8, 6, z0=12) | move(4, -12, 0))
+# central leadscrew channel recess in the plate top: X -37..39, Y -7..7
+_base = _base | cut(box(76, 14, 4, z0=9) | move(1, 0, 0))
+# rear thrust journal block: X 40..60, Y -20..20, Z 0..34
+_base = _base | add(box(20, 40, 34, z0=0) | move(50, 0, 0))
+# smooth cylindrical thrust through-bore, axis Y=0 Z=20 along X
+_base = _base | cut(cyl(5.5, 24, axis="x") | move(50, 0, 20))
+# 4 counterbored corner mounting holes (M5 clearance + head recess)
+_base = _base | cut(cbore_hole(2.6, 4.8, 5.5, 12), at=[(-51, 26, 0), (-51, -26, 0), (51, 26, 0), (51, -26, 0)])
+
+# =====================================================================
+# sliding_jaw : carriage at mid-travel, 25 mm open gap, 0.30 clearance
+# =====================================================================
+# body: X -13..9, Y -20..20, Z 12.3..40 (0.30 mm float over the plate)
+_jaw = box(22, 40, 27.7, z0=12.3) | move(-2, 0, 0)
+# guideway runner slots capturing the rails with 0.30 mm per-side clearance
+_jaw = _jaw | cut(box(24, 8.6, 6.5, z0=11.8) | move(-2, 12, 0))
+_jaw = _jaw | cut(box(24, 8.6, 6.5, z0=11.8) | move(-2, -12, 0))
+# leadscrew through-bore (nut passage), axis Y=0 Z=20: 0.47 mm radial clr
+_jaw = _jaw | cut(cyl(5.5, 26, axis="x") | move(-2, 0, 20))
+# rear internal nut pocket counterbore
+_jaw = _jaw | cut(cyl(6.2, 5.5, axis="x") | move(6.75, 0, 20))
+# V-grooved -X clamping face (face plane X=-13, cutters bite from -X side)
+_sjx = -11.9858
+_jaw = _jaw | cut([box(2, 44, 2) | rot(0, 45, 0) | move(_sjx, 0, z) for z in [16, 22.5, 29, 35.5]])
+_jaw = _jaw | cut([box(2, 2, 32) | rot(0, 0, 45) | move(_sjx, y, 26) for y in [-14.5, -7.5, 7.5, 14.5]])
+
+# =====================================================================
+# leadscrew : helical spindle along X, axis Y=0 Z=20, pitch 3.5
+# =====================================================================
+# thread(4,5,3.5,22): 77 mm long, crest radius 5 -> X -10..67
+_screw = thread(4, 5, 3.5, 22) | rot(0, 90, 0) | move(-10, 0, 20)
+
+# =====================================================================
+# knurled_knob : radial-fluted thumbwheel behind the journal block
+# =====================================================================
+# wheel body: X 61..73, radius 12, coaxial with the screw
+_knob = cyl(12, 12, axis="x") | move(67, 0, 20)
+# drive socket receiving the screw end (0.47 mm radial clearance)
+_knob = _knob | cut(cyl(5.5, 9.5, axis="x") | move(64.75, 0, 20))
+# 20 radial grip flutes (radial comprehension cutters around the rim)
+_knob = _knob | cut([cyl(1.5, 16, axis="x") | move(67, 12.7*cos(i*2*pi/20), 20 + 12.7*sin(i*2*pi/20)) for i in range(20)])
+# transverse tommy-bar cross-hole
+_knob = _knob | cut(cyl(1.75, 30, axis="y") | move(67, 0, 29))
+
+# =====================================================================
+# materials
+# =====================================================================
+vise_base = _base | mat("cast_iron", color=(0.16, 0.17, 0.19), metallic=0.85, roughness=0.75)
+sliding_jaw = _jaw | mat("satin_steel", color=(0.62, 0.64, 0.67), metallic=0.9, roughness=0.35)
+leadscrew = _screw | mat("stainless", color=(0.85, 0.87, 0.9), metallic=1.0, roughness=0.15)
+knurled_knob = _knob | mat("anodized_crimson", color=(0.72, 0.07, 0.12), metallic=0.75, roughness=0.35)
+
+# =====================================================================
+# mandatory contract asserts
+# =====================================================================
+assert clearance(vise_base, sliding_jaw) >= 0.15, "base-jaw static clearance"
+assert clearance(vise_base, leadscrew) >= 0.15, "base-leadscrew static clearance"
+assert clearance(sliding_jaw, leadscrew) >= 0.20, "jaw-leadscrew nut clearance"
+assert clearance(leadscrew, knurled_knob) >= 0.20, "leadscrew-knob socket clearance"
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), "jaw slides 16 mm to fixed jaw"

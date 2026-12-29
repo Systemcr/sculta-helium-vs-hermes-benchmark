@@ -42,15 +42,15 @@
     <section class="hero">
       <div class="hero-badges">
         <span class="pill pill-helium">Cloud: Gemini Helium (High)</span>
-        <span class="pill pill-hermes">Local 3090 (New Best Raw): Hermes + UD-IQ4_XS (96.44 Raw · 0 Timeouts · 45m)</span>
-        <span class="pill pill-neutral">Local 3090: Hermes + UD-Q5_K_M / UD-Q5_K_L / Q4_K</span>
+        <span class="pill pill-hermes">Local 3090 (Best Raw): Muse-Glimmer UD-IQ4_XS (96.44 Raw · 0 Timeouts)</span>
+        <span class="pill pill-neutral" style="border-color:rgba(245,158,11,0.5);color:#fbbf24">New Local 3090: Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP · Tuned T8 100 / T9 86)</span>
       </div>
       <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD, Kinematics &amp; Image-to-3D</h1>
       <p class="hero-lead">
         Nine isolated, strict-watertight 3D modeling benchmarks spanning <strong>Tier 1 (Core CAD, Tasks 1–4)</strong>,
         <strong>Tier 2 (Complex Mechanisms &amp; Hero Assets, Tasks 5–8)</strong>, and <strong>Tier 3 (Blind Multimodal Image-to-3D, Task 9)</strong> —
-        comparing <strong>Gemini Helium (High)</strong> against four local RTX 3090 <strong>Hermes Agent</strong> stacks across <strong>9 benchmark arms</strong>:
-        <strong>UD-IQ4_XS (1M + Vision Q8_0 VRAM-swap)</strong>, <strong>UD-Q5_K_M (Speculative)</strong>, <strong>UD-Q5_K_L</strong>, and <strong>Q4_K</strong>.
+        comparing <strong>Gemini Helium (High)</strong> against five local RTX 3090 <strong>Hermes Agent</strong> stacks across <strong>11 benchmark arms</strong>:
+        <strong>Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP)</strong>, <strong>Muse-Glimmer UD-IQ4_XS (1M + Vision Q8_0 VRAM-swap)</strong>, <strong>UD-Q5_K_M (Speculative)</strong>, <strong>UD-Q5_K_L</strong>, and <strong>Q4_K</strong>.
       </p>
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
@@ -74,8 +74,9 @@
         </div>
         <div class="toolbar-group" id="compareModeBar">
           <button class="tool-btn active" data-preset="he_vs_iq4xs" type="button">Helium vs. UD-IQ4_XS</button>
+          <button class="tool-btn" data-preset="he_vs_qwen4" type="button">Helium vs. Qwen4-35B</button>
+          <button class="tool-btn" data-preset="iq4xs_vs_qwen4" type="button">UD-IQ4_XS vs. Qwen4-35B</button>
           <button class="tool-btn" data-preset="iq4xs_vs_q5m" type="button">UD-IQ4_XS vs. UD-Q5_K_M</button>
-          <button class="tool-btn" data-preset="iq4xs_raw_vs_tuned" type="button">UD-IQ4_XS: Raw vs. Tuned</button>
           <button class="tool-btn" data-preset="iq4xs_vs_q5l" type="button">UD-IQ4_XS vs. UD-Q5_K_L</button>
         </div>
         <div class="toolbar-group">
@@ -151,6 +152,7 @@
               <th>Tier</th>
               <th>Task</th>
               <th>Helium</th>
+              <th>Qwen4-35B-A3B<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (Strata)</span></th>
               <th>UD-IQ4_XS<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (1M)</span></th>
               <th>UD-Q5_K_M<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
               <th>UD-Q5_K_L<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>

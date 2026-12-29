@@ -1,0 +1,48 @@
+# TASK 4 — Multi-Part Flanged Bearing Block + Stepped Shaft Assembly
+# Units: millimeters. Z-up. Two named parts: housing + shaft, exported with --scene.
+
+units("mm")
+
+# ============ PART 1: housing (flanged bearing pedestal) ============
+# Pedestal block: 60 X (-30..+30) x 40 Y (-20..+20) x 44 Z (0..44)
+_pedestal = box(60, 40, 44, z0=0)
+
+# Base mounting flange: 84 X (-42..+42) x 40 Y (-20..+20) x 8 Z (0..8)
+_flange = box(84, 40, 8, z0=0)
+
+housing = _pedestal | add(_flange)
+
+# Horizontal bearing bore: dia 22 (r=11), along Y, axis at X=0, Z=24,
+# through the full 40 mm block (cutter overshoots Y faces for clean cut).
+_bore = cyl(11, 48, segs=64, axis="y") | move(0, 0, 24)
+housing = housing | cut(_bore)
+
+# Two vertical mounting holes: dia 6 (r=3) at X=+/-36, Y=0, through flange Z 0..8
+# (cutter overshoots top/bottom for clean through-cut; X=+/-36 lies clear of the
+#  +/-30 pedestal so holes only pierce the flange).
+_holes = cyl(3, 12, segs=64, axis="z")
+housing = housing | cut(_holes, at=[(36, 0, 4), (-36, 0, 4)])
+
+# Dark anodized aluminum
+housing = housing | mat("anodized_aluminum", color=(0.30, 0.34, 0.40), metallic=0.85, roughness=0.35)
+
+# ============ PART 2: shaft (stepped, coaxial with bore: X=0, Z=24) ============
+# Journal: dia 20 (r=10), Y -32..+32 (len 64) -> 1.0 mm radial clearance in r=11 bore
+_journal = cyl(10, 64, segs=64, axis="y") | move(0, 0, 24)
+
+# Shoulder collar: dia 28 (r=14), len 8, spans Y +21..+29 (1.0 mm axial gap from
+# housing +Y face at Y=+20)
+_collar = cyl(14, 8, segs=64, axis="y") | move(0, 25, 24)
+
+shaft = _journal | add(_collar)
+
+# Polished brass
+shaft = shaft | mat("polished_brass", color=(0.85, 0.66, 0.28), metallic=0.95, roughness=0.15)
+
+# ============ Spatial assert contracts ============
+# Housing and shaft must NOT intersect and must keep >= 0.9 mm clearance
+# (nominal 1.0 mm radial journal-in-bore gap; 1.0 mm axial collar-to-face gap).
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be >= 0.9 mm"
+
+# Housing must sit flat on the ground plane Z=0
+assert grounded(housing, z=0, tol=1e-4), "housing must be grounded at Z=0"
