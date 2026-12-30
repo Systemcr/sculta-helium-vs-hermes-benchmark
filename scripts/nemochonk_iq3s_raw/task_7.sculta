@@ -1,0 +1,67 @@
+units("mm")
+
+# Rounded rectangular body helper; all dimensions are millimetres.
+def _rr(w, h, r, cx, cy, z0, z1) = rect2d(w, h, at=(cx, cy)) | fillet2d(r, segs=8) | extrude2d(z0, z1)
+# Cylinder along X, centred on the hinge axis (Y=0, Z=9).
+def _xc(r, x0, x1) = circle2d(r, at=(0, 9)) | extrude2d(x0, x1, plane="yz")
+# Annular knuckle along X with a 2.2 mm bore around the 1.8 mm pin.
+def _xa(r, ri, x0, x1) = circle2d(r, at=(0, 9)) | cut2d(circle2d(ri, at=(0, 9))) | extrude2d(x0, x1, plane="yz")
+
+# Flat open build-plate bodies. The 0.4 mm central gap keeps the open parts separate.
+_lower_body = _rr(100, 68, 8, 0, -34.2, 0, 18)
+_upper_body = _rr(100, 68, 8, 0, 34.2, 0, 10)
+
+# Four full-size SD slots: 2.6 mm wide, 25 mm long, 12 mm deep.
+_lower_body = _lower_body | cut([box(2.6, 25, 12.2, at=((i - 1.5) * 20, -40, 12.1)) for i in range(4)])
+# Four microSD slots: 1.5 mm wide, 12 mm long, 8 mm deep.
+_lower_body = _lower_body | cut([box(1.5, 12, 8.2, at=((i - 1.5) * 20, -58, 14.1)) for i in range(4)])
+# Four hexagonal 1/4-inch driver sockets, 6.7 mm across flats and 11 mm deep.
+_lower_body = _lower_body | cut([regpoly2d(6, 3.87, at=((i - 1.5) * 20, -15)) | extrude2d(7, 18.2) for i in range(4)])
+
+# Perimeter O-ring face gland: 1.8 mm wide and 1.4 mm deep at the Z=18 rim.
+_groove_outer = rect2d(96, 64, at=(0, -34.2)) | fillet2d(6, segs=8)
+_groove_inner = rect2d(92.4, 60.4, at=(0, -34.2)) | fillet2d(4.2, segs=8)
+_groove = _groove_outer | cut2d(_groove_inner) | extrude2d(16.6, 18.2)
+_lower_body = _lower_body | cut(_groove)
+# Exterior front catch recess on the -Y wall.
+_lower_body = _lower_body | cut(box(20, 4, 6, at=(0, -68.2, 9)))
+
+# Hollow upper ceiling cavity, leaving a 2.2 mm roof and a perimeter wall.
+_upper_body = _upper_body | cut(_rr(92, 60, 6, 0, 34.2, -0.2, 7.8))
+# Recessed nameplate pad in the exterior roof.
+_upper_body = _upper_body | cut(_rr(30, 14, 2, 0, 34.2, 9.2, 10.2))
+
+# Hinge segments: 12 mm wide with 0.4 mm axial gaps.
+# Lower outer knuckles 1, 3, 5; upper inner knuckles 2, 4.
+# Clear the opposing knuckles in the body before fusing each part's own hardware.
+_lower_body = _lower_body | cut(_xc(3.65, -18.8, -6.0)) | cut(_xc(3.65, 6.0, 18.8))
+_upper_body = _upper_body | cut(_xc(3.65, -31.2, -18.4)) | cut(_xc(3.65, -6.4, 6.4)) | cut(_xc(3.65, 18.4, 31.2))
+_upper_body = _upper_body | cut(_xc(2.25, -18.6, -6.2)) | cut(_xc(2.25, 6.2, 18.6))
+# The pin is continuous, so clear its full axial span, including inter-knuckle gaps.
+_upper_body = _upper_body | cut(_xc(2.25, -34.6, 34.6))
+
+# Relieve the upper hinge-side edge through the lid's upward swing envelope.
+_lower_body = _lower_body | cut(box(100, 12, 14.4, at=(0, -5, 11)))
+# Lower leaf bridges reconnect the body to outer knuckles 1, 3 and 5.
+_lower_leaf1 = box(12, 12, 2, at=(-24.8, -6.2, 6.4))
+_lower_leaf3 = box(12, 12, 2, at=(0, -6.2, 6.4))
+_lower_leaf5 = box(12, 12, 2, at=(24.8, -6.2, 6.4))
+
+_lower_kn1 = _xc(3.2, -30.8, -18.8)
+_lower_kn3 = _xc(3.2, -6.0, 6.0)
+_lower_kn5 = _xc(3.2, 18.8, 30.8)
+_captive_pin = _xc(1.8, -34.0, 34.0)
+_upper_kn2 = _xa(3.2, 2.2, -18.4, -6.4)
+_upper_kn4 = _xa(3.2, 2.2, 6.4, 18.4)
+
+lower_case = _lower_body | add(_lower_leaf1) | add(_lower_leaf3) | add(_lower_leaf5) | add(_lower_kn1) | add(_lower_kn3) | add(_lower_kn5) | add(_captive_pin) | mat("olive_polymer", color=(0.22, 0.25, 0.16), metallic=0.0, roughness=0.85)
+
+# Raised exterior stiffening ribs and a cantilever snap-fit tab with a barb.
+_upper_body = _upper_body | add(box(70, 3, 2, at=(0, 20, 11))) | add(box(70, 3, 2, at=(0, 48, 11)))
+_latch_beam = box(12, 8, 2, at=(0, 70.2, 5))
+_latch_barb = box(12, 2, 3, at=(0, 73.2, 7))
+upper_lid = _upper_body | add(_upper_kn2) | add(_upper_kn4) | add(_latch_beam) | add(_latch_barb) | mat("tactical_orange", color=(0.75, 0.28, 0.08), metallic=0.0, roughness=0.8)
+assert grounded(lower_case, z=0, tol=0.05)
+assert grounded(upper_lid, z=0, tol=0.05)
+assert clearance(upper_lid, lower_case) >= 0.25
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)

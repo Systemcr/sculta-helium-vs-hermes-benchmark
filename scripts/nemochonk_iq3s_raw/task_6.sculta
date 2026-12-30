@@ -1,0 +1,69 @@
+units("mm")
+
+# Counterbored mounting-hole cutter, extended beyond both faces.
+def _cbore(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total-depth_head))
+
+# Fixed flanged base: 120 x 64 mm, with two longitudinal rails and end towers.
+_base_plate = box(120, 64, 6, z0=0)
+_base_rails = [box(72, 6, 6, z0=6) | move(0, y, 0) for y in (-18, 18)]
+_fixed_tower = box(18, 36, 42, z0=0) | move(-47, 0, 0)
+_rear_journal = box(16, 32, 34, z0=0) | move(50, 0, 0)
+
+# Crossed V-grooves in the fixed jaw's +X face.
+_fixed_groove_h = extrude2d([(-37.5, 18), (-37.5, 22), (-41, 20)], -19, 19, plane="xz")
+_fixed_groove_v = extrude2d([(-37.5, -2), (-37.5, 2), (-41, 0)], 7, 35, plane="xy")
+
+# Rear journal bore, coaxial with the spindle at Y=0, Z=20.
+_journal_bore = cyl(5.5, 20, segs=48, z0=0) | rot(0, 90, 0) | move(40, 0, 20)
+_mount_holes = _cbore(2.2, 3.6, 3.0, 6)
+
+vise_base = _base_plate
+  |  add(_base_rails)
+  |  add(_fixed_tower)
+  |  add(_rear_journal)
+  |  cut(_fixed_groove_h)
+  |  cut(_fixed_groove_v)
+  |  cut(_journal_bore)
+  |  cut(_mount_holes, at=[(-50, -24, 0), (-50, 24, 0), (50, -24, 0), (50, 24, 0)])
+  |  mat("slate_cast_iron", color=(0.16, 0.18, 0.21), metallic=0.55, roughness=0.72)
+
+# Movable carriage; its bottom is 0.30 mm above the base rails.
+_sliding_body = box(22, 48, 21.7, z0=12.3) | move(-1, 0, 0)
+# Rear internal nut pocket, open at the +X rear face and clear of the screw.
+_nut_pocket = cyl(5.2, 9, segs=48, z0=0) | rot(0, 90, 0) | move(2, 0, 20)
+# Matching crossed V-grooves in the movable jaw's -X face.
+_sliding_groove_h = extrude2d([(-12.5, 18), (-9, 20), (-12.5, 22)], -25, 25, plane="xz")
+_sliding_groove_v = extrude2d([(-12.5, -2), (-9, 0), (-12.5, 2)], 7, 35, plane="xy")
+
+sliding_jaw = _sliding_body
+  |  cut(_nut_pocket)
+  |  cut(_sliding_groove_h)
+  |  cut(_sliding_groove_v)
+  |  mat("satin_steel", color=(0.65, 0.67, 0.70), metallic=0.85, roughness=0.32)
+
+# Horizontal helical spindle: core plus 3.5 mm pitch thread, 15 turns.
+_screw_core = cyl(3.0, 53.75, segs=48, z0=0) | rot(0, 90, 0) | move(4, 0, 20)
+_screw_thread = thread(3.0, 4.0, 3.5, 15) | rot(0, 90, 0) | move(4, 0, 20)
+leadscrew = _screw_core
+  |  add(_screw_thread)
+  |  mat("bright_stainless", color=(0.82, 0.84, 0.88), metallic=0.95, roughness=0.18)
+
+# Separate thumbwheel with twelve axial radial grip flutes and a tommy-bar hole.
+_knob_body = cyl(12, 14, segs=64, z0=0) | rot(0, 90, 0) | move(58, 0, 20)
+_knob_flutes = [
+  cyl(1.15, 16, segs=16, z0=0) | rot(0, 90, 0)
+  |  move(57, 11.5*cos(2*pi*i/12), 20 + 11.5*sin(2*pi*i/12))
+  for i in range(12)
+]
+_tommy_hole = cyl(2.0, 30, segs=32, z0=0) | move(65, 0, 5)
+knurled_knob = _knob_body
+  |  cut(_knob_flutes)
+  |  cut(_tommy_hole)
+  |  mat("anodized_crimson", color=(0.65, 0.08, 0.10), metallic=0.45, roughness=0.28)
+
+# Static and kinematic contracts.
+assert clearance(vise_base, sliding_jaw) >= 0.15, "base/jaw static clearance"
+assert clearance(vise_base, leadscrew) >= 0.15, "base/screw clearance"
+assert clearance(sliding_jaw, leadscrew) >= 0.15, "jaw/screw clearance"
+assert clearance(leadscrew, knurled_knob) >= 0.15, "screw/knob clearance"
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), "16 mm slide travel"

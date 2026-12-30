@@ -253,6 +253,49 @@
         "blueprint": "assets/blueprints/diorama_qwen4_35b_q4kxl.svg",
         "script": "scripts/diorama/qwen4_35b_q4kxl.sculta"
       }
+    },
+    "nemochonk_iq3s": {
+      "label": "NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S (Strata 0.1.99 + DMTP5 \u00b7 Hermes + Superpowers \u00b7 RTX 3090)",
+      "short": "NemoChonk-95B GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 (3090)",
+      "score": 96,
+      "eng_score": 50,
+      "visual_score": 46,
+      "visual_notes": "50/50 strict eng (88 watertight parts, 0 lint, 1.50 MB GLB + 1.95 MB 3MF, all 8 engineering checks pass, clean exit=0) + 46/50 visual: full 2-story Japanese house with ribbed kawara blue-grey roofs (1F + 2F), ridge caps, gable vents, 2F amado rain shutters, Yagi TV antenna, utility pole with climbing pegs/crossarms/insulators/transformer/streetlight/overhead lines + service drop, diamond-trimmed block perimeter wall, slatted gate, mailbox/intercom, sidewalk + asphalt street with storm drain & manhole cover, multi-canopy trees, and pink/yellow flowering bushes.",
+      "wall_seconds": 2183.62,
+      "decode_avg_tps": 112.7,
+      "eval_ms": 96.18,
+      "part_count": 88,
+      "instances": 14,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 1498556,
+      "threemf_bytes": 1952629,
+      "script_lines": 834,
+      "turn_exit_reason": "text_response(finish_reason=stop)",
+      "runtime": {
+        "model_id": "nemochonk-nano-95b-a7b-gsq-rco-iq3_s",
+        "quant": "GSQ-RCO IQ3_S (3.25 bpw, 37.22 GiB)",
+        "engine": "Strata 0.1.99 (cuda12) + DMTP-5",
+        "context_len": "192K (196,608)",
+        "kv_cache": "q8_0 elastic KV (--kv-grow)",
+        "vision": "Dynamic Elastic GPU Vision (0 MiB idle VRAM)",
+        "sampling": "temp=1.0 \u00b7 top_p=1.0 \u00b7 min_p=0.005",
+        "harness": "Hermes (-p sculta-3d-nemochonk-iq3s \u00b7 obra/superpowers \u00b7 sculta-mcp)",
+        "reasoning_effort": "high",
+        "gpu_vram": "RTX 3090 (22.9 / 24.0 GB \u00b7 NCX_WDDM_RESERVE_MIB=512)",
+        "api_calls": 77,
+        "vision_calls": 8,
+        "total_tokens": 6750274,
+        "reasoning_tokens": 71826
+      },
+      "files": {
+        "glb": "assets/models/diorama_nemochonk_iq3s.glb",
+        "threemf": "assets/printable/diorama_nemochonk_iq3s.3mf",
+        "iso": "assets/renders/diorama_nemochonk_iq3s_iso.png",
+        "quad": "assets/renders/diorama_nemochonk_iq3s_quad.png",
+        "blueprint": "assets/blueprints/diorama_nemochonk_iq3s.svg",
+        "script": "scripts/diorama/nemochonk_iq3s.sculta"
+      }
     }
   }
 }

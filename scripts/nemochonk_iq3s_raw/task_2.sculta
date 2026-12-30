@@ -1,0 +1,21 @@
+units("mm")
+
+# Rounded outer shell profile: 100 x 68 mm with 6 mm vertical corner radii.
+outer_profile = rect2d(100, 68) | fillet2d(6, segs=16)
+
+# Inward offset by 2.5 mm: 95 x 63 mm and 3.5 mm inner corner radii.
+# The cavity starts at Z=2.5 and extends above the top to leave an open-top shell.
+inner_profile = rect2d(95, 63) | fillet2d(3.5, segs=16)
+enclosure = (outer_profile | extrude2d(0, 28)) | cut(inner_profile | extrude2d(2.5, 30))
+
+# Four PCB standoffs, Z=2.5..8.5 mm.
+standoff_positions = [(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)]
+enclosure = enclosure | add(cyl(3, 6, z0=2.5), at=standoff_positions)
+
+# Blind pilot bores: Z=4..8.5 mm in the solid, leaving a 1.5 mm floor above Z=2.5.
+enclosure = enclosure | cut(cyl(1.25, 5, z0=4), at=standoff_positions)
+
+# Centered USB-C opening through the -Y wall, Z=11.8..15.2 mm.
+enclosure = enclosure | cut(box(9.2, 6, 3.4, at=(0, -32.75, 13.5)))
+
+enclosure = enclosure | mat("charcoal_polymer", color=(0.12, 0.14, 0.17), metallic=0, roughness=0.85)

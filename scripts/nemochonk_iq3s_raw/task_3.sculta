@@ -1,0 +1,19 @@
+units("mm")
+
+_base = box(60, 36, 8, at=(30, 0, 4))
+_upright = box(8, 36, 60, at=(4, 0, 30))
+bracket = _base | add(_upright)
+
+_bolt_north = cyl(4, 12, at=(42, 10, 4))
+_bolt_south = cyl(4, 12, at=(42, -10, 4))
+bracket = bracket | cut(_bolt_north)
+bracket = bracket | cut(_bolt_south)
+
+_pivot = cyl(6, 16, axis=x, at=(4, 0, 44))
+bracket = bracket | cut(_pivot)
+
+_gusset = extrude2d([(7, 7), (34, 7), (7, 34)], -3.5, 3.5, plane="xz")
+bracket = bracket | smooth_add(_gusset, 3.0, voxel_size=0.2)
+
+bracket = bracket | mat("anodized_aluminum", color=(0.42, 0.55, 0.68), metallic=0.9, roughness=0.25)
+bracket = bracket | smooth(angle=30)

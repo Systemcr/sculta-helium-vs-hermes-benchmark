@@ -1,0 +1,155 @@
+units("mm")
+
+# Microphone chassis: 48 mm diameter, 115 mm tall contoured revolve.
+_body_profile = [
+  (0, 35), (18, 35), (22, 38), (24, 45),
+  (24, 80), (24, 110), (23, 120), (20, 130),
+  (14, 140), (10, 150), (0, 150)
+]
+_body = revolve(_body_profile, segs=64)
+_body = _body | cut(pipe(26, 23.5, 3, z0=88.5))
+_body = _body | cut(cyl(11, 8, z0=35))
+_body = _body | cut(box(12, 4, 6, at=(0, -23, 55)))
+_body = _body | cut(box(12, 4, 6, at=(0, -23, 65)))
+_body = _body | add(box(10, 2, 4, at=(0, -21.5, 55)))
+_body = _body | add(box(10, 2, 4, at=(0, -21.5, 65)))
+mic_body = _body
+  | mat("midnight_enamel", color=(0.055, 0.065, 0.085), metallic=0.25, roughness=0.48)
+  | group("mic/chassis")
+  | intent("seated")
+
+status_ring = pipe(25, 23.5, 3, z0=88.5, segs=64)
+  | mat("cyan_acrylic", color=(0.10, 0.75, 0.95, 0.65), metallic=0.0, roughness=0.18,
+        alpha=0.65, transmission=0.75, ior=1.49, emissive=(0.05, 0.65, 0.85), emissive_strength=1.2)
+  | group("mic/chassis")
+  | intent("seated")
+
+# Dual brass diaphragms on a central post, visible through the open grille.
+internal_capsule = union([
+  cyl(3, 15, z0=150, segs=32),
+  cyl(14, 2, z0=151, segs=48),
+  cyl(14, 2, z0=160, segs=48),
+  pipe(15, 13, 1, z0=150.5, segs=48),
+  pipe(15, 13, 1, z0=159.5, segs=48)
+])
+  | mat("polished_brass", color=(0.83, 0.62, 0.24), metallic=0.92, roughness=0.20)
+  | group("mic/head")
+  | intent("seated")
+
+# Open radial grille ribs, horizontal hoops, bottom collar, and domed crown.
+_rib = tube(bezier([
+  (26, 0, 115), (26, 0, 140), (24, 0, 155),
+  (18, 0, 165), (8, 0, 172), (4, 0, 174)
+], segs=10), r=1.5)
+_grille_ribs = [_rib | rot(0, 0, 360 * i / 24) for i in range(24)]
+_grille_hoops = [
+  torus(26, 1.8, segs=64, rings=12) | move(0, 0, 125),
+  torus(26, 1.8, segs=64, rings=12) | move(0, 0, 145),
+  torus(22, 1.8, segs=64, rings=12) | move(0, 0, 158),
+  torus(14, 1.8, segs=64, rings=12) | move(0, 0, 168)
+]
+headbasket_grille = union(
+  _grille_ribs + _grille_hoops + [
+    pipe(27, 23.5, 6, z0=113, segs=64),
+    sphere(4, segs=32, rings=16) | move(0, 0, 174)
+  ]
+)
+  | mat("satin_nickel", color=(0.72, 0.75, 0.78), metallic=0.88, roughness=0.28)
+  | group("mic/head")
+  | intent("seated")
+
+# Recessed XLR-3M barrel and a connected gold contact-pin insert.
+xlr_connector = pipe(10, 6, 16, z0=27, segs=48)
+  | mat("black_anodized", color=(0.07, 0.075, 0.09), metallic=0.75, roughness=0.32)
+  | group("mic/tail")
+  | intent("seated")
+
+_xlr_pin_positions = [(3, 0), (-1.5, 2.598), (-1.5, -2.598)]
+xlr_pins = union(
+  [cyl(6, 2, z0=39, segs=48)] +
+  [cyl(1, 14, z0=27, segs=24, at=(x, y, 0)) for (x, y) in _xlr_pin_positions]
+)
+  | mat("gold_contacts", color=(0.95, 0.72, 0.25), metallic=0.95, roughness=0.16)
+  | group("mic/tail")
+  | intent("seated")
+
+# Shock-mount clamp with 18 radial grip grooves and 0.25 mm radial clearance.
+_clamp = pipe(27, 24.25, 12, z0=70, segs=64)
+_grip_cut = box(3, 4, 10, at=(26, 0, 76))
+clamp_sleeve = _clamp
+  | cut([_grip_cut | rot(0, 0, 360 * i / 18) for i in range(18)])
+  | mat("graphite_grip", color=(0.20, 0.21, 0.23), metallic=0.35, roughness=0.58)
+  | group("mount/core")
+  | intent("seated")
+
+# Dual 92 mm outer suspension rings with side pivot struts.
+suspension_frame = union([
+  torus(46, 2, segs=96, rings=16) | move(0, 0, 60),
+  torus(46, 2, segs=96, rings=16) | move(0, 0, 116),
+  cyl(2, 56, z0=60, segs=32, at=(46, 0, 0)),
+  cyl(2, 56, z0=60, segs=32, at=(-46, 0, 0))
+])
+  | mat("satin_nickel", color=(0.72, 0.75, 0.78), metallic=0.88, roughness=0.28)
+  | group("mount/suspension")
+  | intent("seated")
+
+# Continuous 3D Bezier/tube zig-zag elastomer suspension band.
+# Joint beads fuse the separate Bezier segments into one watertight part.
+_elastic_joints = [
+  (27, 0, 76),
+  (23, 39.837, 60),
+  (-13.5, 23.383, 76),
+  (-46, 0, 116),
+  (-13.5, -23.383, 76),
+  (23, -39.837, 60),
+  (46, 0, 116)
+]
+_elastic_segments = [
+  tube(bezier([_elastic_joints[i], _elastic_joints[i + 1]], segs=10), r=1.5)
+  for i in range(6)
+]
+_elastic_knuckles = [
+  sphere(1.5, segs=24, rings=12) | move(x, y, z)
+  for (x, y, z) in _elastic_joints
+]
+elastic_cords = union(_elastic_segments + _elastic_knuckles)
+  | mat("elastic_rubber", color=(0.28, 0.29, 0.31), metallic=0.0, roughness=0.82)
+  | group("mount/suspension")
+  | intent("seated")
+
+# Contoured U-yoke with integral inward pivot pins.
+_yoke_profile = fillet2d([
+  (-56, 12, 4), (56, 12, 4), (56, 112, 4), (50, 112, 4),
+  (50, 24, 3), (-50, 24, 3), (-50, 112, 4), (-56, 112, 4)
+], segs=6)
+_yoke = extrude2d(_yoke_profile, -6, 6, plane="xz")
+_right_pivot = cyl(3, 8, z0=0, segs=32) | rot(0, 90, 0) | move(46, 0, 92)
+_left_pivot = cyl(3, 8, z0=0, segs=32) | rot(0, 90, 0) | move(-54, 0, 92)
+swivel_yoke = union([_yoke, _right_pivot, _left_pivot])
+  | mat("dark_steel", color=(0.20, 0.22, 0.25), metallic=0.82, roughness=0.34)
+  | group("mount/core")
+  | intent("seated")
+
+# Geared side locking thumbwheels.
+thumbwheel_right = gear(24, module=0.7, h=4, bore=0, z0=0)
+  | rot(0, 90, 0) | move(56, 0, 92)
+  | mat("nickel_knob", color=(0.68, 0.71, 0.74), metallic=0.90, roughness=0.25)
+  | group("mount/core")
+  | intent("seated")
+thumbwheel_left = gear(24, module=0.7, h=4, bore=0, z0=0)
+  | rot(0, 90, 0) | move(-60, 0, 92)
+  | mat("nickel_knob", color=(0.68, 0.71, 0.74), metallic=0.90, roughness=0.25)
+  | group("mount/core")
+  | intent("seated")
+
+# Bottom threaded stand adapter; the assembly is grounded at Z=0.
+stand_adapter = union([
+  cyl(7, 12, z0=0, segs=48),
+  thread(6.8, 8, 1.5, 6) | align_z0(0)
+])
+  | mat("titanium_adapter", color=(0.55, 0.58, 0.62), metallic=0.90, roughness=0.30)
+  | group("mount/core")
+  | intent("seated")
+
+assert clearance(clamp_sleeve, mic_body) >= 0.08, "clamp must clear microphone body"
+assert grounded(stand_adapter, z=0, tol=0.0001), "stand adapter must be grounded"

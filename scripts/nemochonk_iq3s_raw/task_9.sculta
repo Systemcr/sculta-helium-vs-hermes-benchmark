@@ -1,0 +1,91 @@
+units("mm")
+
+# White 1960s-style supercharged coupe; +X is the front, +Z is up.
+def _tire(x,z,r,y0,y1)=extrude2d(circle2d(r,at=(x,z)),y0,y1,holes=[circle2d(r-2.9,at=(x,z))],plane="xz")
+def _rim(x,z,y0,y1)=extrude2d(circle2d(4.4,at=(x,z)),y0,y1,holes=[circle2d(1.0,at=(x+2.4,z)),circle2d(1.0,at=(x+1.2,z+2.078)),circle2d(1.0,at=(x-1.2,z+2.078)),circle2d(1.0,at=(x-2.4,z)),circle2d(1.0,at=(x-1.2,z-2.078)),circle2d(1.0,at=(x+1.2,z-2.078))],plane="xz")
+def _hub(x,z,y0,y1)=extrude2d(circle2d(1.2,at=(x,z)),y0,y1,plane="xz")
+
+# Lower body: a contoured side profile with open wheel arches.
+_body_profile = fillet2d([(-39.5,5.0,1.0),(39.0,5.0,1.0),(40.0,12.0,1.2),(38.5,14.0,1.0),(20.0,16.8,1.0),(8.0,17.2,1.0),(-15.0,18.0,1.0),(-30.0,18.5,1.0),(-36.5,18.5,1.0),(-39.5,13.0,1.0)],segs=4)
+body = extrude2d(_body_profile,-14,14,plane="xz") | cut(extrude2d(circle2d(8.0,at=(-23.3,7.3)),-20,20,plane="xz")) | cut(extrude2d(circle2d(7.8,at=(26.7,7.1)),-20,20,plane="xz")) | mat("BodyWhite",color=(0.94,0.94,0.90),metallic=0.08,roughness=0.20) | group("car/body") | intent("seated")
+
+# Coupe cabin and its sloping windshield/rear-window surfaces.
+_cabin_profile = fillet2d([(-30.0,18.5,0.7),(-15.0,18.0,0.7),(8.0,17.2,0.7),(-6.0,24.3,0.8),(-15.0,24.3,0.8)],segs=4)
+cabin = extrude2d(_cabin_profile,-11,11,plane="xz") | mat("CabinWhite",color=(0.94,0.94,0.90),metallic=0.08,roughness=0.20) | group("car/cabin") | intent("seated")
+
+# Side glass, layered just above the white pillars.
+_rear_side_glass = [(-27.0,19.5),(-9.0,19.5),(-9.0,23.0),(-18.5,23.0)]
+_front_side_glass = [(-7.5,19.5),(3.0,19.5),(-3.5,23.0),(-7.5,23.0)]
+glass_rear_right = extrude2d(_rear_side_glass,11.0,11.4,plane="xz") | mat("GlassGreenRearR",color=(0.20,0.42,0.25),metallic=0.05,roughness=0.12,alpha=0.82,transmission=0.35) | group("car/glass/rear_right") | intent("seated")
+glass_rear_left = extrude2d(_rear_side_glass,-11.4,-11.0,plane="xz") | mat("GlassGreenRearL",color=(0.20,0.42,0.25),metallic=0.05,roughness=0.12,alpha=0.82,transmission=0.35) | group("car/glass/rear_left") | intent("seated")
+glass_front_right = extrude2d(_front_side_glass,11.0,11.4,plane="xz") | mat("GlassGreenFrontR",color=(0.20,0.42,0.25),metallic=0.05,roughness=0.12,alpha=0.82,transmission=0.35) | group("car/glass/front_right") | intent("seated")
+glass_front_left = extrude2d(_front_side_glass,-11.4,-11.0,plane="xz") | mat("GlassGreenFrontL",color=(0.20,0.42,0.25),metallic=0.05,roughness=0.12,alpha=0.82,transmission=0.35) | group("car/glass/front_left") | intent("seated")
+
+# Thin sloped windshield and rear glass, embedded slightly into the cabin.
+windshield = extrude2d([(7.955,17.111),(8.113,17.423),(-5.887,24.523),(-6.045,24.211)],-10,10,plane="xz") | mat("WindshieldGreen",color=(0.32,0.55,0.34),metallic=0.02,roughness=0.10,alpha=0.78,transmission=0.42) | group("car/glass/windshield") | intent("seated")
+rear_glass = extrude2d([(-29.964,18.407),(-30.090,18.733),(-15.090,24.533),(-14.964,24.207)],-10,10,plane="xz") | mat("RearGlassGreen",color=(0.32,0.55,0.34),metallic=0.02,roughness=0.10,alpha=0.78,transmission=0.42) | group("car/glass/rear_window") | intent("seated")
+
+# Four tires, six-hole chrome rims, and dark center hubs.
+wheel_rear_right_tire = _tire(-23.3,7.3,7.3,13,17) | mat("TireRubberRR",color=(0.025,0.025,0.028),metallic=0.0,roughness=0.78) | group("car/wheels/rear_right") | intent("seated")
+wheel_rear_right_rim = _rim(-23.3,7.3,13,17) | mat("RimChromeRR",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/wheels/rear_right") | intent("seated")
+wheel_rear_right_hub = _hub(-23.3,7.3,17,17.25) | mat("HubDarkRR",color=(0.08,0.09,0.10),metallic=0.7,roughness=0.25) | group("car/wheels/rear_right") | intent("seated")
+wheel_rear_left_tire = _tire(-23.3,7.3,7.3,-17,-13) | mat("TireRubberRL",color=(0.025,0.025,0.028),metallic=0.0,roughness=0.78) | group("car/wheels/rear_left") | intent("seated")
+wheel_rear_left_rim = _rim(-23.3,7.3,-17,-13) | mat("RimChromeRL",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/wheels/rear_left") | intent("seated")
+wheel_rear_left_hub = _hub(-23.3,7.3,-17.25,-17) | mat("HubDarkRL",color=(0.08,0.09,0.10),metallic=0.7,roughness=0.25) | group("car/wheels/rear_left") | intent("seated")
+wheel_front_right_tire = _tire(26.7,7.1,7.1,13,17) | mat("TireRubberFR",color=(0.025,0.025,0.028),metallic=0.0,roughness=0.78) | group("car/wheels/front_right") | intent("seated")
+wheel_front_right_rim = _rim(26.7,7.1,13,17) | mat("RimChromeFR",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/wheels/front_right") | intent("seated")
+wheel_front_right_hub = _hub(26.7,7.1,17,17.25) | mat("HubDarkFR",color=(0.08,0.09,0.10),metallic=0.7,roughness=0.25) | group("car/wheels/front_right") | intent("seated")
+wheel_front_left_tire = _tire(26.7,7.1,7.1,-17,-13) | mat("TireRubberFL",color=(0.025,0.025,0.028),metallic=0.0,roughness=0.78) | group("car/wheels/front_left") | intent("seated")
+wheel_front_left_rim = _rim(26.7,7.1,-17,-13) | mat("RimChromeFL",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/wheels/front_left") | intent("seated")
+wheel_front_left_hub = _hub(26.7,7.1,-17.25,-17) | mat("HubDarkFL",color=(0.08,0.09,0.10),metallic=0.7,roughness=0.25) | group("car/wheels/front_left") | intent("seated")
+
+# Exposed engine and rectangular supercharger.
+engine_block = extrude2d(rect2d(10,6.5,at=(25,18.75),r=1.0),-7,7,plane="xz") | mat("EngineDarkChrome",color=(0.25,0.28,0.30),metallic=0.85,roughness=0.24) | group("car/engine/block") | intent("seated")
+valve_cover_right = extrude2d(rect2d(8,3,at=(25,19),r=0.5),7,9,plane="xz") | mat("ValveChromeR",color=(0.62,0.66,0.70),metallic=0.92,roughness=0.18) | group("car/engine/valves") | intent("seated")
+valve_cover_left = extrude2d(rect2d(8,3,at=(25,19),r=0.5),-9,-7,plane="xz") | mat("ValveChromeL",color=(0.62,0.66,0.70),metallic=0.92,roughness=0.18) | group("car/engine/valves") | intent("seated")
+supercharger = extrude2d(rect2d(8,4,at=(25,24),r=0.8),-6,6,plane="xz") | mat("SuperchargerChrome",color=(0.78,0.80,0.82),metallic=0.96,roughness=0.12) | group("car/engine/supercharger") | intent("seated")
+supercharger_rib_1 = extrude2d(rect2d(0.6,3,at=(22,24),r=0.2),6,6.5,plane="xz") | mat("SuperchargerRib1",color=(0.20,0.22,0.24),metallic=0.75,roughness=0.25) | group("car/engine/supercharger") | intent("seated")
+supercharger_rib_2 = extrude2d(rect2d(0.6,3,at=(25,24),r=0.2),6,6.5,plane="xz") | mat("SuperchargerRib2",color=(0.20,0.22,0.24),metallic=0.75,roughness=0.25) | group("car/engine/supercharger") | intent("seated")
+supercharger_rib_3 = extrude2d(rect2d(0.6,3,at=(28,24),r=0.2),6,6.5,plane="xz") | mat("SuperchargerRib3",color=(0.20,0.22,0.24),metallic=0.75,roughness=0.25) | group("car/engine/supercharger") | intent("seated")
+
+# Side-exhaust clusters, with a mounting spine joining all three pipes.
+_exhaust_right = union([extrude2d(circle2d(0.85,at=(14.8,2.8)),4,13,plane="yz"),extrude2d(circle2d(0.85,at=(14.8,4.3)),4,13,plane="yz"),extrude2d(circle2d(0.85,at=(14.8,5.8)),4,13,plane="yz"),extrude2d(rect2d(1,4.5,at=(4.5,4.25),r=0.2),13.8,14.8,plane="xz")])
+exhaust_right = _exhaust_right | mat("ExhaustChromeR",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/exhaust/right") | intent("seated")
+_exhaust_left = union([extrude2d(circle2d(0.85,at=(-14.8,2.8)),4,13,plane="yz"),extrude2d(circle2d(0.85,at=(-14.8,4.3)),4,13,plane="yz"),extrude2d(circle2d(0.85,at=(-14.8,5.8)),4,13,plane="yz"),extrude2d(rect2d(1,4.5,at=(4.5,4.25),r=0.2),-14.8,-13.8,plane="xz")])
+exhaust_left = _exhaust_left | mat("ExhaustChromeL",color=(0.72,0.75,0.78),metallic=0.95,roughness=0.16) | group("car/exhaust/left") | intent("seated")
+
+# Gray bumpers and dark grille/lamp details.
+front_bumper = extrude2d(rect2d(3,5,at=(39.5,7),r=1.0),-15,15,plane="xz") | mat("BumperGrayF",color=(0.48,0.50,0.52),metallic=0.65,roughness=0.28) | group("car/trim/front_bumper") | intent("seated")
+rear_bumper = extrude2d(rect2d(3,5,at=(-39.5,7),r=1.0),-15,15,plane="xz") | mat("BumperGrayR",color=(0.48,0.50,0.52),metallic=0.65,roughness=0.28) | group("car/trim/rear_bumper") | intent("seated")
+grille = extrude2d(rect2d(20,4,at=(0,11),r=0.5),40.0,40.5,plane="yz") | mat("GrilleDark",color=(0.035,0.04,0.045),metallic=0.25,roughness=0.35) | group("car/trim/grille") | intent("seated")
+grille_bar_1 = extrude2d(rect2d(18,0.35,at=(0,10),r=0.1),40.5,40.8,plane="yz") | mat("GrilleChrome1",color=(0.65,0.68,0.70),metallic=0.9,roughness=0.18) | group("car/trim/grille") | intent("seated")
+grille_bar_2 = extrude2d(rect2d(18,0.35,at=(0,11),r=0.1),40.5,40.8,plane="yz") | mat("GrilleChrome2",color=(0.65,0.68,0.70),metallic=0.9,roughness=0.18) | group("car/trim/grille") | intent("seated")
+grille_bar_3 = extrude2d(rect2d(18,0.35,at=(0,12),r=0.1),40.5,40.8,plane="yz") | mat("GrilleChrome3",color=(0.65,0.68,0.70),metallic=0.9,roughness=0.18) | group("car/trim/grille") | intent("seated")
+headlight_right = extrude2d(circle2d(1.5,at=(7,11.5)),40.5,41.0,plane="yz") | mat("HeadlightRight",color=(0.90,0.92,0.72),metallic=0.1,roughness=0.15,emissive=(0.25,0.25,0.12),emissive_strength=0.4) | group("car/lights/front") | intent("seated")
+headlight_left = extrude2d(circle2d(1.5,at=(-7,11.5)),40.5,41.0,plane="yz") | mat("HeadlightLeft",color=(0.90,0.92,0.72),metallic=0.1,roughness=0.15,emissive=(0.25,0.25,0.12),emissive_strength=0.4) | group("car/lights/front") | intent("seated")
+taillight_right = extrude2d(circle2d(1.3,at=(7,11)),-41.0,-40.5,plane="yz") | mat("TaillightRight",color=(0.65,0.04,0.03),metallic=0.1,roughness=0.2,emissive=(0.3,0.01,0.01),emissive_strength=0.35) | group("car/lights/rear") | intent("seated")
+taillight_left = extrude2d(circle2d(1.3,at=(-7,11)),-41.0,-40.5,plane="yz") | mat("TaillightLeft",color=(0.65,0.04,0.03),metallic=0.1,roughness=0.2,emissive=(0.3,0.01,0.01),emissive_strength=0.35) | group("car/lights/rear") | intent("seated")
+
+# Flame decals are thin closed inlays, stacked just above each side panel.
+_main_flame = [(-14,9),(22,9),(22,11),(18,13),(15,16),(11,13.5),(7,16),(3,13),(-2,15),(-7,12),(-11,14),(-14,12)]
+_inner_flame = [(-10,10),(18,10),(19,11),(15,12),(13,14),(9,12),(6,14),(2,11.5),(-2,13),(-6,11),(-10,12)]
+_rear_flame = [(-36,18),(-15,18),(-15,16),(-22,14),(-32,16),(-36,16)]
+_green_flame = [(-34,16),(-29,16),(-29,15),(-32,14.5),(-34,15)]
+flame_orange_right = extrude2d(_main_flame,14,14.2,plane="xz") | mat("FlameOrangeR",color=(0.95,0.28,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/right") | intent("seated")
+flame_yellow_right = extrude2d(_inner_flame,14.2,14.35,plane="xz") | mat("FlameYellowR",color=(1.0,0.82,0.08),metallic=0.0,roughness=0.32) | group("car/graphics/right") | intent("seated")
+flame_red_right = extrude2d([(-12,9.5),(20,9.5),(20,10.5),(14,11.5),(8,10.5),(2,12),(-4,10),(-12,11)],14.5,14.65,plane="xz") | mat("FlameRedR",color=(0.75,0.08,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/right") | intent("seated")
+flame_green_right = extrude2d([(-12,12.5),(18,12.5),(18,13),(13,14),(8,13),(3,15),(-2,13.5),(-7,15),(-12,14)],14.35,14.5,plane="xz") | mat("FlameGreenR",color=(0.08,0.55,0.20),metallic=0.0,roughness=0.35) | group("car/graphics/right") | intent("seated")
+flame_orange_left = extrude2d(_main_flame,-14.2,-14,plane="xz") | mat("FlameOrangeL",color=(0.95,0.28,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/left") | intent("seated")
+flame_yellow_left = extrude2d(_inner_flame,-14.35,-14.2,plane="xz") | mat("FlameYellowL",color=(1.0,0.82,0.08),metallic=0.0,roughness=0.32) | group("car/graphics/left") | intent("seated")
+flame_red_left = extrude2d([(-12,9.5),(20,9.5),(20,10.5),(14,11.5),(8,10.5),(2,12),(-4,10),(-12,11)],-14.65,-14.5,plane="xz") | mat("FlameRedL",color=(0.75,0.08,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/left") | intent("seated")
+flame_green_left = extrude2d([(-12,12.5),(18,12.5),(18,13),(13,14),(8,13),(3,15),(-2,13.5),(-7,15),(-12,14)],-14.5,-14.35,plane="xz") | mat("FlameGreenL",color=(0.08,0.55,0.20),metallic=0.0,roughness=0.35) | group("car/graphics/left") | intent("seated")
+rear_flame_right = extrude2d(_rear_flame,14,14.2,plane="xz") | mat("RearFlameOrangeR",color=(0.95,0.28,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/right") | intent("seated")
+rear_mark_right = extrude2d(_green_flame,14.2,14.35,plane="xz") | mat("RearMarkGreenR",color=(0.08,0.55,0.20),metallic=0.0,roughness=0.35) | group("car/graphics/right") | intent("seated")
+rear_flame_left = extrude2d(_rear_flame,-14.2,-14,plane="xz") | mat("RearFlameOrangeL",color=(0.95,0.28,0.025),metallic=0.0,roughness=0.35) | group("car/graphics/left") | intent("seated")
+rear_mark_left = extrude2d(_green_flame,-14.35,-14.2,plane="xz") | mat("RearMarkGreenL",color=(0.08,0.55,0.20),metallic=0.0,roughness=0.35) | group("car/graphics/left") | intent("seated")
+
+# Small green mirror housings with stems.
+_mirror_right = union([extrude2d(rect2d(4,2,at=(3,20),r=0.5),12,14,plane="xz"),extrude2d(rect2d(1,1,at=(3,19),r=0.2),11,12,plane="xz")])
+mirror_right = _mirror_right | mat("MirrorGreenR",color=(0.12,0.45,0.22),metallic=0.15,roughness=0.25) | group("car/mirrors/right") | intent("seated")
+_mirror_left = union([extrude2d(rect2d(4,2,at=(3,20),r=0.5),-14,-12,plane="xz"),extrude2d(rect2d(1,1,at=(3,19),r=0.2),-12,-11,plane="xz")])
+mirror_left = _mirror_left | mat("MirrorGreenL",color=(0.12,0.45,0.22),metallic=0.15,roughness=0.25) | group("car/mirrors/left") | intent("seated")

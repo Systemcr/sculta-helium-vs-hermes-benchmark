@@ -1,0 +1,834 @@
+units("m")
+
+# Palette: muted architectural PBR finishes.
+_slate = (0.12, 0.14, 0.16)
+_asphalt = (0.25, 0.27, 0.29)
+_concrete = (0.66, 0.67, 0.63)
+_sidewalk = (0.56, 0.57, 0.54)
+_grass = (0.22, 0.45, 0.16)
+_cream = (0.88, 0.84, 0.72)
+_cedar = (0.45, 0.25, 0.12)
+_roof = (0.16, 0.23, 0.32)
+_iron = (0.08, 0.09, 0.10)
+
+# Zone 1: floating plinth, road, curb, sidewalk, and yard.
+baseplate = box(14.0, 10.5, 0.35, z0=0)
+  | bevel(vertical, 0.06, segs=2)
+  | mat("dark_slate_plinth", color=_slate, metallic=0.0, roughness=0.82)
+  | group("site/baseplate")
+road = box(14.0, 1.5, 0.08, z0=0.35)
+  | move(0, -4.5, 0)
+  | mat("asphalt", color=_asphalt, metallic=0.0, roughness=0.92)
+  | intent("seated")
+  | group("site/road")
+sidewalk = box(14.0, 1.0, 0.18, z0=0.35)
+  | move(0, -3.25, 0)
+  | cut([box(0.012, 1.02, 0.03) | move(x, -3.25, 0.53) for x in [-6.3, -4.9, -3.5, -2.1, -0.7, 0.7, 2.1, 3.5, 4.9, 6.3]])
+  | mat("concrete_sidewalk", color=_sidewalk, metallic=0.0, roughness=0.88)
+  | intent("seated")
+  | group("site/sidewalk")
+curb = box(14.0, 0.18, 0.22, z0=0.35)
+  | move(0, -3.75, 0)
+  | mat("concrete_curb", color=_concrete, metallic=0.0, roughness=0.86)
+  | intent("seated")
+  | group("site/curb")
+yard = box(13.5, 8.0, 0.10, z0=0.35)
+  | move(0, 1.25, 0)
+  | mat("yard_grass", color=_grass, metallic=0.0, roughness=0.95)
+  | intent("seated")
+  | group("site/yard")
+
+# Zone 2: connected perimeter wall with a front gate opening.
+_wall_front_left = box(7.8, 0.25, 1.6, z0=0.45) | move(-2.7, -2.55, 0)
+_wall_front_right = box(3.4, 0.25, 1.6, z0=0.45) | move(4.9, -2.55, 0)
+_wall_left_return = box(0.25, 7.35, 1.6, z0=0.45) | move(-6.6, 1.125, 0)
+_wall_right_return = box(0.25, 7.35, 1.6, z0=0.45) | move(6.6, 1.125, 0)
+_wall_back = box(13.2, 0.25, 1.6, z0=0.45) | move(0, 4.8, 0)
+_wall_body = union([_wall_front_left, _wall_front_right, _wall_left_return, _wall_right_return, _wall_back])
+_wall_cap_front_left = box(7.9, 0.34, 0.12, z0=2.03) | move(-2.7, -2.55, 0)
+_wall_cap_front_right = box(3.5, 0.34, 0.12, z0=2.03) | move(4.9, -2.55, 0)
+_wall_cap_left = box(0.34, 7.45, 0.12, z0=2.03) | move(-6.6, 1.125, 0)
+_wall_cap_right = box(0.34, 7.45, 0.12, z0=2.03) | move(6.6, 1.125, 0)
+_wall_cap_back = box(13.3, 0.34, 0.12, z0=2.03) | move(0, 4.8, 0)
+_wall_body = _wall_body | add([_wall_cap_front_left, _wall_cap_front_right, _wall_cap_left, _wall_cap_right, _wall_cap_back])
+_horizontal_mortar = [
+  box(7.8, 0.03, 0.012) | move(-2.7, -2.68, z)
+  for z in [0.85, 1.25, 1.65]
+] + [
+  box(3.4, 0.03, 0.012) | move(4.9, -2.68, z)
+  for z in [0.85, 1.25, 1.65]
+]
+_vertical_mortar = [
+  box(0.012, 0.03, 0.38) | move(x, -2.68, z)
+  for x in [-6.2, -5.4, -4.6, -3.8, -3.0, -2.2, -1.4, -0.6, 0.2, 1.0]
+  for z in [0.65, 1.05, 1.45, 1.85]
+] + [
+  box(0.012, 0.03, 0.38) | move(x, -2.68, z)
+  for x in [3.6, 4.4, 5.2, 6.0]
+  for z in [0.65, 1.05, 1.45, 1.85]
+]
+_breeze_holes = [
+  box(0.28, 0.40, 0.28) | rot(0, 45, 0) | move(x, -2.55, 0.70)
+  for x in [-6.1, -5.55, -5.0, -4.45, -3.9, -3.35, -2.8, -2.25, -1.7, -1.15, -0.6, -0.05, 0.5]
+] + [
+  box(0.28, 0.40, 0.28) | rot(0, 45, 0) | move(x, -2.55, 0.70)
+  for x in [3.65, 4.2, 4.75, 5.3, 5.85, 6.4]
+]
+perimeter_wall = _wall_body
+  | cut(_horizontal_mortar + _vertical_mortar + _breeze_holes)
+  | mat("concrete_block_wall", color=_concrete, metallic=0.0, roughness=0.88)
+  | intent("seated")
+  | group("site/perimeter_wall")
+
+# Zone 3: cream two-story house, recessed upper story, and solid gable attics.
+_first_floor = box(6.8, 4.6, 3.55, z0=0.45) | move(0, 2.3, 0)
+_second_floor = box(5.8, 3.4, 2.82, z0=3.98) | move(0, 2.9, 0)
+_lower_gable = extrude2d([(-3.4, 0), (3.4, 0), (0, 1.0)], 0.0, 0.30, plane="xz") | move(0, 0, 3.98)
+_upper_gable = extrude2d([(-2.9, 0), (2.9, 0), (0, 1.35)], 1.2, 4.6, plane="xz") | move(0, 0, 6.78)
+_window_cutters = [
+  box(3.4, 0.35, 1.4) | move(-1.0, -0.05, 2.0),
+  box(1.0, 0.35, 2.0) | move(2.25, -0.05, 1.45),
+  box(0.35, 0.35, 1.3) | move(1.45, -0.05, 1.75),
+  box(3.6, 0.35, 1.2) | move(-0.7, 1.15, 5.75),
+  box(0.35, 1.4, 1.0) | move(-2.95, 2.7, 5.75),
+  box(0.35, 1.4, 1.1) | move(-3.45, 2.2, 2.0),
+  box(0.35, 1.4, 1.1) | move(3.45, 2.2, 2.0),
+  box(0.35, 0.35, 0.25) | move(-0.45, -0.05, 4.45),
+  box(0.35, 0.35, 0.25) | move(0.45, -0.05, 4.45),
+  box(0.35, 0.35, 0.25) | move(-0.45, 1.15, 7.25),
+  box(0.35, 0.35, 0.25) | move(0.45, 1.15, 7.25)
+]
+house = union([_first_floor, _second_floor, _lower_gable, _upper_gable])
+  | cut(_window_cutters)
+  | mat("cream_stucco", color=_cream, metallic=0.0, roughness=0.86)
+  | intent("seated")
+  | group("house/main_structure")
+
+# Zone 4: two stacked blue-slate gabled roof slabs.
+_lower_roof_profile = [(-3.8, -0.12), (0, 0.88), (3.8, -0.12), (3.8, 0), (0, 1.0), (-3.8, 0)]
+_upper_roof_profile = [(-3.3, -0.12), (0, 1.23), (3.3, -0.12), (3.3, 0), (0, 1.35), (-3.3, 0)]
+_lower_roof_ribs = [
+  box(3.93, 0.14, 0.035) | rot(0, 14.74, 0) | move(1.9, -0.35 + i * 0.20, 4.50)
+  for i in range(9)
+] + [
+  box(3.93, 0.14, 0.035) | rot(0, -14.74, 0) | move(-1.9, -0.35 + i * 0.20, 4.50)
+  for i in range(9)
+]
+_lower_roof_details = _lower_roof_ribs + [
+  cyl(0.12, 2.0, segs=16) | rot(90, 0, 0) | move(0, 0.5, 5.0),
+  sphere(0.12, segs=16, rings=8) | scale(1.0, 0.6, 1.0) | move(0, -0.54, 5.0),
+  box(0.16, 0.12, 0.16) | rot(0, 45, 0) | move(0, -0.60, 5.0)
+] + [
+  torus(0.12, 0.02, segs=16, rings=8) | rot(90, 0, 0) | move(0, y, 5.0)
+  for y in [-0.30, -0.05, 0.20, 0.45, 0.70, 0.95, 1.20, 1.45]
+]
+lower_roof = extrude2d(_lower_roof_profile, -0.5, 1.5, plane="xz")
+  | move(0, 0, 4.0)
+  | add(_lower_roof_details)
+  | mat("blue_slate_kawara_lower", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/lower_gable_roof")
+_upper_roof_ribs = [
+  box(3.565, 0.14, 0.035) | rot(0, 22.25, 0) | move(1.65, 0.95 + i * 0.22, 7.475)
+  for i in range(18)
+] + [
+  box(3.565, 0.14, 0.035) | rot(0, -22.25, 0) | move(-1.65, 0.95 + i * 0.22, 7.475)
+  for i in range(18)
+]
+_upper_roof_details = _upper_roof_ribs + [
+  cyl(0.16, 4.0, segs=16) | rot(90, 0, 0) | move(0, 2.9, 8.15),
+  sphere(0.20, segs=16, rings=8) | scale(1.0, 0.6, 1.0) | move(0, 0.82, 8.15),
+  box(0.28, 0.12, 0.28) | rot(0, 45, 0) | move(0, 0.78, 8.15)
+] + [
+  torus(0.16, 0.025, segs=16, rings=8) | rot(90, 0, 0) | move(0, y, 8.15)
+  for y in [1.10, 1.60, 2.10, 2.60, 3.10, 3.60, 4.10, 4.60]
+]
+upper_roof = extrude2d(_upper_roof_profile, 0.9, 4.9, plane="xz")
+  | move(0, 0, 6.8)
+  | add(_upper_roof_details)
+  | mat("blue_slate_kawara_upper", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/upper_gable_roof")
+
+# Zone 8: tapered concrete utility pole.
+utility_pole = cone(0.16, 0.10, 10.5, segs=16, z0=0.53)
+  | move(5.4, -3.25, 0)
+  | mat("concrete_utility_pole", color=(0.55, 0.56, 0.52), metallic=0.0, roughness=0.82)
+  | intent("seated")
+  | group("utilities/pole")
+
+# Zone 9: curved trunk and multi-tiered low-poly canopy on the left.
+_trunk_main = tube(bezier([(-5.1, 1.2, 0.45), (-5.0, 1.1, 1.5), (-5.2, 1.3, 2.8), (-4.9, 1.4, 3.8)], segs=24), r=0.16)
+_branches = [
+  tube(bezier([(-5.05, 1.25, 2.2), (-4.7, 1.0, 3.0), (-4.9, 1.2, 4.0)], segs=16), r=0.09),
+  tube(bezier([(-5.15, 1.3, 2.5), (-5.8, 1.5, 3.2), (-6.0, 1.4, 4.2)], segs=16), r=0.09),
+  tube(bezier([(-5.0, 1.35, 3.0), (-4.8, 2.0, 3.8), (-5.0, 2.2, 4.6)], segs=16), r=0.08),
+  tube(bezier([(-5.1, 1.3, 3.1), (-5.4, 0.5, 3.9), (-5.2, 0.3, 4.7)], segs=16), r=0.08)
+]
+large_tree_trunk = _trunk_main | add(_branches)
+  | mat("tree_bark", color=(0.30, 0.18, 0.09), metallic=0.0, roughness=0.92)
+  | intent("seated")
+  | group("garden/large_tree_trunk")
+_canopies = [
+  icosphere(1.35, subdiv=1) | scale(1.1, 1.0, 0.85) | move(-5.35, 1.4, 4.9),
+  icosphere(1.00, subdiv=1) | scale(1.0, 1.0, 0.9) | move(-4.9, 1.2, 4.4),
+  icosphere(1.00, subdiv=1) | scale(1.0, 1.1, 0.9) | move(-6.0, 1.4, 4.5),
+  icosphere(1.00, subdiv=1) | scale(1.0, 1.0, 0.9) | move(-5.0, 2.2, 4.8),
+  icosphere(1.00, subdiv=1) | scale(1.0, 1.0, 0.9) | move(-5.2, 0.3, 4.9),
+  icosphere(1.10, subdiv=1) | scale(1.0, 1.0, 0.8) | move(-5.3, 1.4, 5.9)
+]
+large_tree_canopy = union(_canopies)
+  | mat("foliage_dark_green", color=(0.10, 0.32, 0.10), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/large_tree_canopy")
+
+# Zone 9: smaller tree behind the right wall.
+_right_trunk = tube(bezier([(4.9, 2.8, 0.45), (4.85, 2.75, 1.6), (5.0, 2.8, 3.2)], segs=20), r=0.13)
+  | mat("tree_bark", color=(0.30, 0.18, 0.09), metallic=0.0, roughness=0.92)
+  | intent("seated")
+  | group("garden/right_tree_trunk")
+_right_canopies = [
+  icosphere(1.10, subdiv=1) | scale(1.1, 1.0, 0.9) | move(4.9, 2.8, 4.2),
+  icosphere(0.90, subdiv=1) | scale(1.0, 1.0, 0.9) | move(5.7, 2.9, 4.0),
+  icosphere(0.80, subdiv=1) | scale(1.0, 1.0, 0.9) | move(4.5, 2.7, 4.1),
+  icosphere(0.85, subdiv=1) | scale(1.0, 1.0, 0.8) | move(4.9, 2.8, 5.1)
+]
+right_tree_canopy = union(_right_canopies)
+  | mat("foliage_mid_green", color=(0.18, 0.48, 0.14), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/right_tree_canopy")
+
+# Zone 1: entry path, stoop, storm drain, and manhole cover.
+entry_path = box(1.6, 2.75, 0.08, z0=0.45)
+  | move(2.2, -1.375, 0)
+  | mat("concrete_entry_path", color=(0.68, 0.68, 0.63), metallic=0.0, roughness=0.88)
+  | intent("seated")
+  | group("site/entry_path")
+entrance_step = box(1.5, 0.65, 0.12, z0=0.45)
+  | move(2.25, -0.25, 0)
+  | mat("concrete_entry_step", color=_concrete, metallic=0.0, roughness=0.86)
+  | intent("seated")
+  | group("house/entrance_step")
+_drain_slots = [
+  box(0.055, 0.45, 0.05) | move(-4.8 + i * 0.12, -4.4, 0.445)
+  for i in range(6)
+]
+drain_grate = box(0.9, 0.55, 0.025, z0=0.43)
+  | move(-4.5, -4.4, 0)
+  | cut(_drain_slots)
+  | mat("dark_iron_drain", color=_iron, metallic=0.75, roughness=0.42)
+  | intent("seated")
+  | group("site/storm_drain")
+_manhole_grooves = [
+  box(0.65, 0.025, 0.04) | rot(0, 0, a) | move(4.8, -4.4, 0.445)
+  for a in [0, 45, 90, 135]
+]
+manhole_cover = cyl(0.45, 0.025, segs=32, z0=0.43)
+  | move(4.8, -4.4, 0)
+  | add(torus(0.36, 0.015, segs=32, rings=8) | move(4.8, -4.4, 0.455))
+  | cut(_manhole_grooves)
+  | mat("manhole_iron", color=(0.20, 0.21, 0.22), metallic=0.65, roughness=0.48)
+  | intent("seated")
+  | group("site/manhole")
+
+# Zone 2: open wrought-iron gate, nameplate, plaque, and mailbox.
+_gate_parts = [
+  box(2.0, 0.06, 0.06) | move(-1.0, 0, 0.15),
+  box(2.0, 0.06, 0.06) | move(-1.0, 0, 1.25),
+  box(0.06, 0.06, 1.4) | move(-0.05, 0, 0.70),
+  box(0.06, 0.06, 1.4) | move(-1.95, 0, 0.70),
+  cyl(0.04, 0.12, segs=12) | move(0, 0, 0.30),
+  cyl(0.04, 0.12, segs=12) | move(0, 0, 1.10)
+] + [
+  box(0.035, 0.035, 1.15) | move(x, 0, 0.70)
+  for x in [-1.8, -1.6, -1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2]
+] + [
+  cone(0.05, 0.0, 0.12, segs=8, z0=1.275) | move(x, 0, 0)
+  for x in [-1.8, -1.6, -1.4, -1.2, -1.0, -0.8, -0.6, -0.4, -0.2]
+]
+iron_gate = union(_gate_parts)
+  | rot(0, 0, -55)
+  | move(3.2, -2.55, 0.53)
+  | mat("wrought_iron_gate", color=_iron, metallic=0.82, roughness=0.36)
+  | intent("seated")
+  | group("site/open_iron_gate")
+nameplate = box(0.35, 0.06, 0.25)
+  | move(3.55, -2.70, 1.35)
+  | mat("white_nameplate", color=(0.92, 0.92, 0.88), metallic=0.0, roughness=0.55)
+  | intent("seated")
+  | group("site/nameplate")
+nameplate_plaque = box(0.45, 0.06, 0.18)
+  | move(3.55, -2.70, 1.05)
+  | mat("dark_nameplate_plaque", color=(0.15, 0.16, 0.17), metallic=0.2, roughness=0.60)
+  | intent("seated")
+  | group("site/nameplate_plaque")
+mailbox = box(0.45, 0.30, 0.45)
+  | move(4.0, -2.35, 0.85)
+  | mat("green_mailbox", color=(0.16, 0.35, 0.20), metallic=0.25, roughness=0.55)
+  | intent("seated")
+  | group("site/mailbox")
+
+# Zone 5: recessed lower front window, dark frame, mullions, and curtains.
+lower_window_frame = union([
+  box(3.4, 0.08, 0.08) | move(-1.0, 0.02, 2.66),
+  box(3.4, 0.08, 0.08) | move(-1.0, 0.02, 1.34),
+  box(0.08, 0.08, 1.4) | move(-2.66, 0.02, 2.0),
+  box(0.08, 0.08, 1.4) | move(0.66, 0.02, 2.0),
+  box(0.04, 0.06, 1.24) | move(-1.0, 0.04, 2.0),
+  box(3.24, 0.06, 0.04) | move(-1.0, 0.04, 2.0)
+])
+  | mat("dark_window_frames", color=(0.10, 0.12, 0.14), metallic=0.35, roughness=0.48)
+  | intent("seated")
+  | group("house/lower_window_frame")
+lower_window_glass = box(3.24, 0.04, 1.24)
+  | move(-1.0, 0.04, 2.0)
+  | mat("recessed_window_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/lower_window_glass")
+lower_curtains = union([
+  box(0.75, 0.02, 1.1) | move(-2.1, 0.07, 2.0),
+  box(0.75, 0.02, 1.1) | move(0.1, 0.07, 2.0),
+  box(3.0, 0.02, 0.15) | move(-1.0, 0.07, 2.52)
+])
+  | mat("off_white_curtains", color=(0.90, 0.89, 0.82), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("house/lower_curtains")
+
+# Zone 5: upper front sliding window and left wooden.amado shutter.
+upper_window_frame = union([
+  box(3.6, 0.08, 0.08) | move(-0.7, 1.22, 6.31),
+  box(3.6, 0.08, 0.08) | move(-0.7, 1.22, 5.19),
+  box(0.08, 0.08, 1.2) | move(-2.46, 1.22, 5.75),
+  box(0.08, 0.08, 1.2) | move(1.06, 1.22, 5.75),
+  box(0.04, 0.06, 1.04) | move(-0.7, 1.25, 5.75),
+  box(3.44, 0.06, 0.04) | move(-0.7, 1.25, 5.75)
+])
+  | mat("dark_window_frames", color=(0.10, 0.12, 0.14), metallic=0.35, roughness=0.48)
+  | intent("seated")
+  | group("house/upper_window_frame")
+upper_window_glass = box(3.44, 0.04, 1.04)
+  | move(-0.7, 1.25, 5.75)
+  | mat("recessed_window_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/upper_window_glass")
+upper_curtains = union([
+  box(0.75, 0.02, 1.0) | move(-1.9, 1.28, 5.75),
+  box(0.75, 0.02, 1.0) | move(0.5, 1.28, 5.75),
+  box(3.0, 0.02, 0.15) | move(-0.7, 1.28, 6.18)
+])
+  | mat("off_white_curtains", color=(0.90, 0.89, 0.82), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("house/upper_curtains")
+_amado_back = box(0.85, 0.08, 1.25) | move(-2.35, 1.16, 5.75)
+_amado_slats = [
+  box(0.85, 0.10, 0.07) | rot(20, 0, 0) | move(-2.35, 1.08, z)
+  for z in [5.25, 5.375, 5.50, 5.625, 5.75, 5.875, 6.0, 6.125, 6.25]
+]
+amado_shutter = _amado_back | add(_amado_slats)
+  | mat("cedar_amado_shutter", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/amado_shutter")
+
+# Zone 5: side windows with recessed glass and wooden shutters.
+upper_side_window_frame = union([
+  box(0.08, 1.4, 0.08) | move(-2.88, 2.7, 6.21),
+  box(0.08, 1.4, 0.08) | move(-2.88, 2.7, 5.29),
+  box(0.08, 0.08, 1.0) | move(-2.88, 2.04, 5.75),
+  box(0.08, 0.08, 1.0) | move(-2.88, 3.36, 5.75),
+  box(0.06, 0.04, 0.84) | move(-2.82, 2.7, 5.75),
+  box(0.06, 1.24, 0.04) | move(-2.82, 2.7, 5.75)
+])
+  | mat("dark_window_frames", color=(0.10, 0.12, 0.14), metallic=0.35, roughness=0.48)
+  | intent("seated")
+  | group("house/upper_side_window_frame")
+upper_side_glass = box(0.04, 1.24, 0.84)
+  | move(-2.82, 2.7, 5.75)
+  | mat("recessed_window_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/upper_side_window_glass")
+lower_left_window_frame = union([
+  box(0.08, 1.4, 0.08) | move(-3.38, 2.2, 2.51),
+  box(0.08, 1.4, 0.08) | move(-3.38, 2.2, 1.49),
+  box(0.08, 0.08, 1.1) | move(-3.38, 1.54, 2.0),
+  box(0.08, 0.08, 1.1) | move(-3.38, 2.86, 2.0),
+  box(0.06, 0.04, 0.94) | move(-3.32, 2.2, 2.0),
+  box(0.06, 1.24, 0.04) | move(-3.32, 2.2, 2.0)
+])
+  | mat("dark_window_frames", color=(0.10, 0.12, 0.14), metallic=0.35, roughness=0.48)
+  | intent("seated")
+  | group("house/lower_left_window_frame")
+lower_side_glass = box(0.04, 1.24, 0.94)
+  | move(-3.32, 2.2, 2.0)
+  | mat("recessed_window_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/lower_left_window_glass")
+lower_right_window_frame = union([
+  box(0.08, 1.4, 0.08) | move(3.38, 2.2, 2.51),
+  box(0.08, 1.4, 0.08) | move(3.38, 2.2, 1.49),
+  box(0.08, 0.08, 1.1) | move(3.38, 1.54, 2.0),
+  box(0.08, 0.08, 1.1) | move(3.38, 2.86, 2.0),
+  box(0.06, 0.04, 0.94) | move(3.32, 2.2, 2.0),
+  box(0.06, 1.24, 0.04) | move(3.32, 2.2, 2.0)
+])
+  | mat("dark_window_frames", color=(0.10, 0.12, 0.14), metallic=0.35, roughness=0.48)
+  | intent("seated")
+  | group("house/lower_right_window_frame")
+right_side_glass = box(0.04, 1.24, 0.94)
+  | move(3.32, 2.2, 2.0)
+  | mat("recessed_window_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/lower_right_window_glass")
+_side_shutter_back = box(0.12, 0.65, 1.1) | move(-3.45, 1.65, 2.0)
+_side_shutter_slats = [
+  box(0.10, 0.65, 0.07) | rot(0, 20, 0) | move(-3.52, 1.65, z)
+  for z in [1.55, 1.70, 1.85, 2.0, 2.15, 2.30, 2.45]
+]
+side_wood_shutter = _side_shutter_back | add(_side_shutter_slats)
+  | mat("cedar_side_shutter", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/side_wood_shutter")
+
+# Zone 6: paneled front door, narrow barred sidelight, and warm sconce.
+door_frame = union([
+  box(1.0, 0.08, 0.08) | move(2.25, 0.02, 2.41),
+  box(1.0, 0.08, 0.08) | move(2.25, 0.02, 0.49),
+  box(0.08, 0.08, 2.0) | move(1.79, 0.02, 1.45),
+  box(0.08, 0.08, 2.0) | move(2.71, 0.02, 1.45)
+])
+  | mat("dark_door_frame", color=(0.16, 0.10, 0.06), metallic=0.0, roughness=0.72)
+  | intent("seated")
+  | group("house/door_frame")
+front_door = box(0.84, 0.06, 1.84)
+  | move(2.25, 0.08, 1.45)
+  | mat("warm_cedar_front_door", color=(0.42, 0.23, 0.11), metallic=0.0, roughness=0.66)
+  | intent("seated")
+  | group("house/front_door")
+door_panels = union([
+  box(0.60, 0.02, 0.42) | move(2.25, 0.045, 0.85),
+  box(0.60, 0.02, 0.42) | move(2.25, 0.045, 1.45),
+  box(0.60, 0.02, 0.42) | move(2.25, 0.045, 2.05),
+  box(0.08, 0.02, 1.60) | move(2.25, 0.045, 1.45)
+])
+  | mat("dark_door_panels", color=(0.25, 0.13, 0.07), metallic=0.0, roughness=0.72)
+  | intent("seated")
+  | group("house/door_panels")
+door_glass = box(0.35, 0.03, 0.35)
+  | move(2.25, 0.045, 1.95)
+  | mat("door_glass", color=(0.35, 0.48, 0.58, 0.50), metallic=0.05, roughness=0.08, alpha=0.50, transmission=0.60, ior=1.52)
+  | intent("seated")
+  | group("house/door_glass")
+door_handle = box(0.04, 0.06, 0.25)
+  | move(2.55, 0.02, 1.45)
+  | mat("door_handle_iron", color=_iron, metallic=0.85, roughness=0.30)
+  | intent("seated")
+  | group("house/door_handle")
+sidelight_frame = union([
+  box(0.35, 0.06, 0.06) | move(1.45, 0.02, 2.37),
+  box(0.35, 0.06, 0.06) | move(1.45, 0.02, 1.13),
+  box(0.06, 0.06, 1.3) | move(1.305, 0.02, 1.75),
+  box(0.06, 0.06, 1.3) | move(1.595, 0.02, 1.75)
+] + [
+  box(0.23, 0.06, 0.04) | move(1.45, 0.04, z)
+  for z in [1.4, 1.7, 2.0, 2.3]
+])
+  | mat("cedar_sidelight_bars", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/sidelight_frame")
+sidelight_glass = box(0.23, 0.04, 1.18)
+  | move(1.45, 0.04, 1.75)
+  | mat("sidelight_glass", color=(0.35, 0.48, 0.58, 0.45), metallic=0.05, roughness=0.08, alpha=0.45, transmission=0.65, ior=1.52)
+  | intent("seated")
+  | group("house/sidelight_glass")
+porch_sconce_base = union([
+  box(0.16, 0.08, 0.20) | move(1.55, -0.02, 2.1),
+  cyl(0.07, 0.12, segs=12) | rot(90, 0, 0) | move(1.55, -0.04, 2.1)
+])
+  | mat("sconce_iron", color=_iron, metallic=0.80, roughness=0.35)
+  | intent("seated")
+  | group("house/porch_sconce_base")
+porch_sconce_glow = sphere(0.09, segs=16, rings=8)
+  | move(1.55, -0.12, 2.1)
+  | mat("warm_porch_light", color=(1.0, 0.65, 0.25), metallic=0.0, roughness=0.25, emissive=(1.0, 0.55, 0.18))
+  | intent("seated")
+  | group("house/porch_sconce_glow")
+
+# Zone 6: sloped blue-slate window/door canopies with cedar undersides.
+lower_window_hood = box(3.8, 0.65, 0.08)
+  | rot(15, 0, 0)
+  | move(-1.0, -0.25, 2.85)
+  | mat("blue_slate_window_hood", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/lower_window_hood")
+lower_window_hood_wood = box(3.75, 0.60, 0.035)
+  | rot(15, 0, 0)
+  | move(-1.0, -0.25, 2.80)
+  | mat("cedar_hood_underside", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/lower_window_hood_wood")
+upper_window_hood = box(4.2, 0.55, 0.08)
+  | rot(15, 0, 0)
+  | move(-0.7, 0.95, 6.5)
+  | mat("blue_slate_window_hood", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/upper_window_hood")
+upper_window_hood_wood = box(4.15, 0.50, 0.035)
+  | rot(15, 0, 0)
+  | move(-0.7, 0.95, 6.45)
+  | mat("cedar_hood_underside", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/upper_window_hood_wood")
+door_awning = box(1.8, 0.9, 0.08)
+  | rot(17, 0, 0)
+  | move(2.25, -0.35, 2.65)
+  | mat("blue_slate_porch_awning", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/door_awning")
+door_awning_wood = box(1.75, 0.85, 0.04)
+  | rot(17, 0, 0)
+  | move(2.25, -0.35, 2.58)
+  | mat("cedar_awning_underside", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/door_awning_wood")
+
+# Zone 7: continuous dark gutters and bent downspouts.
+lower_gutters = union([
+  cyl(0.07, 7.6, segs=12) | rot(0, 90, 0) | move(0, -0.5, 3.95),
+  cyl(0.07, 2.0, segs=12) | rot(90, 0, 0) | move(-3.8, 0.5, 3.95),
+  cyl(0.07, 2.0, segs=12) | rot(90, 0, 0) | move(3.8, 0.5, 3.95)
+])
+  | mat("dark_iron_gutters", color=_iron, metallic=0.75, roughness=0.40)
+  | intent("seated")
+  | group("house/lower_gutters")
+upper_gutters = union([
+  cyl(0.07, 6.6, segs=12) | rot(0, 90, 0) | move(0, 0.9, 6.75),
+  cyl(0.07, 4.0, segs=12) | rot(90, 0, 0) | move(-3.3, 2.9, 6.75),
+  cyl(0.07, 4.0, segs=12) | rot(90, 0, 0) | move(3.3, 2.9, 6.75)
+])
+  | mat("dark_iron_gutters", color=_iron, metallic=0.75, roughness=0.40)
+  | intent("seated")
+  | group("house/upper_gutters")
+left_downspout = tube([(-3.8, -0.5, 3.95), (-3.65, -0.35, 3.70), (-3.65, -0.35, 0.65), (-3.45, -0.20, 0.45)], r=0.055)
+  | mat("dark_iron_downspouts", color=_iron, metallic=0.75, roughness=0.40)
+  | intent("seated")
+  | group("house/left_downspout")
+right_downspout = tube([(3.3, 0.9, 6.75), (3.55, 0.2, 4.2), (3.65, -0.35, 3.95), (3.65, -0.35, 0.65), (3.45, -0.20, 0.45)], r=0.055)
+  | mat("dark_iron_downspouts", color=_iron, metallic=0.75, roughness=0.40)
+  | intent("seated")
+  | group("house/right_downspout")
+
+# Zone 3: twin recessed attic vents under each front gable peak.
+lower_attic_vent_left = union([
+  box(0.35, 0.12, 0.25) | move(-0.45, 0.06, 4.45),
+  box(0.35, 0.06, 0.035) | move(-0.45, -0.02, 4.36),
+  box(0.35, 0.06, 0.035) | move(-0.45, -0.02, 4.45),
+  box(0.35, 0.06, 0.035) | move(-0.45, -0.02, 4.54)
+])
+  | mat("dark_attic_vent_grilles", color=_iron, metallic=0.55, roughness=0.45)
+  | intent("seated")
+  | group("house/lower_attic_vent_left")
+lower_attic_vent_right = union([
+  box(0.35, 0.12, 0.25) | move(0.45, 0.06, 4.45),
+  box(0.35, 0.06, 0.035) | move(0.45, -0.02, 4.36),
+  box(0.35, 0.06, 0.035) | move(0.45, -0.02, 4.45),
+  box(0.35, 0.06, 0.035) | move(0.45, -0.02, 4.54)
+])
+  | mat("dark_attic_vent_grilles", color=_iron, metallic=0.55, roughness=0.45)
+  | intent("seated")
+  | group("house/lower_attic_vent_right")
+upper_attic_vent_left = union([
+  box(0.35, 0.12, 0.25) | move(-0.45, 1.26, 7.25),
+  box(0.35, 0.06, 0.035) | move(-0.45, 1.18, 7.16),
+  box(0.35, 0.06, 0.035) | move(-0.45, 1.18, 7.25),
+  box(0.35, 0.06, 0.035) | move(-0.45, 1.18, 7.34)
+])
+  | mat("dark_attic_vent_grilles", color=_iron, metallic=0.55, roughness=0.45)
+  | intent("seated")
+  | group("house/upper_attic_vent_left")
+upper_attic_vent_right = union([
+  box(0.35, 0.12, 0.25) | move(0.45, 1.26, 7.25),
+  box(0.35, 0.06, 0.035) | move(0.45, 1.18, 7.16),
+  box(0.35, 0.06, 0.035) | move(0.45, 1.18, 7.25),
+  box(0.35, 0.06, 0.035) | move(0.45, 1.18, 7.34)
+])
+  | mat("dark_attic_vent_grilles", color=_iron, metallic=0.55, roughness=0.45)
+  | intent("seated")
+  | group("house/upper_attic_vent_right")
+
+# Zone 3: cedar gable fascia, eave beams, and rafter tails.
+_lower_rafters = [
+  box(0.35, 0.10, 0.12) | move(x, y, 3.85)
+  for x in [-3.65, 3.65]
+  for y in [-0.30, -0.10, 0.10, 0.30, 0.50, 0.70, 0.90, 1.10, 1.30]
+]
+lower_cedar_eave_trim = union([
+  box(3.93, 0.12, 0.10) | rot(0, 14.74, 0) | move(1.9, -0.52, 4.50),
+  box(3.93, 0.12, 0.10) | rot(0, -14.74, 0) | move(-1.9, -0.52, 4.50),
+  box(0.12, 2.0, 0.12) | move(-3.8, 0.5, 3.90),
+  box(0.12, 2.0, 0.12) | move(3.8, 0.5, 3.90)
+] + _lower_rafters)
+  | mat("cedar_fascia_and_rafters", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/lower_cedar_eave_trim")
+_upper_rafters = [
+  box(0.35, 0.10, 0.12) | move(x, y, 6.65)
+  for x in [-3.15, 3.15]
+  for y in [1.10, 1.50, 1.90, 2.30, 2.70, 3.10, 3.50, 3.90, 4.30, 4.70]
+]
+upper_cedar_eave_trim = union([
+  box(3.565, 0.12, 0.10) | rot(0, 22.25, 0) | move(1.65, 0.88, 7.475),
+  box(3.565, 0.12, 0.10) | rot(0, -22.25, 0) | move(-1.65, 0.88, 7.475),
+  box(0.12, 4.0, 0.12) | move(-3.3, 2.9, 6.70),
+  box(0.12, 4.0, 0.12) | move(3.3, 2.9, 6.70)
+] + _upper_rafters)
+  | mat("cedar_fascia_and_rafters", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/upper_cedar_eave_trim")
+side_porch_eave = box(0.90, 3.2, 0.08)
+  | rot(0, -15, 0)
+  | move(-3.35, 2.2, 4.05)
+  | mat("blue_slate_side_porch_eave", color=_roof, metallic=0.08, roughness=0.58)
+  | intent("seated")
+  | group("house/side_porch_eave")
+side_porch_eave_wood = box(0.85, 3.15, 0.035)
+  | rot(0, -15, 0)
+  | move(-3.35, 2.2, 4.00)
+  | mat("cedar_side_eave_underside", color=_cedar, metallic=0.0, roughness=0.68)
+  | intent("seated")
+  | group("house/side_porch_eave_wood")
+
+# Zone 8: connected pole hardware, crossarms, braces, and climbing steps.
+_climb_steps = [
+  union([
+    box(0.35, 0.06, 0.06) | move(5.75, -3.25, z),
+    box(0.06, 0.06, 0.30) | move(5.57, -3.25, z + 0.15),
+    box(0.35, 0.06, 0.06) | move(5.75, -3.25, z + 0.30)
+  ])
+  for z in [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0]
+]
+pole_hardware = union([
+  box(0.06, 0.06, 8.5) | move(5.52, -3.25, 5.15),
+  box(2.4, 0.14, 0.12) | move(5.4, -3.25, 9.25),
+  box(1.8, 0.14, 0.12) | move(5.4, -3.25, 8.55),
+  box(0.80, 0.08, 0.06) | rot(0, 35, 0) | move(5.05, -3.25, 9.00),
+  box(0.80, 0.08, 0.06) | rot(0, -35, 0) | move(5.75, -3.25, 9.00),
+  box(0.90, 0.08, 0.08) | move(5.10, -3.25, 6.80),
+  box(0.90, 0.08, 0.08) | move(5.10, -3.25, 7.40)
+] + _climb_steps)
+  | mat("dark_pole_hardware", color=(0.16, 0.17, 0.18), metallic=0.80, roughness=0.38)
+  | intent("seated")
+  | group("utilities/pole_hardware")
+_insulator = revolve([(0.0, 0.0), (0.07, 0.0), (0.07, 0.05), (0.10, 0.08), (0.10, 0.12), (0.07, 0.15), (0.07, 0.22), (0.0, 0.22)], segs=16)
+  | mat("white_ceramic_insulators", color=(0.90, 0.90, 0.85), metallic=0.0, roughness=0.32)
+insulator_set = inst(_insulator, at=[(x, -3.25, 9.31) for x in [4.5, 5.1, 5.7, 6.3]] + [(x, -3.25, 8.61) for x in [4.8, 6.0]], group="utilities/ceramic_insulators", name="insulator")
+transformer_drum = cyl(0.32, 0.90, segs=24, z0=6.6)
+  | move(4.95, -3.25, 0)
+  | add([
+    torus(0.32, 0.025, segs=24, rings=8) | move(4.95, -3.25, z)
+    for z in [6.75, 7.05, 7.35]
+  ])
+  | add(cyl(0.34, 0.08, segs=24, z0=7.50) | move(4.95, -3.25, 0))
+  | mat("green_gray_transformer", color=(0.25, 0.38, 0.30), metallic=0.40, roughness=0.48)
+  | intent("seated")
+  | group("utilities/transformer_drum")
+transformer_terminals = union([
+  cyl(0.05, 0.25, segs=12, z0=7.58) | move(4.85, -3.25, 0),
+  cyl(0.05, 0.25, segs=12, z0=7.58) | move(5.05, -3.25, 0),
+  box(0.25, 0.08, 0.05) | move(4.95, -3.25, 7.60)
+])
+  | mat("transformer_ceramic_terminals", color=(0.90, 0.90, 0.85), metallic=0.0, roughness=0.32)
+  | intent("seated")
+  | group("utilities/transformer_terminals")
+hazard_band = cyl(0.17, 0.45, segs=8, z0=0.75)
+  | move(5.4, -3.25, 0)
+  | mat("yellow_hazard_band", color=(0.95, 0.75, 0.10), metallic=0.0, roughness=0.55)
+  | intent("seated")
+  | group("utilities/hazard_band")
+_hazard_stripe = box(0.012, 0.07, 0.40)
+  | mat("black_hazard_stripes", color=(0.05, 0.05, 0.05), metallic=0.0, roughness=0.60)
+_hazard_angles = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
+_hazard_radius = 0.17 * cos(pi / 8) + 0.006
+hazard_stripes = inst(_hazard_stripe, at=[(5.4 + _hazard_radius * cos(a * pi / 180), -3.25 + _hazard_radius * sin(a * pi / 180), 0.975) for a in _hazard_angles], rot=[(0, 0, a) for a in _hazard_angles], group="utilities/hazard_stripes", name="hazard_stripe")
+streetlight_arm = tube(bezier([(5.4, -3.25, 6.2), (5.0, -3.25, 6.4), (4.5, -3.25, 6.2), (4.0, -3.25, 5.9)], segs=24), r=0.045)
+  | add(sphere(0.22, segs=16, rings=8) | scale(1.3, 0.8, 0.45) | move(4.0, -3.25, 5.85))
+  | mat("streetlight_iron", color=_iron, metallic=0.80, roughness=0.35)
+  | intent("seated")
+  | group("utilities/streetlight_arm")
+streetlight_glow = sphere(0.16, segs=16, rings=8)
+  | scale(1.2, 0.7, 0.25)
+  | move(4.0, -3.25, 5.72)
+  | mat("warm_streetlight", color=(1.0, 0.65, 0.25), metallic=0.0, roughness=0.25, emissive=(1.0, 0.55, 0.18))
+  | intent("seated")
+  | group("utilities/streetlight_glow")
+
+# Zone 7: rooftop mast and multi-element Yagi TV antenna.
+yagi_antenna = union([
+  cyl(0.035, 1.35, segs=12, z0=8.10) | move(0, 2.9, 0),
+  box(0.06, 1.4, 0.06) | move(0, 2.9, 9.25),
+  box(0.04, 0.04, 0.60) | rot(0, 30, 0) | move(0, 2.9, 8.80)
+] + [
+  box(length, 0.04, 0.04) | move(0, y, 9.25)
+  for length, y in [(1.4, 2.3), (1.2, 2.6), (1.0, 2.9), (0.8, 3.2), (0.6, 3.5)]
+])
+  | mat("galvanized_antenna_metal", color=(0.45, 0.47, 0.48), metallic=0.85, roughness=0.30)
+  | intent("seated")
+  | group("utilities/yagi_antenna")
+
+# Zone 7: sagging overhead conductors and house service drops.
+_overhead_wires = [
+  union([
+    tube(bezier([(x, -5.25, 9.80), (x, -4.60, 9.25), (x, -3.85, 9.25), (x, -3.25, 9.50)], segs=20), r=0.04),
+    tube(bezier([(x, -3.25, 9.50), (x, -1.50, 9.10), (x, 2.50, 9.20), (x, 5.25, 9.80)], segs=24), r=0.04)
+  ])
+  for x in [4.5, 5.1, 5.7, 6.3]
+]
+overhead_wire_1 = _overhead_wires[0]
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/overhead_wire_1")
+overhead_wire_2 = _overhead_wires[1]
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/overhead_wire_2")
+overhead_wire_3 = _overhead_wires[2]
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/overhead_wire_3")
+overhead_wire_4 = _overhead_wires[3]
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/overhead_wire_4")
+sky_wire = union([
+  tube(bezier([(-7.0, -3.25, 10.40), (-2.0, -3.25, 10.00), (3.0, -3.25, 10.10), (5.4, -3.25, 10.30)], segs=28), r=0.05),
+  tube(bezier([(5.4, -3.25, 10.30), (6.2, -3.25, 10.35), (7.0, -3.25, 10.40)], segs=16), r=0.05)
+])
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/sky_wire")
+service_wires = union([
+  tube(bezier([(5.05, -3.25, 7.83), (4.8, -1.8, 7.4), (4.0, 0.0, 7.0), (3.37, 0.83, 6.75)], segs=24), r=0.04),
+  tube(bezier([(4.85, -3.25, 7.83), (4.6, -1.5, 7.2), (3.8, 0.2, 6.9), (3.37, 0.83, 6.75)], segs=24), r=0.04)
+])
+  | mat("dark_power_wires", color=(0.06, 0.06, 0.07), metallic=0.65, roughness=0.42)
+  | intent("seated")
+  | group("utilities/house_service_wires")
+
+# Zone 9: lighter layered canopy clusters, kept connected within each foliage part.
+large_tree_light_canopy = union([
+  icosphere(0.65, subdiv=1) | move(-5.6, 1.0, 5.4),
+  icosphere(0.55, subdiv=1) | move(-4.9, 1.4, 5.6),
+  icosphere(0.60, subdiv=1) | move(-5.8, 1.8, 4.7),
+  icosphere(0.55, subdiv=1) | move(-5.2, 0.8, 5.0)
+])
+  | mat("foliage_light_green", color=(0.35, 0.60, 0.18), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/large_tree_light_canopy")
+right_tree_light_canopy = union([
+  icosphere(0.50, subdiv=1) | move(4.5, 2.8, 4.6),
+  icosphere(0.45, subdiv=1) | move(5.2, 2.9, 4.8),
+  icosphere(0.40, subdiv=1) | move(5.6, 2.7, 4.2)
+])
+  | mat("foliage_light_green", color=(0.35, 0.60, 0.18), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/right_tree_light_canopy")
+
+# Zone 9: two prominent flowering shrubs in front of the first-floor window.
+pink_shrub_foliage = union([
+  icosphere(0.55, subdiv=1) | scale(1.1, 1.0, 0.8) | move(-1.8, -0.65, 0.95),
+  icosphere(0.35, subdiv=1) | move(-1.8, -0.65, 0.65),
+  icosphere(0.40, subdiv=1) | scale(1.0, 1.0, 0.8) | move(-2.15, -0.65, 1.0),
+  icosphere(0.40, subdiv=1) | scale(1.0, 1.0, 0.8) | move(-1.45, -0.65, 1.0)
+])
+  | mat("shrub_mid_green", color=(0.18, 0.48, 0.14), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/pink_shrub_foliage")
+pink_shrub_flowers = union([
+  icosphere(0.18, subdiv=1) | move(-1.8, -0.80, 1.30),
+  icosphere(0.10, subdiv=1) | move(-1.95, -0.90, 1.30),
+  icosphere(0.10, subdiv=1) | move(-1.65, -0.90, 1.30),
+  icosphere(0.10, subdiv=1) | move(-1.8, -0.95, 1.42),
+  icosphere(0.10, subdiv=1) | move(-1.8, -0.65, 1.48),
+  icosphere(0.10, subdiv=1) | move(-2.0, -0.75, 1.15),
+  icosphere(0.10, subdiv=1) | move(-1.6, -0.75, 1.15)
+])
+  | mat("pink_flower_clusters", color=(0.95, 0.35, 0.55), metallic=0.0, roughness=0.72)
+  | intent("seated")
+  | group("garden/pink_shrub_flowers")
+yellow_shrub_foliage = union([
+  icosphere(0.55, subdiv=1) | scale(1.1, 1.0, 0.8) | move(-0.2, -0.65, 0.95),
+  icosphere(0.35, subdiv=1) | move(-0.2, -0.65, 0.65),
+  icosphere(0.40, subdiv=1) | scale(1.0, 1.0, 0.8) | move(-0.55, -0.65, 1.0),
+  icosphere(0.40, subdiv=1) | scale(1.0, 1.0, 0.8) | move(0.15, -0.65, 1.0)
+])
+  | mat("shrub_mid_green", color=(0.18, 0.48, 0.14), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/yellow_shrub_foliage")
+yellow_shrub_flowers = union([
+  icosphere(0.18, subdiv=1) | move(-0.2, -0.80, 1.30),
+  icosphere(0.10, subdiv=1) | move(-0.35, -0.90, 1.30),
+  icosphere(0.10, subdiv=1) | move(-0.05, -0.90, 1.30),
+  icosphere(0.10, subdiv=1) | move(-0.2, -0.95, 1.42),
+  icosphere(0.10, subdiv=1) | move(-0.2, -0.65, 1.48),
+  icosphere(0.10, subdiv=1) | move(-0.4, -0.75, 1.15),
+  icosphere(0.10, subdiv=1) | move(0.0, -0.75, 1.15)
+])
+  | mat("yellow_flower_clusters", color=(0.95, 0.75, 0.15), metallic=0.0, roughness=0.72)
+  | intent("seated")
+  | group("garden/yellow_shrub_flowers")
+
+# Zone 9: small weeds along the wall and two terracotta potted plants.
+left_wall_weeds = union([
+  icosphere(0.18, subdiv=1) | scale(1.0, 1.0, 0.5) | move(-5.5, -2.25, 0.52)
+] + [
+  cone(0.06, 0.0, 0.35, segs=8, z0=0.45) | move(-5.5 + dx, -2.25 + dy, 0)
+  for (dx, dy) in [(-0.12, 0.0), (0.0, -0.10), (0.12, 0.02), (-0.04, 0.12), (0.08, -0.12)]
+])
+  | mat("wall_weed_green", color=(0.35, 0.60, 0.18), metallic=0.0, roughness=0.92)
+  | intent("seated")
+  | group("garden/left_wall_weeds")
+right_wall_weeds = union([
+  icosphere(0.18, subdiv=1) | scale(1.0, 1.0, 0.5) | move(5.5, -2.25, 0.52)
+] + [
+  cone(0.06, 0.0, 0.35, segs=8, z0=0.45) | move(5.5 + dx, -2.25 + dy, 0)
+  for (dx, dy) in [(-0.12, 0.0), (0.0, -0.10), (0.12, 0.02), (-0.04, 0.12), (0.08, -0.12)]
+])
+  | mat("wall_weed_green", color=(0.35, 0.60, 0.18), metallic=0.0, roughness=0.92)
+  | intent("seated")
+  | group("garden/right_wall_weeds")
+left_pot = cone(0.18, 0.24, 0.35, segs=16, z0=0.45)
+  | move(0.7, -2.15, 0)
+  | add(cyl(0.25, 0.06, segs=16, z0=0.75) | move(0.7, -2.15, 0))
+  | mat("terracotta_pot", color=(0.65, 0.30, 0.18), metallic=0.0, roughness=0.82)
+  | intent("seated")
+  | group("garden/left_pot")
+left_pot_foliage = union([
+  icosphere(0.25, subdiv=1) | move(0.7, -2.15, 0.90),
+  icosphere(0.22, subdiv=1) | move(0.55, -2.15, 1.10),
+  icosphere(0.22, subdiv=1) | move(0.85, -2.15, 1.10),
+  icosphere(0.20, subdiv=1) | move(0.7, -2.15, 1.30)
+])
+  | mat("potted_plant_green", color=(0.18, 0.48, 0.14), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/left_pot_foliage")
+right_pot = cone(0.18, 0.24, 0.35, segs=16, z0=0.45)
+  | move(5.8, -2.15, 0)
+  | add(cyl(0.25, 0.06, segs=16, z0=0.75) | move(5.8, -2.15, 0))
+  | mat("terracotta_pot", color=(0.65, 0.30, 0.18), metallic=0.0, roughness=0.82)
+  | intent("seated")
+  | group("garden/right_pot")
+right_pot_foliage = union([
+  icosphere(0.25, subdiv=1) | move(5.8, -2.15, 0.90),
+  icosphere(0.22, subdiv=1) | move(5.65, -2.15, 1.10),
+  icosphere(0.22, subdiv=1) | move(5.95, -2.15, 1.10),
+  icosphere(0.20, subdiv=1) | move(5.8, -2.15, 1.30)
+])
+  | mat("potted_plant_green", color=(0.18, 0.48, 0.14), metallic=0.0, roughness=0.90)
+  | intent("seated")
+  | group("garden/right_pot_foliage")
+left_grass_strip = box(0.55, 6.5, 0.04, z0=0.45)
+  | move(-6.1, 1.5, 0)
+  | mat("light_yard_grass", color=(0.35, 0.55, 0.18), metallic=0.0, roughness=0.95)
+  | intent("seated")
+  | group("site/left_grass_strip")
+
+
+
