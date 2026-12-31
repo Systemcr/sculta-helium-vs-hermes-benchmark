@@ -1,0 +1,28 @@
+units("mm")
+
+# L-bracket built from two arms joined by C1 smooth-SDF blends (smooth_add).
+# smooth_add dilates faces that are coplanar in both operands by r/2, so the
+# arms are pre-shrunk by half that dilation (0.375 mm at r=1.5): the blended
+# bbox lands at 60.38 x 36.75 x 60.38 mm, close to the nominal 60 x 36 x 60,
+# while the arm faces stay near their nominal 8 mm thickness / 36 mm width.
+# Horizontal base arm (pre-blend): X 0.375..60, Y -17.625..+17.625, Z 0.375..8
+_base = box(59.625, 35.25, 7.625) | move(30.1875, 0, 4.1875)
+
+# Vertical upright arm (pre-blend): X 0.375..8, Y -17.625..+17.625, Z 0.375..60
+_upright = box(7.625, 35.25, 59.625) | move(4.1875, 0, 30.1875)
+
+# Diagonal gusset rib, 7 mm thick in Y (-3.5..+3.5).
+# Triangle vertices embed into both arms: (4,4) is inside the corner,
+# (40,4) inside the base arm, (4,40) inside the upright arm.
+# Free hypotenuse x+z=44 meets the inner faces at (36,8) and (8,36).
+_gusset = extrude2d([(4, 4), (40, 4), (4, 40)], -3.5, 3.5, plane="xz")
+
+bracket = _base
+  # Smooth C1 blend of the arm-to-arm corner, then gusset into both arms.
+  | smooth_add(_upright, 1.5)
+  | smooth_add(_gusset, 2.0)
+  # Two vertical bolt holes, r=4, at (42, +10) and (42, -10), through the base.
+  | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)])
+  # Horizontal pivot bore, r=6, along X at (Y=0, Z=44), through the upright.
+  | cut(cyl(6, 14) | rot(0, 90, 0), at=(4, 0, 44))
+  | mat("anodized_aluminum", color=(0.62, 0.68, 0.76), metallic=0.9, roughness=0.35)

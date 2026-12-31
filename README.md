@@ -3,23 +3,22 @@
 [![Live 3D Interactive Viewer](https://img.shields.io/badge/Live_3D_WebGL_Viewer-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/)
 [![Sculta v0.5.1](https://img.shields.io/badge/Engine-Sculta_v0.5.1_(Pure_Rust)-orange?style=for-the-badge)](https://github.com/wrong-nebula/sculta)
 
-> **Launch the Live 11-Arm Dual 3D `.glb` Viewer & 3D-Printable `.3mf` Gallery:**  
+> **Launch the Live 16-Arm Dual 3D `.glb` Viewer & 3D-Printable `.3mf` Gallery:**  
 > 👉 **[https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/)**  
-> *(Compare ANY two of the **11 benchmark arms** across 6 model stacks side-by-side in synchronized Three.js PBR WebGL with 1-click presets, wireframe inspection, per-part visibility toggles, direct `.glb` & `.3mf` downloads, 1024 px quad renders, SVG blueprints, and full `Sculta-Pipe` source code.)*
+> *(Compare ANY two of the **16 benchmark arms** across 7 model stacks — including the newly overwritten **`UD-IQ4_XS · Upgraded sculta-3d (v0.8.3)`** 9/9 run — side-by-side in synchronized Three.js PBR WebGL with 1-click presets, wireframe inspection, per-part visibility toggles, direct `.glb` & `.3mf` downloads, 1024 px quad renders, SVG blueprints, and full `Sculta-Pipe` source code.)*
 
 ---
 
-## Executive Scorecard (9 Tasks · 3 Tiers · 11 Benchmark Arms)
+## Executive Scorecard (9 Tasks · 3 Tiers · 16 Benchmark Arms)
 
-All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** in both Raw Baseline (Tasks 1–9) and Tuned (`-p sculta-3d` / `-p sculta-3d-qwen4`, Tasks 8–9) modes at **$0.00 API cost**.
+All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** at **$0.00 API cost**.
 
-| Tier | Gemini Helium (High) | **Hermes + `UD-IQ4_XS`** (`1M` · `VRAM-swap`) | **Hermes + `Qwen4-35B-A3B`** (`Strata 0.1.94 + MTP`) | Hermes + `UD-Q5_K_M` (Spec) | Hermes + `UD-Q5_K_L` | Prev `Q4_K` |
-|---|---:|---:|---:|---:|---:|---:|
-| **Tier 1 — Core CAD (1–4)** | **100.0** | 96.25 (`4/4`) | 97.50 (`4/4`) | 96.25 (`4/4`) | **98.75** (`4/4`) | 96.25 (`4/4`) |
-| **Tier 2 — Mechanisms & Hero (5–8)** | **100.0** | **100.0 Raw** (`4/4`) | 30.25 Raw* → **100.0 Tuned T8** | **100.0 Raw** (`4/4`) | 98.25 (`4/4`) | 82.0 Raw → **100.0** Tuned |
-| **Tier 3 — Blind Image-to-3D (9)** | **99.0** | 83.0 Raw → 85.0 Tuned | 56.0 Raw* → **86.0 Tuned** (29 parts) | 64.0 Raw → 82.0 Tuned | 47.0 Raw → 84.0 Tuned | 78.0 Raw → 85.0 Tuned |
-| **Overall 9-Task Raw Avg** | **99.89** | **`96.44 / 100` (`9/9`, `0` timeouts — LOCAL RECORD)** | 63.00* (`5/9` full, `6/9` eval) | 94.33 (`9/9`) | 92.78 (`8/9`) | 87.89 (`8/9`) |
-| **Overall Best 9-Task Avg** | **99.89** | **96.67 (`9/9`, `45.0m` Raw, $0.00)** | 75.11 (`168.7 tok/s` avg MTP) | 96.33 (`82.3m`) | **96.89** (`81.0m`) | 96.67 (`59.6m`) |
+| Tier | Gemini Helium (High) | **Upgraded `sculta-3d` · `UD-IQ4_XS`** (`v0.8.3` · 9/9) | Prev `UD-IQ4_XS` (`v0.8.1` · `1M`) | `Qwen4-35B-A3B` (`Q6_K_XL` · Strata) | `UD-Q5_K_M` (Spec) | `UD-Q5_K_L` | Prev `Q4_K` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Tier 1 — Core CAD (1–4)** | **100.0** | **96.25** (`4/4`) | 96.25 (`4/4`) | 97.50 (`4/4`) | 96.25 (`4/4`) | **98.75** (`4/4`) | 96.25 (`4/4`) |
+| **Tier 2 — Mechanisms & Hero (5–8)** | **100.0** | **96.25** (`4/4`; T5/T6/T8 **100**) | **100.0** Raw (`4/4`; Tuned T8 93) | 30.25 Raw* → **100.0** Tuned T8 | **100.0** Raw (`4/4`) | 98.25 (`4/4`) | 82.0 Raw → **100.0** Tuned |
+| **Tier 3 — Blind Image-to-3D (9)** | **99.0** | **83.0** (`7.1m`, `0` v-to) | 83.0 Raw → 85.0 Tuned (`12.5m`) | 56.0 Raw* → **86.0** Tuned (29 parts) | 64.0 Raw → 82.0 Tuned | 47.0 Raw → 84.0 Tuned | 78.0 Raw → 85.0 Tuned |
+| **Overall 9-Task Avg** | **99.89** | **`94.78 / 100` (`9/9`, `36.7m` — FASTEST FULL 9/9, `0` timeouts)** | **96.44** Raw / **96.67** Best (`45.0m`) | 63.00 Raw* / 75.11 Best | 94.33 Raw / 96.33 Best (`82.3m`) | 92.78 Raw / **96.89** Best (`81.0m`) | 87.89 Raw / 96.67 Best (`59.6m`) |
 
 > \* **Transparency note on `Qwen4-35B-A3B` Raw:** `obra/superpowers` was globally enabled in Hermes's default profile during the Raw run, so its brainstorming/planning ceremony caused timeouts on complex Tier 2–3 prompts (T5, T7, T8, and T9 before final `.glb` export — though Raw T9 still produced a valid 24-part watertight `model.sculta`). With the `--oneshot` tuned profile (`-p sculta-3d-qwen4`), Qwen4-35B-A3B jumped to **100/100** on Task 8 (`804s`, 12 parts) and **86/100** on Task 9 (`1064s`, 29 parts, `.glb` + `.3mf` — highest local Task 9 score!).
 

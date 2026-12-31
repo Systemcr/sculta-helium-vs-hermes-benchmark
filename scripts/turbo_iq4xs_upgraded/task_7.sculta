@@ -1,0 +1,63 @@
+units("mm")
+# Print-in-place hinged EDC case, flat 180-deg open print orientation.
+# Hinge axis along X at (Y=0, Z=9). Lower on Y<0, upper on Y>0, both flat on Z=0.
+# Lower: interior floor 3.5, walls 4. O-ring groove width 1.8 depth 1.4 at Z 16.6..18.
+# Upper: hinge relief r 9.5 about axis (120-deg swing), cavity 2.2 wall/roof.
+pin_r = 1.8
+bore_r = 2.2
+lo_kn_r = 3.4
+up_kn_r = 3.8
+kn_w = 12.0
+gap = 0.4
+k1 = -24.8
+k2 = -12.4
+k3 = 0.0
+k4 = 12.4
+k5 = 24.8
+lower_case = rect2d(100, 68, r=8) | extrude2d(0, 18) | move(0, -34, 0)
+  | cut(rect2d(92, 58, r=6) | extrude2d(3.5, 18.5) | move(0, -35, 0))
+  | cut((rect2d(95.8, 63.8, r=6.1) | cut2d(rect2d(92.2, 60.2, r=4.3))) | extrude2d(16.6, 18.5) | move(0, -34, 0))
+  | cut(box(16, 3, 4) | move(0, -67.5, 10))
+  | cut(cyl(4.2, 12.8, axis="x") | move(k2, 0, 9))
+  | cut(cyl(4.2, 12.8, axis="x") | move(k4, 0, 9))
+  | cut(box(12, 25, 2.6) | move(-38, -50, 2.2))
+  | cut(box(12, 25, 2.6) | move(-23, -50, 2.2))
+  | cut(box(12, 25, 2.6) | move(-38, -20, 2.2))
+  | cut(box(12, 25, 2.6) | move(-23, -20, 2.2))
+  | cut(box(8, 12, 1.5) | move(20, -32, 2.75))
+  | cut(box(8, 12, 1.5) | move(33, -32, 2.75))
+  | cut(box(8, 12, 1.5) | move(20, -14, 2.75))
+  | cut(box(8, 12, 1.5) | move(33, -14, 2.75))
+  | add(box(36, 24, 11) | move(28, -52, 9))
+  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(15.25, -52, 0))
+  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(23.75, -52, 0))
+  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(32.25, -52, 0))
+  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(40.75, -52, 0))
+  | add(box(1.6, 56, 11) | move(-12, -36, 9))
+  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k1, 0, 9))
+  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k3, 0, 9))
+  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k5, 0, 9))
+  | add(cyl(pin_r, 61.6, axis="x") | move(0, 0, 9))
+  | mat("olive_polymer", color=(0.32, 0.36, 0.22), metallic=0.05, roughness=0.65)
+upper_lid = rect2d(100, 68, r=8) | extrude2d(0, 10) | move(0, 34, 0)
+  | cut(cyl(11.5, 120, axis="x") | move(0, 0, 9))
+  | cut(rect2d(95.6, 63.6, r=6) | extrude2d(-0.5, 7.8) | move(0, 34, 0))
+  | add(box(88, 3, 1.6) | move(0, 16, 10.6))
+  | add(box(88, 3, 1.6) | move(0, 20, 10.6))
+  | add(box(88, 3, 1.6) | move(0, 48, 10.6))
+  | add(box(88, 3, 1.6) | move(0, 56, 10.6))
+  | add(box(3, 48, 1.6) | move(-35, 38, 10.6))
+  | add(box(3, 48, 1.6) | move(35, 38, 10.6))
+  | add(rect2d(30, 18, r=2) | extrude2d(9.6, 11.2) | move(0, 34, 0))
+  | add(box(14, 10, 2.2) | move(0, 67, 8.9))
+  | add(box(14, 4, 1.6) | move(0, 70, 7.4))
+  | add((cyl(up_kn_r, kn_w, axis="x") | cut(cyl(bore_r, 14, axis="x"))) | move(k2, 0, 9))
+  | add((cyl(up_kn_r, kn_w, axis="x") | cut(cyl(bore_r, 14, axis="x"))) | move(k4, 0, 9))
+  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k2, 5.41, 3.59))
+  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k4, 5.41, 3.59))
+  | mat("tactical_orange", color=(0.85, 0.45, 0.12), metallic=0.1, roughness=0.55)
+assert grounded(lower_case, z=0, tol=0.05)
+assert grounded(upper_lid, z=0, tol=0.05)
+assert clearance(upper_lid, lower_case) >= 0.25
+# +120 deg about +X swings the +Y lid up and over the lower case (not through Z<0)
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)

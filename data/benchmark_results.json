@@ -550,7 +550,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 2.56,
+          "eval_ms": 2.57,
           "overall_size_mm": [
             80.0,
             40.0,
@@ -1142,7 +1142,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 7.2,
+          "eval_ms": 7.81,
           "overall_size_mm": [
             100.0,
             68.0,
@@ -1832,6 +1832,71 @@
             "render": "assets/renders/nemochonk_iq3s_raw_task_3.png",
             "blueprint": "assets/blueprints/nemochonk_iq3s_raw_task_3.svg",
             "script": "scripts/nemochonk_iq3s_raw/task_3.sculta"
+          }
+        },
+        "turbo_iq4xs_upgraded": {
+          "score": 90,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 141.76,
+          "overall_size_mm": [
+            60.38,
+            36.76,
+            60.38
+          ],
+          "max_dim_err_mm": 0.76,
+          "vertices": 13500,
+          "faces": 14615,
+          "part_count": 1,
+          "parts": [
+            {
+              "name": "bracket",
+              "V": 13500,
+              "F": 14615,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 31976.151,
+              "size": [
+                60.38,
+                36.75,
+                60.38
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "uses_smooth_sdf": true,
+            "zero_sdf_bulge_exact_bbox": false,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 28,
+          "script_bytes": 1502,
+          "script_text": "units(\"mm\")\n\n# L-bracket built from two arms joined by C1 smooth-SDF blends (smooth_add).\n# smooth_add dilates faces that are coplanar in both operands by r/2, so the\n# arms are pre-shrunk by half that dilation (0.375 mm at r=1.5): the blended\n# bbox lands at 60.38 x 36.75 x 60.38 mm, close to the nominal 60 x 36 x 60,\n# while the arm faces stay near their nominal 8 mm thickness / 36 mm width.\n# Horizontal base arm (pre-blend): X 0.375..60, Y -17.625..+17.625, Z 0.375..8\n_base = box(59.625, 35.25, 7.625) | move(30.1875, 0, 4.1875)\n\n# Vertical upright arm (pre-blend): X 0.375..8, Y -17.625..+17.625, Z 0.375..60\n_upright = box(7.625, 35.25, 59.625) | move(4.1875, 0, 30.1875)\n\n# Diagonal gusset rib, 7 mm thick in Y (-3.5..+3.5).\n# Triangle vertices embed into both arms: (4,4) is inside the corner,\n# (40,4) inside the base arm, (4,40) inside the upright arm.\n# Free hypotenuse x+z=44 meets the inner faces at (36,8) and (8,36).\n_gusset = extrude2d([(4, 4), (40, 4), (4, 40)], -3.5, 3.5, plane=\"xz\")\n\nbracket = _base\n  # Smooth C1 blend of the arm-to-arm corner, then gusset into both arms.\n  | smooth_add(_upright, 1.5)\n  | smooth_add(_gusset, 2.0)\n  # Two vertical bolt holes, r=4, at (42, +10) and (42, -10), through the base.\n  | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)])\n  # Horizontal pivot bore, r=6, along X at (Y=0, Z=44), through the upright.\n  | cut(cyl(6, 14) | rot(0, 90, 0), at=(4, 0, 44))\n  | mat(\"anodized_aluminum\", color=(0.62, 0.68, 0.76), metallic=0.9, roughness=0.35)\n",
+          "telemetry": {
+            "wall_seconds": 247.31,
+            "decode_tps": 150.7,
+            "prefill_tps": 1322.0,
+            "api_calls": 21,
+            "vision_calls": 3,
+            "vision_timeouts": 0,
+            "input_tokens": 525765,
+            "cache_read_tokens": 499828,
+            "output_tokens": 13084,
+            "total_tokens": 538849,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/turbo_iq4xs_upgraded_task_3.glb",
+            "threemf": "assets/printable/turbo_iq4xs_upgraded_task_3.3mf",
+            "render": "assets/renders/turbo_iq4xs_upgraded_task_3.png",
+            "blueprint": "assets/blueprints/turbo_iq4xs_upgraded_task_3.svg",
+            "script": "scripts/turbo_iq4xs_upgraded/task_3.sculta"
           }
         }
       }
@@ -2561,6 +2626,94 @@
             "render": "assets/renders/nemochonk_iq3s_raw_task_4.png",
             "blueprint": "assets/blueprints/nemochonk_iq3s_raw_task_4.svg",
             "script": "scripts/nemochonk_iq3s_raw/task_4.sculta"
+          }
+        },
+        "turbo_iq4xs_upgraded": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 3.42,
+          "overall_size_mm": [
+            84.0,
+            64.0,
+            44.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 530,
+          "faces": 1064,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "housing",
+              "V": 242,
+              "F": 492,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 97668.589,
+              "size": [
+                84.0,
+                40.0,
+                44.0
+              ]
+            },
+            {
+              "name": "shaft",
+              "V": 288,
+              "F": 572,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22454.682,
+              "size": [
+                28.0,
+                64.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "housing, shaft",
+              "status": "CLEAR",
+              "min_dist": 0.9979
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts_eval": true,
+            "two_named_parts_glb": true,
+            "has_assert": true,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 19,
+          "script_bytes": 966,
+          "script_text": "units(\"mm\")\n\n# Housing: 84x40x8 base flange (Z 0..8) + 60x40x44 pedestal (Z 0..44)\n# Bore: r11 along Y at X=0, Z=24, through 40 mm width. Mount holes r3 at X=+-36.\nhousing = box(84, 40, 8, z0=0)\n  | add(box(60, 40, 44, z0=0))\n  | cut(cyl(11, 50, segs=48) | rot(90, 0, 0) | move(0, 0, 24))\n  | cut(cyl(3, 12, segs=32) | move(-36, 0, 4))\n  | cut(cyl(3, 12, segs=32) | move(36, 0, 4))\n  | mat(\"dark_anodized_aluminum\", color=(0.22, 0.26, 0.32), metallic=0.8, roughness=0.35)\n\n# Shaft: journal r10, Y -32..+32 (len 64), at X=0, Z=24\n# Collar: r14, Y +21..+29 (len 8, centre Y=25), 1.0 mm gap from housing +Y face at Y=20\nshaft = cyl(10, 64, segs=48) | rot(90, 0, 0) | move(0, 0, 24)\n  | add(cyl(14, 8, segs=48) | rot(90, 0, 0) | move(0, 25, 24))\n  | mat(\"polished_brass\", color=(0.83, 0.68, 0.35), metallic=0.9, roughness=0.2)\n\nassert clearance(housing, shaft) >= 0.9, \"housing/shaft clearance must be >= 0.9 mm\"\nassert grounded(housing, z=0), \"housing must sit on Z=0\"\n",
+          "telemetry": {
+            "wall_seconds": 123.63,
+            "decode_tps": 133.1,
+            "prefill_tps": 1377.0,
+            "api_calls": 7,
+            "vision_calls": 1,
+            "vision_timeouts": 0,
+            "input_tokens": 110717,
+            "cache_read_tokens": 93050,
+            "output_tokens": 3412,
+            "total_tokens": 114129,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/turbo_iq4xs_upgraded_task_4.glb",
+            "threemf": "assets/printable/turbo_iq4xs_upgraded_task_4.3mf",
+            "render": "assets/renders/turbo_iq4xs_upgraded_task_4.png",
+            "blueprint": "assets/blueprints/turbo_iq4xs_upgraded_task_4.svg",
+            "script": "scripts/turbo_iq4xs_upgraded/task_4.sculta"
           }
         }
       }
@@ -3975,6 +4128,195 @@
             "blueprint": "assets/blueprints/nemochonk_iq3s_raw_task_5.svg",
             "script": "scripts/nemochonk_iq3s_raw/task_5.sculta"
           }
+        },
+        "turbo_iq4xs_upgraded": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 30.79,
+          "overall_size_mm": [
+            80.6,
+            80.6,
+            26.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 3200,
+          "faces": 5884,
+          "part_count": 6,
+          "parts": [
+            {
+              "name": "planet_1",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_2",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_3",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_carrier",
+              "V": 338,
+              "F": 672,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3650.326,
+              "size": [
+                34.58,
+                39.64,
+                22.5
+              ]
+            },
+            {
+              "name": "ring_housing",
+              "V": 1476,
+              "F": 2968,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 31324.756,
+              "size": [
+                80.61,
+                80.61,
+                14.0
+              ]
+            },
+            {
+              "name": "sun_gear",
+              "V": 330,
+              "F": 660,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1980.958,
+              "size": [
+                21.0,
+                21.0,
+                9.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.0893
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.0893
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.3237
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.3244
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.3244
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, ring_housing",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.2392
+            }
+          ],
+          "feature_checks": {
+            "six_named_parts": true,
+            "glb_and_3mf": true,
+            "gear_asserts_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 65,
+          "script_bytes": 3582,
+          "script_text": "units(\"mm\")\n# 4:1 compound epicyclic planetary gearbox, module m = 1.5 mm\n# zs=12, zp=12, zr=36, ratio = 1 + zr/zs = 4\n# pitch radii: sun 9, planet 9, ring 27; sun-planet and planet-ring centres 18.0 mm\n\n# --- ring_housing: flanged stator, Z 0..14, gear chamber Z 3..13 ---\n_ear45 = box(18, 14, 4, at=(28.99, 28.99, 2), rot=(0, 0, 45))\n_ear135 = box(18, 14, 4, at=(-28.99, 28.99, 2), rot=(0, 0, 135))\n_ear225 = box(18, 14, 4, at=(-28.99, -28.99, 2), rot=(0, 0, 225))\n_ear315 = box(18, 14, 4, at=(28.99, -28.99, 2), rot=(0, 0, 315))\n# internal-gear cutter: 36-tooth gear radially scaled 1.03 for backlash,\n# rotated 5 deg so internal teeth centre on 0/120/240 deg planet axes\n_ring_cutter = gear(36, m=1.5, h=10) | scale(1.03, 1.03, 1) | rot(0, 0, 5) | move(0, 0, 8)\nring_housing = cyl(36, 14, z0=0)\n  | mat(\"dark_anodized_aluminum\", color=(0.25, 0.28, 0.33), metallic=0.85, roughness=0.35)\n  | add(_ear45) | add(_ear135) | add(_ear225) | add(_ear315)\n  | cut(cyl(28, 12, z0=3))\n  | cut(_ring_cutter)\n  | cut(cyl(7, 5, z0=-1))\n  | cut(cyl(1.6, 6, at=(30.41, 30.41, 2))) | cut(cyl(1.6, 6, at=(-30.41, 30.41, 2)))\n  | cut(cyl(1.6, 6, at=(-30.41, -30.41, 2))) | cut(cyl(1.6, 6, at=(30.41, -30.41, 2)))\n  | cut(cyl(2.75, 3, at=(30.41, 30.41, 3.5))) | cut(cyl(2.75, 3, at=(-30.41, 30.41, 3.5)))\n  | cut(cyl(2.75, 3, at=(-30.41, -30.41, 3.5))) | cut(cyl(2.75, 3, at=(30.41, -30.41, 3.5)))\n\n# --- sun_gear: 12 teeth, Z 3.5..12.5, D-bore (flat at x = 1) ---\n# D-hole cutter: cylinder with its x>1 cap removed, so the hole keeps a flat\n_dcutter = cyl(3, 12) | cut(box(4, 8, 14, at=(3, 0, 0)))\nsun_gear = gear(12, m=1.5, h=9)\n  | mat(\"polished_brass\", color=(0.85, 0.65, 0.25), metallic=0.95, roughness=0.18)\n  | cut(_dcutter)\n  | move(0, 0, 8)\n\n# --- planets: 12 teeth, Z 3.5..12.5, pitch radius 18.0, rot 15 deg (sun + ring mesh) ---\nplanet_1 = gear(12, m=1.5, h=9, bore=2.5)\n  | mat(\"satin_hardened_steel\", color=(0.65, 0.67, 0.70), metallic=0.9, roughness=0.32)\n  | rot(0, 0, 15) | move(18, 0, 8)\nplanet_2 = gear(12, m=1.5, h=9, bore=2.5)\n  | mat(\"satin_hardened_steel\", color=(0.65, 0.67, 0.70), metallic=0.9, roughness=0.32)\n  | rot(0, 0, 15) | move(-9, 15.59, 8)\nplanet_3 = gear(12, m=1.5, h=9, bore=2.5)\n  | mat(\"satin_hardened_steel\", color=(0.65, 0.67, 0.70), metallic=0.9, roughness=0.32)\n  | rot(0, 0, 15) | move(-9, -15.59, 8)\n\n# --- planet_carrier: spider Z 13..17, pins Z 3.5..13, D-shaft boss Z 17..26 ---\n_arm0 = box(20, 10, 4, at=(10, 0, 15), rot=(0, 0, 0))\n_arm120 = box(20, 10, 4, at=(-5, 8.66, 15), rot=(0, 0, 120))\n_arm240 = box(20, 10, 4, at=(-5, -8.66, 15), rot=(0, 0, 240))\n_boss = cyl(5, 9, z0=17) | cut(box(4, 12, 10, at=(4.4, 0, 21.5)))\nplanet_carrier = cyl(11, 4, z0=13)\n  | mat(\"brushed_titanium\", color=(0.72, 0.73, 0.75), metallic=0.9, roughness=0.38)\n  | add(_arm0) | add(_arm120) | add(_arm240)\n  | add(cyl(2.25, 9.5, at=(18, 0, 8.25)))\n  | add(cyl(2.25, 9.5, at=(-9, 15.59, 8.25)))\n  | add(cyl(2.25, 9.5, at=(-9, -15.59, 8.25)))\n  | add(_boss)\n\n# --- meshing / assembly contracts ---\nassert clearance(sun_gear, planet_1) >= 0.02, \"sun-planet_1 mesh\"\nassert clearance(sun_gear, planet_2) >= 0.02, \"sun-planet_2 mesh\"\nassert clearance(sun_gear, planet_3) >= 0.02, \"sun-planet_3 mesh\"\nassert clearance(ring_housing, planet_1) >= 0.02, \"ring-planet_1 mesh\"\nassert clearance(ring_housing, planet_2) >= 0.02, \"ring-planet_2 mesh\"\nassert clearance(ring_housing, planet_3) >= 0.02, \"ring-planet_3 mesh\"\nassert clearance(planet_carrier, ring_housing) >= 0.2, \"carrier-ring clearance\"\nassert clearance(planet_carrier, planet_1) >= 0.15, \"carrier pin in planet_1 bore\"\n",
+          "telemetry": {
+            "wall_seconds": 229.82,
+            "decode_tps": 137.3,
+            "prefill_tps": 1306.4,
+            "api_calls": 19,
+            "vision_calls": 1,
+            "vision_timeouts": 0,
+            "input_tokens": 496487,
+            "cache_read_tokens": 470018,
+            "output_tokens": 17110,
+            "total_tokens": 513597,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/turbo_iq4xs_upgraded_task_5.glb",
+            "threemf": "assets/printable/turbo_iq4xs_upgraded_task_5.3mf",
+            "render": "assets/renders/turbo_iq4xs_upgraded_task_5.png",
+            "blueprint": "assets/blueprints/turbo_iq4xs_upgraded_task_5.svg",
+            "script": "scripts/turbo_iq4xs_upgraded/task_5.sculta"
+          }
         }
       }
     },
@@ -5128,6 +5470,149 @@
             "blueprint": "assets/blueprints/nemochonk_iq3s_raw_task_6.svg",
             "script": "scripts/nemochonk_iq3s_raw/task_6.sculta"
           }
+        },
+        "turbo_iq4xs_upgraded": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 28.95,
+          "overall_size_mm": [
+            146.3,
+            64.0,
+            42.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 5529,
+          "faces": 6984,
+          "part_count": 4,
+          "parts": [
+            {
+              "name": "knurled_knob",
+              "V": 328,
+              "F": 656,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 8583.928,
+              "size": [
+                14.0,
+                31.67,
+                31.67
+              ]
+            },
+            {
+              "name": "leadscrew",
+              "V": 4060,
+              "F": 4034,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 6006.898,
+              "size": [
+                63.0,
+                12.4,
+                12.4
+              ]
+            },
+            {
+              "name": "sliding_jaw",
+              "V": 297,
+              "F": 590,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22473.005,
+              "size": [
+                24.0,
+                44.0,
+                29.7
+              ]
+            },
+            {
+              "name": "vise_base",
+              "V": 844,
+              "F": 1704,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 115992.617,
+              "size": [
+                120.0,
+                64.0,
+                42.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "vise_base, sliding_jaw",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "clearance",
+              "args": "vise_base, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.2693
+            },
+            {
+              "kind": "clearance",
+              "args": "sliding_jaw, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.3688
+            },
+            {
+              "kind": "clearance",
+              "args": "leadscrew, knurled_knob",
+              "status": "CLEAR",
+              "min_dist": 2.1725
+            },
+            {
+              "kind": "slide_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            }
+          ],
+          "feature_checks": {
+            "four_named_parts": true,
+            "glb_and_3mf": true,
+            "helical_thread": true,
+            "conformal_knurl_or_flutes": true,
+            "slide_clear_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 63,
+          "script_bytes": 3902,
+          "script_text": "units(\"mm\")\n# Functional machinist mini desk vise - 4 named parts, Z-up, front = -Y\n# Axis: leadscrew along X at Y=0, Z=20. Thread outer r=6.2, pitch 3.5.\n# Fixed jaw face X=-34; sliding jaw front X=-9 -> 25 mm open gap.\n# Base rails Y -16..-10 and 10..16, Z 7.5..14. Jaw runners flank them\n# with 0.30 mm Y clearance and jaw body sits 0.30 mm above rail tops.\n\n# ---- vise_base ----\nvise_base = box(120, 64, 8, at=(0, 0, 4))\n  | add(box(26, 36, 42, at=(-47, 0, 21)))          # fixed jaw tower X -60..-34, Z 0..42\n  | add(box(26, 36, 34, at=(47, 0, 17)))           # rear thrust journal X 34..60, Z 0..34\n  | add(box(65, 6, 6.5, at=(2.5, -13, 10.75)))     # guide rail Y -16..-10, Z 7.5..14\n  | add(box(65, 6, 6.5, at=(2.5, 13, 10.75)))      # guide rail Y 10..16, Z 7.5..14\n  | cut(box(64, 16, 1.4, at=(2, 0, 8.0)))          # central channel in flange top\n  | cut(cyl(6.5, 30, axis=x), at=(47, 0, 20))      # journal bore, 0.30 clear of thread r 6.2\n  | cut(cyl(2.8, 10), at=[(-52, 26, 4), (-52, -26, 4), (52, 26, 4), (52, -26, 4)])\n  | cut(cyl(5.0, 4), at=[(-52, 26, 7), (-52, -26, 7), (52, 26, 7), (52, -26, 7)])\n  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 18))   # fixed-face horiz grooves\n  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 26))\n  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 34))\n  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, -12, 26)) # fixed-face vertical grooves\n  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, -6, 26))\n  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 0, 26))\n  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 6, 26))\n  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 12, 26))\n  | mat(\"cast_iron_slate\", color=(0.22, 0.25, 0.29), metallic=0.75, roughness=0.62)\n\n# ---- sliding_jaw ----\nsliding_jaw = box(24, 44, 23.7, at=(3, 0, 26.15))       # X -9..15, Z 14.3..38\n  | add(box(24, 3.7, 6.0, at=(3, -18.15, 11.3)))        # runner Y -20..-16.3, Z 8.3..14.3\n  | add(box(24, 3.7, 6.0, at=(3, 18.15, 11.3)))         # runner Y 16.3..20\n  | cut(cyl(6.6, 28, axis=x), at=(3, 0, 20))            # nut bore, 0.40 clear of thread r 6.2\n  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 20))  # jaw-face horiz grooves\n  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 28))\n  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 34))\n  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, -12, 26)) # jaw-face vertical grooves\n  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, -6, 26))\n  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 0, 26))\n  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 6, 26))\n  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 12, 26))\n  | mat(\"satin_steel\", color=(0.72, 0.74, 0.77), metallic=0.9, roughness=0.32)\n\n# ---- leadscrew ----\nleadscrew = thread(5.0, 6.2, 3.5, 18) | rot(0, 90, 0) | move(8, 0, 20)\n  | mat(\"stainless\", color=(0.88, 0.89, 0.90), metallic=0.95, roughness=0.18)\n\n# ---- knurled_knob ----\n# Built local (axis X, centred at origin), then moved to X centre 79.3.\n# 20 radial flute cutters wrap the circumference; tommy-bar hole along Y.\n_knob_flutes = box(14.6, 2.4, 3.4, at=(0, 15.2, 0)) | radial(20, r=0, axis=x)\nknurled_knob = cyl(16, 14, axis=x)\n  | cut(_knob_flutes)\n  | cut(cyl(2.5, 36, axis=y))                  # transverse tommy-bar hole\n  | cut(cyl(6.8, 3, axis=x), at=(-7, 0, 0))    # rear hub socket, 1.5 deep\n  | move(79.3, 0, 20)\n  | mat(\"anodized_brass\", color=(0.78, 0.58, 0.22), metallic=0.85, roughness=0.35)\n\n# ---- contracts ----\nassert clearance(vise_base, sliding_jaw) >= 0.15, \"base-jaw clearance\"\nassert clearance(vise_base, leadscrew) >= 0.15, \"base-screw clearance\"\nassert clearance(sliding_jaw, leadscrew) >= 0.15, \"jaw-screw clearance\"\nassert clearance(leadscrew, knurled_knob) >= 0.15, \"screw-knob clearance\"\nassert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), \"jaw slides 16 mm toward fixed jaw\"\n",
+          "telemetry": {
+            "wall_seconds": 201.88,
+            "decode_tps": 119.7,
+            "prefill_tps": 1342.8,
+            "api_calls": 16,
+            "vision_calls": 1,
+            "vision_timeouts": 0,
+            "input_tokens": 421805,
+            "cache_read_tokens": 392476,
+            "output_tokens": 12851,
+            "total_tokens": 434656,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/turbo_iq4xs_upgraded_task_6.glb",
+            "threemf": "assets/printable/turbo_iq4xs_upgraded_task_6.3mf",
+            "render": "assets/renders/turbo_iq4xs_upgraded_task_6.png",
+            "blueprint": "assets/blueprints/turbo_iq4xs_upgraded_task_6.svg",
+            "script": "scripts/turbo_iq4xs_upgraded/task_6.sculta"
+          }
         }
       }
     },
@@ -5842,6 +6327,101 @@
             "render": "assets/renders/nemochonk_iq3s_raw_task_7.png",
             "blueprint": "assets/blueprints/nemochonk_iq3s_raw_task_7.svg",
             "script": "scripts/nemochonk_iq3s_raw/task_7.sculta"
+          }
+        },
+        "turbo_iq4xs_upgraded": {
+          "score": 85,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 1,
+          "eval_ms": 47.02,
+          "overall_size_mm": [
+            100.0,
+            140.0,
+            18.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 1366,
+          "faces": 2732,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "lower_case",
+              "V": 753,
+              "F": 1510,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 48703.625,
+              "size": [
+                100.0,
+                71.4,
+                18.0
+              ]
+            },
+            {
+              "name": "upper_lid",
+              "V": 613,
+              "F": 1222,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 19560.27,
+              "size": [
+                100.0,
+                75.8,
+                12.8
+              ]
+            }
+          ],
+          "cylinder_count": 7,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "upper_lid, lower_case",
+              "status": "CLEAR",
+              "min_dist": 0.3981
+            },
+            {
+              "kind": "swing_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.287
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts": true,
+            "glb_and_3mf": true,
+            "hex_and_slots": true,
+            "grounded_pip": true,
+            "swing_clear_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 63,
+          "script_bytes": 3243,
+          "script_text": "units(\"mm\")\n# Print-in-place hinged EDC case, flat 180-deg open print orientation.\n# Hinge axis along X at (Y=0, Z=9). Lower on Y<0, upper on Y>0, both flat on Z=0.\n# Lower: interior floor 3.5, walls 4. O-ring groove width 1.8 depth 1.4 at Z 16.6..18.\n# Upper: hinge relief r 9.5 about axis (120-deg swing), cavity 2.2 wall/roof.\npin_r = 1.8\nbore_r = 2.2\nlo_kn_r = 3.4\nup_kn_r = 3.8\nkn_w = 12.0\ngap = 0.4\nk1 = -24.8\nk2 = -12.4\nk3 = 0.0\nk4 = 12.4\nk5 = 24.8\nlower_case = rect2d(100, 68, r=8) | extrude2d(0, 18) | move(0, -34, 0)\n  | cut(rect2d(92, 58, r=6) | extrude2d(3.5, 18.5) | move(0, -35, 0))\n  | cut((rect2d(95.8, 63.8, r=6.1) | cut2d(rect2d(92.2, 60.2, r=4.3))) | extrude2d(16.6, 18.5) | move(0, -34, 0))\n  | cut(box(16, 3, 4) | move(0, -67.5, 10))\n  | cut(cyl(4.2, 12.8, axis=\"x\") | move(k2, 0, 9))\n  | cut(cyl(4.2, 12.8, axis=\"x\") | move(k4, 0, 9))\n  | cut(box(12, 25, 2.6) | move(-38, -50, 2.2))\n  | cut(box(12, 25, 2.6) | move(-23, -50, 2.2))\n  | cut(box(12, 25, 2.6) | move(-38, -20, 2.2))\n  | cut(box(12, 25, 2.6) | move(-23, -20, 2.2))\n  | cut(box(8, 12, 1.5) | move(20, -32, 2.75))\n  | cut(box(8, 12, 1.5) | move(33, -32, 2.75))\n  | cut(box(8, 12, 1.5) | move(20, -14, 2.75))\n  | cut(box(8, 12, 1.5) | move(33, -14, 2.75))\n  | add(box(36, 24, 11) | move(28, -52, 9))\n  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(15.25, -52, 0))\n  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(23.75, -52, 0))\n  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(32.25, -52, 0))\n  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(40.75, -52, 0))\n  | add(box(1.6, 56, 11) | move(-12, -36, 9))\n  | add(cyl(lo_kn_r, kn_w, axis=\"x\") | move(k1, 0, 9))\n  | add(cyl(lo_kn_r, kn_w, axis=\"x\") | move(k3, 0, 9))\n  | add(cyl(lo_kn_r, kn_w, axis=\"x\") | move(k5, 0, 9))\n  | add(cyl(pin_r, 61.6, axis=\"x\") | move(0, 0, 9))\n  | mat(\"olive_polymer\", color=(0.32, 0.36, 0.22), metallic=0.05, roughness=0.65)\nupper_lid = rect2d(100, 68, r=8) | extrude2d(0, 10) | move(0, 34, 0)\n  | cut(cyl(11.5, 120, axis=\"x\") | move(0, 0, 9))\n  | cut(rect2d(95.6, 63.6, r=6) | extrude2d(-0.5, 7.8) | move(0, 34, 0))\n  | add(box(88, 3, 1.6) | move(0, 16, 10.6))\n  | add(box(88, 3, 1.6) | move(0, 20, 10.6))\n  | add(box(88, 3, 1.6) | move(0, 48, 10.6))\n  | add(box(88, 3, 1.6) | move(0, 56, 10.6))\n  | add(box(3, 48, 1.6) | move(-35, 38, 10.6))\n  | add(box(3, 48, 1.6) | move(35, 38, 10.6))\n  | add(rect2d(30, 18, r=2) | extrude2d(9.6, 11.2) | move(0, 34, 0))\n  | add(box(14, 10, 2.2) | move(0, 67, 8.9))\n  | add(box(14, 4, 1.6) | move(0, 70, 7.4))\n  | add((cyl(up_kn_r, kn_w, axis=\"x\") | cut(cyl(bore_r, 14, axis=\"x\"))) | move(k2, 0, 9))\n  | add((cyl(up_kn_r, kn_w, axis=\"x\") | cut(cyl(bore_r, 14, axis=\"x\"))) | move(k4, 0, 9))\n  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k2, 5.41, 3.59))\n  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k4, 5.41, 3.59))\n  | mat(\"tactical_orange\", color=(0.85, 0.45, 0.12), metallic=0.1, roughness=0.55)\nassert grounded(lower_case, z=0, tol=0.05)\nassert grounded(upper_lid, z=0, tol=0.05)\nassert clearance(upper_lid, lower_case) >= 0.25\n# +120 deg about +X swings the +Y lid up and over the lower case (not through Z<0)\nassert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)\n",
+          "telemetry": {
+            "wall_seconds": 387.31,
+            "decode_tps": 118.2,
+            "prefill_tps": 892.7,
+            "api_calls": 35,
+            "vision_calls": 0,
+            "vision_timeouts": 0,
+            "input_tokens": 1561550,
+            "cache_read_tokens": 1526019,
+            "output_tokens": 36905,
+            "total_tokens": 1598455,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/turbo_iq4xs_upgraded_task_7.glb",
+            "threemf": "assets/printable/turbo_iq4xs_upgraded_task_7.3mf",
+            "render": "assets/renders/turbo_iq4xs_upgraded_task_7.png",
+            "blueprint": "assets/blueprints/turbo_iq4xs_upgraded_task_7.svg",
+            "script": "scripts/turbo_iq4xs_upgraded/task_7.sculta"
           }
         }
       }
@@ -9251,7 +9831,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 38.06,
+          "eval_ms": 41.67,
           "overall_size_mm": [
             122.0,
             94.0,
@@ -16781,7 +17361,7 @@
           "eval_rc": 0,
           "all_wt": true,
           "lint_warnings": 0,
-          "eval_ms": 18.4,
+          "eval_ms": 18.12,
           "overall_size_mm": [
             82.5,
             29.7,
@@ -17583,23 +18163,28 @@
     },
     "turbo_iq4xs_upgraded": {
       "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3) \u00b7 Upgraded sculta-3d",
-      "completed_tasks": 4,
+      "completed_tasks": 9,
       "completed_ids": [
         1,
         2,
+        3,
+        4,
+        5,
+        6,
+        7,
         8,
         9
       ],
-      "all_avg": 94.5,
-      "tier1_avg": 97.5,
-      "tier2_avg": 100.0,
+      "all_avg": 94.78,
+      "tier1_avg": 96.25,
+      "tier2_avg": 96.25,
       "tier3_avg": 83.0,
-      "strict_eval_pass": 4,
-      "full_export_pass": 4,
+      "strict_eval_pass": 9,
+      "full_export_pass": 9,
       "zero_timeouts": true,
       "vision_timeouts": 0,
-      "total_wall_s": 1014.5,
-      "avg_decode_tps": 158.9,
+      "total_wall_s": 2204.4,
+      "avg_decode_tps": 139.6,
       "max_decode_tps": 162.3,
       "t8_score": 100,
       "t9_score": 83,
