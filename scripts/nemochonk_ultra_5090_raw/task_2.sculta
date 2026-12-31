@@ -1,0 +1,22 @@
+units("mm")
+
+# Rounded outer shell profile: 100 x 68 mm, 6 mm vertical corner radius.
+_outer = rect2d(100, 68) | fillet2d(6, segs=12) | extrude2d(0, 28)
+
+# Uniform 2.5 mm perimeter wall and floor; inner corner radius is 6 - 2.5.
+_cavity = rect2d(95, 63) | fillet2d(3.5, segs=12) | extrude2d(2.5, 30)
+
+# Four PCB standoffs, embedded 0.1 mm into the floor for a robust union.
+# Their visible height is 6 mm: Z = 2.5..8.5 mm. z0=0 makes each
+# primitive's base the origin before its placement translation.
+_standoffs = cyl(3, 6.1, segs=48, z0=0)
+_pilots = cyl(1.25, 4.7, segs=32, z0=0)
+
+enclosure = _outer
+  | cut(_cavity)
+  | add(_standoffs, at=[(40, 24, 2.4), (40, -24, 2.4), (-40, 24, 2.4), (-40, -24, 2.4)])
+  # Blind pilot bottoms are at Z = 4.0 mm; tools extend 0.2 mm above the tops.
+  | cut(_pilots, at=[(40, 24, 4.0), (40, -24, 4.0), (-40, 24, 4.0), (-40, -24, 4.0)])
+  # USB-C opening through the -Y wall, centered at X = 0, Z = 13.5 mm.
+  | cut(box(9.2, 8, 3.4), at=(0, -32.75, 13.5))
+  | mat("charcoal_polymer", color=(0.12, 0.14, 0.16), metallic=0, roughness=0.85)

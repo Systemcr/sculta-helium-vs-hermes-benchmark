@@ -1,0 +1,155 @@
+units("mm")
+
+# White custom hot rod, 80 mm long. Front is -Y; left side is -X.
+# Main lower body: contoured side profile with open wheel arches.
+body_shell = extrude2d(fillet2d([
+  (-40, 4, 1.2), (40, 4, 1.2), (40, 13, 2.0),
+  (38, 17, 2.0), (20, 18, 1.0), (-12, 18, 1.0),
+  (-16, 16.5, 2.0), (-37, 16, 2.0), (-40, 13, 2.0)
+], segs=5), -15, 15, plane="yz")
+  | cut(cyl(8.1, 34) | rot(0, 90, 0), at=(0, -24, 8))
+  | cut(cyl(8.1, 34) | rot(0, 90, 0), at=(0, 24, 8))
+  | mat("body_white", color=(0.92, 0.94, 0.96), metallic=0.15, roughness=0.22)
+  | intent("seated") | group("hotrod/body")
+
+# Dark chassis bridges the lower body and wheel assemblies.
+chassis = box(24, 64, 2) | move(0, 0, 3)
+  | mat("chassis_dark", color=(0.025, 0.03, 0.035), metallic=0.25, roughness=0.5)
+  | intent("seated") | group("hotrod/chassis")
+
+# Cabin frame with a through-opening for each side window.
+cabin_frame = extrude2d(fillet2d([
+  (-12, 18, 0.8), (20, 18, 0.8), (10, 25, 1.2), (-4, 25, 1.2)
+], segs=5), -13, 13, plane="yz")
+  | cut(extrude2d([(-9, 19), (16, 19), (7, 23.8), (-3, 23.8)], -15, 15, plane="yz"))
+  | mat("cabin_white", color=(0.92, 0.94, 0.96), metallic=0.15, roughness=0.22)
+  | intent("seated") | group("hotrod/cabin")
+
+# Green tinted side glass, fitted into the cabin openings.
+glass_profile = [(-9, 19), (16, 19), (7, 23.8), (-3, 23.8)]
+glass_right = extrude2d(glass_profile, 12.7, 13.0, plane="yz")
+  | mat("glass_green_right", color=(0.25, 0.65, 0.42, 0.72), metallic=0.1,
+        roughness=0.08, alpha=0.72, transmission=0.35, double_sided=true)
+  | intent("seated") | group("hotrod/glass")
+glass_left = extrude2d(glass_profile, -13.0, -12.7, plane="yz")
+  | mat("glass_green_left", color=(0.25, 0.65, 0.42, 0.72), metallic=0.1,
+        roughness=0.08, alpha=0.72, transmission=0.35, double_sided=true)
+  | intent("seated") | group("hotrod/glass")
+
+# Sloped front and rear glass panes sit on the cabin's sloped faces.
+windshield = extrude2d([
+  (-11.5, 18.4375), (-4.5, 24.5625),
+  (-4.6646, 24.7507), (-11.6646, 18.6257)
+], -11, 11, plane="yz")
+  | mat("windshield_green", color=(0.25, 0.65, 0.42, 0.72), metallic=0.1,
+        roughness=0.08, alpha=0.72, transmission=0.35, double_sided=true)
+  | intent("seated") | group("hotrod/glass")
+rear_glass = extrude2d([
+  (19, 18.7), (19.1434, 18.9048), (11.1434, 24.5048), (11, 24.3)
+], -11, 11, plane="yz")
+  | mat("rear_glass_green", color=(0.25, 0.65, 0.42, 0.72), metallic=0.1,
+        roughness=0.08, alpha=0.72, transmission=0.35, double_sided=true)
+  | intent("seated") | group("hotrod/glass")
+
+# Four rubber tires and four chrome multi-spoke rims.
+def _tire(x, y) = cyl(8, 5) | cut(cyl(4.8, 6)) | rot(0, 90, 0) | move(x, y, 8) | mat("tire_rubber", color=(0.012, 0.014, 0.016), metallic=0, roughness=0.72) | intent("seated") | group("hotrod/wheels");
+def _rim(x, y, side) = cyl(4.8, 5.0) | rot(0, 90, 0) | cut([(cyl(0.9, 6) | rot(0, 90, 0) | move(0, 2.9*cos(2*pi*i/8), 2.9*sin(2*pi*i/8))) for i in range(8)]) | cut(cyl(4.6, 1.2) | rot(0, 90, 0) | move(-side*2.1, 0, 0)) | move(x, y, 8) | mat("rim_chrome", color=(0.88, 0.9, 0.94), metallic=1, roughness=0.08) | intent("seated") | group("hotrod/wheels");
+def _drum(x, y, side) = cyl(4.6, 1.0) | rot(0, 90, 0) | move(x-side*2.0, y, 8) | mat("brake_drum_dark", color=(0.025, 0.028, 0.032), metallic=0.35, roughness=0.45) | intent("seated") | group("hotrod/wheels");
+
+tire_fl = _tire(-14.5, -24)
+tire_fr = _tire(14.5, -24)
+tire_rl = _tire(-14.5, 24)
+tire_rr = _tire(14.5, 24)
+rim_fl = _rim(-14.5, -24, -1)
+rim_fr = _rim(14.5, -24, 1)
+rim_rl = _rim(-14.5, 24, -1)
+rim_rr = _rim(14.5, 24, 1)
+drum_fl = _drum(-14.5, -24, -1)
+drum_fr = _drum(14.5, -24, 1)
+drum_rl = _drum(-14.5, 24, -1)
+drum_rr = _drum(14.5, 24, 1)
+
+# Exposed chrome engine and black rectangular air scoop.
+engine_chrome = box(14, 12, 5) | move(0, -24, 19)
+  | add([(cyl(1.1, 4) | move(x, y, 23.5)) for x in (-4, 4) for y in (-28, -20)])
+  | add([(box(3, 10, 2) | move(x, -24, 22.5)) for x in (-4, 4)])
+  | add([(box(0.45, 0.5, 4) | move(x, -30.1, 19)) for x in (-5, -3, -1, 1, 3, 5)])
+  | mat("engine_chrome", color=(0.88, 0.9, 0.94), metallic=1, roughness=0.08)
+  | intent("seated") | group("hotrod/engine")
+air_scoop = box(11, 7, 3) | move(0, -24, 27)
+  | mat("scoop_black", color=(0.015, 0.018, 0.02), metallic=0.25, roughness=0.35)
+  | intent("seated") | group("hotrod/engine")
+scoop_lip = box(11.4, 0.8, 0.8) | move(0, -27.9, 27.5)
+  | add([(box(0.5, 0.4, 2.2) | move(x, -27.7, 27.0)) for x in (-3, 0, 3)])
+  | mat("scoop_lip_chrome", color=(0.88, 0.9, 0.94), metallic=1, roughness=0.08)
+  | intent("seated") | group("hotrod/engine")
+
+# Bumpers and dark front grille.
+bumper_front = box(30, 2, 2) | move(0, -41, 8)
+  | add([(box(1.5, 1, 4) | move(x, -41.5, 8)) for x in (-10, 10)])
+  | mat("bumper_chrome_front", color=(0.85, 0.88, 0.92), metallic=1, roughness=0.1)
+  | intent("seated") | group("hotrod/exterior")
+bumper_rear = box(30, 2, 2) | move(0, 41, 8)
+  | add([(box(1.5, 1, 4) | move(x, 41.5, 8)) for x in (-10, 10)])
+  | mat("bumper_chrome_rear", color=(0.85, 0.88, 0.92), metallic=1, roughness=0.1)
+  | intent("seated") | group("hotrod/exterior")
+front_grille = box(20, 0.4, 4) | move(0, -40.2, 11)
+  | mat("grille_dark", color=(0.03, 0.035, 0.04), metallic=0.4, roughness=0.3)
+  | intent("seated") | group("hotrod/exterior")
+
+# Small pale headlamps and red rear lamps.
+headlight_left = cyl(1.5, 0.8) | rot(90, 0, 0) | move(-12, -40.4, 11.5) | mat("headlamp_pale", color=(0.95, 0.95, 0.75), metallic=0.3, roughness=0.1, emissive=(0.6, 0.6, 0.35)) | intent("seated") | group("hotrod/exterior");
+headlight_right = cyl(1.5, 0.8) | rot(90, 0, 0) | move(12, -40.4, 11.5) | mat("headlamp_pale_right", color=(0.95, 0.95, 0.75), metallic=0.3, roughness=0.1, emissive=(0.6, 0.6, 0.35)) | intent("seated") | group("hotrod/exterior");
+taillight_left = cyl(1.5, 0.8) | rot(90, 0, 0) | move(-12, 40.4, 11.5) | mat("taillamp_red_left", color=(0.8, 0.02, 0.01), metallic=0.2, roughness=0.15, emissive=(0.5, 0, 0)) | intent("seated") | group("hotrod/exterior");
+taillight_right = cyl(1.5, 0.8) | rot(90, 0, 0) | move(12, 40.4, 11.5) | mat("taillamp_red_right", color=(0.8, 0.02, 0.01), metallic=0.2, roughness=0.15, emissive=(0.5, 0, 0)) | intent("seated") | group("hotrod/exterior");
+
+# Compact side mirrors mounted at the beltline.
+def _mirror(side) = box(0.6, 0.6, 2.5) | move(side*15, -8, 19.25) | add(box(2.5, 3, 1.5) | move(side*16.5, -8, 20.5)) | mat("mirror_white", color=(0.85, 0.88, 0.9), metallic=0.4, roughness=0.2) | intent("seated") | group("hotrod/exterior");
+mirror_left = _mirror(-1)
+mirror_right = _mirror(1)
+
+# Side-exit exhaust: four chrome tips over dark heat shields.
+def _exhaust(side) = box(0.4, 12, 0.4) | move(side*15.4, -2, 7) | add([(cyl(0.8, 2.4) | rot(0, 90, 0) | move(side*16.4, y, 7)) for y in (-6, -3, 0, 3)]) | mat("exhaust_chrome", color=(0.88, 0.9, 0.94), metallic=1, roughness=0.08) | intent("seated") | group("hotrod/exhaust");
+def _shield(side) = box(0.2, 12, 2.4) | move(side*15.1, -2, 7) | mat("exhaust_shield_dark", color=(0.025, 0.028, 0.032), metallic=0.2, roughness=0.5) | intent("seated") | group("hotrod/exhaust");
+exhaust_left = _exhaust(-1)
+exhaust_right = _exhaust(1)
+exhaust_shield_left = _shield(-1)
+exhaust_shield_right = _shield(1)
+
+# Dark upper wheel-arch lips make the curved wheel wells legible.
+def _arch_profile(y) = [(y+8.7*cos(pi*i/16), 8+8.7*sin(pi*i/16)) for i in range(17)] + [(y+8.1*cos(pi*(16-i)/16), 8+8.1*sin(pi*(16-i)/16)) for i in range(17)];
+arch_fl = extrude2d(_arch_profile(-24), -15.3, -15.0, plane="yz") | mat("arch_dark_fl", color=(0.025, 0.028, 0.032), metallic=0.2, roughness=0.5) | intent("seated") | group("hotrod/wheels");
+arch_fr = extrude2d(_arch_profile(-24), 15.0, 15.3, plane="yz") | mat("arch_dark_fr", color=(0.025, 0.028, 0.032), metallic=0.2, roughness=0.5) | intent("seated") | group("hotrod/wheels");
+arch_rl = extrude2d(_arch_profile(24), -15.3, -15.0, plane="yz") | mat("arch_dark_rl", color=(0.025, 0.028, 0.032), metallic=0.2, roughness=0.5) | intent("seated") | group("hotrod/wheels");
+arch_rr = extrude2d(_arch_profile(24), 15.0, 15.3, plane="yz") | mat("arch_dark_rr", color=(0.025, 0.028, 0.032), metallic=0.2, roughness=0.5) | intent("seated") | group("hotrod/wheels");
+
+# Layered flame graphics on both door sides.
+_door_flame = [(-14, 11.5), (14, 11.5), (14, 15.5), (11, 15.5),
+               (9, 12.5), (6, 16.5), (3, 13.5), (0, 17.5),
+               (-3, 14.5), (-6, 16.5), (-9, 13.5), (-12, 15.5), (-14, 14.5)]
+_door_flame_inner = [(-11, 12.5), (11, 12.5), (11, 14.5), (8.5, 14.5),
+                     (6, 13.5), (4, 15.5), (1, 14.5), (-2, 16),
+                     (-5, 14.5), (-8, 15.5), (-11, 14.5)]
+flame_orange_right = extrude2d(_door_flame, 15.0, 15.2, plane="yz")
+  | mat("flame_orange_right", color=(1, 0.22, 0.02), metallic=0.05, roughness=0.3)
+  | intent("seated") | group("hotrod/graphics")
+flame_yellow_right = extrude2d(_door_flame_inner, 15.2, 15.4, plane="yz")
+  | mat("flame_yellow_right", color=(1, 0.75, 0.03), metallic=0.05, roughness=0.3)
+  | intent("seated") | group("hotrod/graphics")
+flame_orange_left = extrude2d(_door_flame, -15.2, -15.0, plane="yz")
+  | mat("flame_orange_left", color=(1, 0.22, 0.02), metallic=0.05, roughness=0.3)
+  | intent("seated") | group("hotrod/graphics")
+flame_yellow_left = extrude2d(_door_flame_inner, -15.4, -15.2, plane="yz")
+  | mat("flame_yellow_left", color=(1, 0.75, 0.03), metallic=0.05, roughness=0.3)
+  | intent("seated") | group("hotrod/graphics")
+
+# Rear-quarter flames with green edging and yellow inner tongues.
+_rear_flame_green = [(32, 12.5), (37, 12.5), (37, 17), (35.5, 14.5), (34, 13), (32, 17)]
+_rear_flame_orange = [(32.5, 13), (36.5, 13), (36.5, 16.5), (35, 14.5), (34, 13.8), (32.5, 16.5)]
+_rear_flame_yellow = [(33.5, 14), (36, 14), (36, 15.8), (35, 14.8), (34.2, 14.4), (33.5, 15.8)]
+flame_green_rear_right = extrude2d(_rear_flame_green, 15.0, 15.2, plane="yz") | mat("flame_green_rear_right", color=(0.05, 0.45, 0.18), metallic=0.1, roughness=0.3) | intent("seated") | group("hotrod/graphics");
+flame_orange_rear_right = extrude2d(_rear_flame_orange, 15.2, 15.4, plane="yz") | mat("flame_orange_rear_right", color=(1, 0.22, 0.02), metallic=0.05, roughness=0.3) | intent("seated") | group("hotrod/graphics");
+flame_yellow_rear_right = extrude2d(_rear_flame_yellow, 15.4, 15.6, plane="yz") | mat("flame_yellow_rear_right", color=(1, 0.75, 0.03), metallic=0.05, roughness=0.3) | intent("seated") | group("hotrod/graphics");
+flame_green_rear_left = extrude2d(_rear_flame_green, -15.2, -15.0, plane="yz") | mat("flame_green_rear_left", color=(0.05, 0.45, 0.18), metallic=0.1, roughness=0.3) | intent("seated") | group("hotrod/graphics");
+flame_orange_rear_left = extrude2d(_rear_flame_orange, -15.4, -15.2, plane="yz") | mat("flame_orange_rear_left", color=(1, 0.22, 0.02), metallic=0.05, roughness=0.3) | intent("seated") | group("hotrod/graphics");
+flame_yellow_rear_left = extrude2d(_rear_flame_yellow, -15.6, -15.4, plane="yz") | mat("flame_yellow_rear_left", color=(1, 0.75, 0.03), metallic=0.05, roughness=0.3) | intent("seated") | group("hotrod/graphics");

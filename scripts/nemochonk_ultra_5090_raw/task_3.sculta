@@ -1,0 +1,20 @@
+units("mm")
+
+# Horizontal and vertical arms, with their outer faces on the requested datums.
+base = box(60, 36, 8, z0=0) | move(30, 0, 0)
+upright = box(8, 36, 60, z0=0) | move(4, 0, 0)
+
+# A 7 mm thick triangular gusset, slightly embedded into both arms for blending.
+gusset = extrude2d([(6, 6), (32, 6), (6, 32)], -3.5, 3.5, plane="xz")
+bounds = box(60, 36, 60, z0=0) | move(30, 0, 0)
+
+arms = base | smooth_add(upright, 3.0)
+bracket = arms | smooth_add(gusset, 3.0) | intersect(bounds)
+
+# Vertical mounting holes and the horizontal pivot bore.
+bolt_a = cyl(4, 12, at=(42, 10, 4))
+bolt_b = cyl(4, 12, at=(42, -10, 4))
+pivot = cyl(6, 16, axis=x, at=(4, 0, 44))
+bracket = bracket | cut(bolt_a) | cut(bolt_b) | cut(pivot)
+
+bracket = bracket | mat("anodized_aluminum", color=(0.28, 0.42, 0.55), metallic=0.9, roughness=0.25)

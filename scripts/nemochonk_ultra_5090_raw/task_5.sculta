@@ -1,0 +1,67 @@
+units("mm")
+
+# Reusable D-shaped solid and counterbored-hole cutter.
+def dshape(r, flat_depth, h) = circle2d(r) | cut2d(rect2d(2*r, 2*r, at=(2*r-flat_depth, 0))) | extrude2d(0, h)
+def cbore_cutter(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total-depth_head))
+
+# Four radial mounting ears, each overlapping the cylindrical housing.
+_ear_45 = rect2d(18, 10, at=(41, 0)) | extrude2d(0, 3) | rot(0, 0, 45)
+_ear_135 = rect2d(18, 10, at=(41, 0)) | extrude2d(0, 3) | rot(0, 0, 135)
+_ear_225 = rect2d(18, 10, at=(41, 0)) | extrude2d(0, 3) | rot(0, 0, 225)
+_ear_315 = rect2d(18, 10, at=(41, 0)) | extrude2d(0, 3) | rot(0, 0, 315)
+_bolt_45 = cbore_cutter(1.5, 3.0, 1.5, 3.0) | move(30.4056, 30.4056, 0)
+_bolt_135 = cbore_cutter(1.5, 3.0, 1.5, 3.0) | move(-30.4056, 30.4056, 0)
+_bolt_225 = cbore_cutter(1.5, 3.0, 1.5, 3.0) | move(-30.4056, -30.4056, 0)
+_bolt_315 = cbore_cutter(1.5, 3.0, 1.5, 3.0) | move(30.4056, -30.4056, 0)
+
+# Open-top stator: 3 mm floor, 36-tooth internal gear chamber, and top rim.
+# The ring cutter is phased 5 degrees and scaled 1.02 radially for backlash.
+_ring_teeth = gear(36, m=1.5, h=10, z0=3) | rot(0, 0, 5) | scale(1.02, 1.02, 1)
+ring_housing = cyl(36, 14, z0=0)
+  | add(_ear_45) | add(_ear_135) | add(_ear_225) | add(_ear_315)
+  | cut(_bolt_45) | cut(_bolt_135) | cut(_bolt_225) | cut(_bolt_315)
+  | cut(cyl(7, 5, z0=-1))
+  | cut(_ring_teeth)
+  | cut(cyl(30, 2, z0=13))
+  | mat("dark anodized aluminum", color=(0.08, 0.10, 0.12), metallic=0.75, roughness=0.32)
+
+# Twelve-tooth sun with a 6 mm D-bore (flat at +X).
+_sun_d_bore = dshape(3, 1.0, 11) | move(0, 0, 2.5)
+sun_gear = gear(12, m=1.5, h=9, z0=3.5)
+  | cut(_sun_d_bore)
+  | mat("polished brass", color=(0.85, 0.62, 0.18), metallic=0.9, roughness=0.18)
+
+# Planets are phased half a tooth pitch and rotated with their radial positions.
+planet_1 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5)
+  | rot(0, 0, 15) | move(18, 0, 0)
+  | mat("satin hardened steel", color=(0.55, 0.60, 0.65), metallic=0.85, roughness=0.28)
+planet_2 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5)
+  | rot(0, 0, 15) | move(18, 0, 0) | rot(0, 0, 120)
+  | mat("satin hardened steel", color=(0.55, 0.60, 0.65), metallic=0.85, roughness=0.28)
+planet_3 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5)
+  | rot(0, 0, 15) | move(18, 0, 0) | rot(0, 0, 240)
+  | mat("satin hardened steel", color=(0.55, 0.60, 0.65), metallic=0.85, roughness=0.28)
+
+# One-piece carrier: hub, three arms, three axle pins, and D-shaft output boss.
+_arm_0 = rect2d(20, 5, at=(9, 0)) | extrude2d(13, 17)
+_arm_120 = rect2d(20, 5, at=(9, 0)) | extrude2d(13, 17) | rot(0, 0, 120)
+_arm_240 = rect2d(20, 5, at=(9, 0)) | extrude2d(13, 17) | rot(0, 0, 240)
+_pin_0 = cyl(2.25, 9.6, z0=3.5) | move(18, 0, 0)
+_pin_120 = cyl(2.25, 9.6, z0=3.5) | move(-9, 15.5884573, 0)
+_pin_240 = cyl(2.25, 9.6, z0=3.5) | move(-9, -15.5884573, 0)
+_output_d_shaft = dshape(5, 1.5, 9.1) | move(0, 0, 16.9)
+planet_carrier = cyl(7, 4, z0=13)
+  | add(_arm_0) | add(_arm_120) | add(_arm_240)
+  | add(_pin_0) | add(_pin_120) | add(_pin_240)
+  | add(_output_d_shaft)
+  | mat("brushed titanium", color=(0.65, 0.70, 0.74), metallic=0.8, roughness=0.38)
+
+# Mandatory assembly and kinematic clearance contracts.
+assert clearance(sun_gear, planet_1) >= 0.02, "sun/planet_1 mesh clearance"
+assert clearance(sun_gear, planet_2) >= 0.02, "sun/planet_2 mesh clearance"
+assert clearance(sun_gear, planet_3) >= 0.02, "sun/planet_3 mesh clearance"
+assert clearance(ring_housing, planet_1) >= 0.02, "ring/planet_1 mesh clearance"
+assert clearance(ring_housing, planet_2) >= 0.02, "ring/planet_2 mesh clearance"
+assert clearance(ring_housing, planet_3) >= 0.02, "ring/planet_3 mesh clearance"
+assert clearance(planet_carrier, ring_housing) >= 0.2, "carrier/housing clearance"
+assert clearance(planet_carrier, planet_1) >= 0.15, "carrier/planet_1 pin clearance"

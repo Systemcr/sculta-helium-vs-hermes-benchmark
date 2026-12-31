@@ -1,0 +1,137 @@
+units("mm")
+
+# Studio condenser microphone and elastic shock-mount rig.
+# Z is the microphone axis; the chassis is 115 mm tall and 48 mm maximum diameter.
+
+_mic_profile = [
+  (0,30), (19,30), (23,32), (24,36), (24,52), (23,58),
+  (23,82), (24,86), (24,88), (22,88), (22,96), (24,96),
+  (24,128), (22,136), (18,142), (18,145), (0,145)
+]
+_switch_cutters = [
+  cyl(4.5,12,segs=24) | rot(-90,0,0) | move(-7,-24,62),
+  cyl(4.5,12,segs=24) | rot(-90,0,0) | move(7,-24,62)
+]
+mic_body = revolve(_mic_profile,segs=64) | cut(_switch_cutters[0]) | cut(_switch_cutters[1]) \
+  | mat("midnight_enamel",color=(0.035,0.045,0.065),metallic=0.25,roughness=0.32) \
+  | group("mic/chassis")
+
+status_ring = pipe(25,23,4,z0=90) \
+  | mat("cyan_acrylic",color=(0.05,0.75,1.0,0.72),metallic=0,roughness=0.16,alpha=0.72,transmission=0.72,emissive=(0.02,0.55,0.9)) \
+  | group("mic/chassis")
+
+# The post and two diaphragm plates form one connected brass capsule.
+_capsule_post = cyl(3,20,segs=24,z0=146)
+_capsule_lower = cyl(12,2,segs=48,z0=164)
+_capsule_upper = cyl(12,2,segs=48,z0=174)
+_capsule_core = cyl(5,12,segs=32,z0=164)
+internal_capsule = union([_capsule_post,_capsule_lower,_capsule_upper,_capsule_core]) \
+  | mat("polished_brass",color=(0.83,0.55,0.16),metallic=0.9,roughness=0.2) \
+  | group("mic/head")
+
+# Open cylindrical headbasket with radial vertical ribs and a domed upper crown.
+_grille_hoops = [
+  torus(25,1.4) | move(0,0,148),
+  torus(25,1.2) | move(0,0,163),
+  torus(25,1.2) | move(0,0,177),
+  torus(12,1.2) | move(0,0,183)
+]
+_grille_ribs = [
+  tube([(25*cos(i*30*pi/180),25*sin(i*30*pi/180),148),
+        (25*cos(i*30*pi/180),25*sin(i*30*pi/180),177)],r=1.2)
+  for i in range(12)
+]
+_grille_dome_ribs = [
+  tube(bezier([(25*cos(i*30*pi/180),25*sin(i*30*pi/180),177),
+               (24*cos(i*30*pi/180),24*sin(i*30*pi/180),180),
+               (16*cos(i*30*pi/180),16*sin(i*30*pi/180),182),
+               (12*cos(i*30*pi/180),12*sin(i*30*pi/180),183)],segs=12),r=1.2)
+  for i in range(12)
+]
+headbasket_grille = union(_grille_hoops + _grille_ribs + _grille_dome_ribs) \
+  | mat("satin_nickel",color=(0.55,0.62,0.68),metallic=0.85,roughness=0.28) \
+  | group("mic/head")
+
+# Recessed XLR barrel with an internal floor and three connected gold contact pins.
+_xlr_barrel = pipe(13,10,9.8,z0=20)
+_xlr_floor = cyl(10.2,1,segs=48,z0=26)
+xlr_connector = union([_xlr_barrel,_xlr_floor]) \
+  | mat("xlr_black",color=(0.025,0.025,0.03),metallic=0.35,roughness=0.4) \
+  | group("mic/tail")
+_xlr_pin_positions = [(5*cos(a),5*sin(a)) for a in [90*pi/180,210*pi/180,330*pi/180]]
+_xlr_pins = [cyl(1.2,6,segs=16,at=(p[0],p[1],24.2)) for p in _xlr_pin_positions]
+_xlr_contact_disk = cyl(8,1,segs=48,z0=27.2)
+xlr_contact_pins = union(_xlr_pins + [_xlr_contact_disk]) \
+  | mat("gold_contacts",color=(1.0,0.72,0.2),metallic=0.95,roughness=0.16) \
+  | group("mic/tail")
+
+# Clamp collar with 24 radial grip ribs, all fused into one manifold part.
+_grip_ribs = [
+  cyl(1.2,16,segs=8,at=(28.2*cos(i*15*pi/180),28.2*sin(i*15*pi/180),68))
+  for i in range(24)
+]
+clamp_sleeve = union([pipe(29,24,20,z0=58)] + _grip_ribs) \
+  | mat("elastomer",color=(0.08,0.09,0.1),metallic=0,roughness=0.75) \
+  | group("mount/core")
+
+# Two outer suspension rings joined by side bridges, so the frame is one part.
+_suspension_rings = [
+  torus(46,2.2) | move(0,0,58),
+  torus(46,2.2) | move(0,0,78)
+]
+_suspension_bridges = [
+  cyl(2.2,20,segs=16,at=(46,0,68)),
+  cyl(2.2,20,segs=16,at=(-46,0,68))
+]
+suspension_frame = union(_suspension_rings + _suspension_bridges) \
+  | mat("yoke_steel",color=(0.22,0.25,0.29),metallic=0.75,roughness=0.35) \
+  | group("mount/suspension")
+
+# A continuous elastomer hub and six 3D Bezier cords make one connected zig-zag band set.
+_elastic_hub = torus(32,1.1) | move(0,0,68)
+_elastic_specs = [(30*pi/180,-10),(90*pi/180,10),(150*pi/180,-10),
+                  (210*pi/180,10),(270*pi/180,-10),(330*pi/180,10)]
+_elastic_paths = [
+  bezier([(32*cos(a),32*sin(a),68),
+          (35*cos(a+0.18),35*sin(a+0.18),68+dz*0.35),
+          (40*cos(a-0.12),40*sin(a-0.12),68+dz*0.8),
+          (42.5*cos(a),42.5*sin(a),68+dz)],segs=16)
+  for (a,dz) in _elastic_specs
+]
+elastic_cords = union([_elastic_hub] + [tube(p,r=0.9) for p in _elastic_paths]) \
+  | mat("suspension_elastomer",color=(0.12,0.13,0.15),metallic=0,roughness=0.82) \
+  | group("mount/suspension")
+
+# Contoured open U-yoke, extruded through its thickness.
+_yoke_outer = rect2d(120,120,at=(0,60)) | fillet2d(12,segs=6)
+_yoke_inner = rect2d(100,132,at=(0,78)) | fillet2d(10,segs=6)
+swivel_yoke = extrude2d(_yoke_outer | cut2d(_yoke_inner),-7,7,plane="xz") \
+  | mat("yoke_steel",color=(0.22,0.25,0.29),metallic=0.75,roughness=0.35) \
+  | group("mount/yoke")
+
+# Side locking thumbwheels with integral shafts and a small yoke clearance.
+_lock_right_shaft = cyl(3,4,segs=24) | rot(0,90,0) | move(62.2,0,68)
+_lock_right_wheel = cyl(9,5,segs=32) | rot(0,90,0) | move(66.5,0,68)
+lock_knob_right = union([_lock_right_shaft,_lock_right_wheel]) \
+  | mat("knob_black",color=(0.04,0.04,0.05),metallic=0.2,roughness=0.5) \
+  | group("mount/yoke")
+_lock_left_shaft = cyl(3,4,segs=24) | rot(0,-90,0) | move(-62.2,0,68)
+_lock_left_wheel = cyl(9,5,segs=32) | rot(0,-90,0) | move(-66.5,0,68)
+lock_knob_left = union([_lock_left_shaft,_lock_left_wheel]) \
+  | mat("knob_black",color=(0.04,0.04,0.05),metallic=0.2,roughness=0.5) \
+  | group("mount/yoke")
+
+# Bottom stand-mount adapter with raised thread rings.
+_stand_base = cyl(14,4,segs=48,z0=-24)
+_stand_stem = cyl(8,20.2,segs=48,z0=-20.2)
+_stand_threads = [torus(8,0.8) | move(0,0,z) for z in [-18,-15,-12]]
+stand_adapter = union([_stand_base,_stand_stem] + _stand_threads) \
+  | mat("adapter_steel",color=(0.16,0.18,0.21),metallic=0.8,roughness=0.32) \
+  | group("mount/stand")
+
+# Declarative fit contracts: all separate parts retain positive clearance.
+assert clearance(mic_body,clamp_sleeve), "mic body / clamp sleeve clearance"
+assert clearance(mic_body,status_ring), "mic body / LED halo clearance"
+assert clearance(mic_body,internal_capsule), "mic body / capsule clearance"
+assert clearance(clamp_sleeve,elastic_cords), "clamp / suspension elastomer clearance"
+assert clearance(suspension_frame,swivel_yoke), "suspension frame / U-yoke clearance"

@@ -1,0 +1,25 @@
+units("mm")
+
+# Housing: overlapping pedestal and mounting flange form one watertight solid.
+_pedestal = box(60, 40, 44, z0=0)
+_flange = box(84, 40, 8, z0=0)
+_mounting_holes = cyl(3, 12, z0=-2, at=[(-36, 0, 0), (36, 0, 0)])
+_bearing_bore = cyl(11, 46, axis=y, at=(0, 0, 24))
+
+housing = _pedestal
+  | add(_flange)
+  | cut(_mounting_holes)
+  | cut(_bearing_bore)
+  | mat("dark_anodized_aluminum", color=(0.16, 0.20, 0.24), metallic=0.85, roughness=0.35)
+
+# Shaft: the journal is coaxial with the bore; the collar overlaps the journal.
+_journal = cyl(10, 64, axis=y, at=(0, 0, 24))
+_collar = cyl(14, 8, axis=y, at=(0, 25, 24))
+
+shaft = _journal
+  | add(_collar)
+  | mat("polished_brass", color=(0.83, 0.62, 0.22), metallic=0.95, roughness=0.18)
+
+# Spatial contracts: positive clearance also proves the solids do not intersect.
+assert clearance(housing, shaft) > 0.0, "housing and shaft must not intersect"
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be at least 0.9 mm"

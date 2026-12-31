@@ -1,0 +1,64 @@
+units("mm")
+
+# Flat-open, print-in-place rugged EDC case.  The two 100 x 68 mm
+# bodies are centred 38 mm either side of the hinge; their hinge-side
+# edges are at Y=-4 and Y=+4 to leave room for the interleaved barrels.
+def _knuckle(x) = cyl(3.6, 16, segs=64, axis="x", at=(x, 0, 9))
+def _sleeve(x) = cyl(3.6, 16, segs=64, axis="x", at=(x, 0, 9)) | cut(cyl(2.25, 18, segs=64, axis="x", at=(x, 0, 9)))
+
+_lower_body = rect2d(100, 68, at=(0, -38), r=8, segs=8) | extrude2d(0, 18)
+_oring_groove = rect2d(91, 59, at=(0, -38), r=3.5, segs=8) | cut2d(rect2d(87.4, 55.4, at=(0, -38), r=1.7, segs=8)) | extrude2d(16.6, 18.2)
+_catch_recess = box(18, 4, 4, at=(0, -71, 14))
+# Hinge-side top relief clears the upper body's 110-120 degree sweep.
+_swing_relief = box(102, 3.25, 5.2, at=(0, -5.125, 15.6))
+_sd_slot = rect2d(2.6, 25, r=1.2, segs=6) | extrude2d(6, 18.2)
+_micro_slot = rect2d(1.5, 12, r=0.7, segs=6) | extrude2d(10, 18.2)
+_hex_socket = regpoly2d(6, 6.7/sqrt(3), rot=30) | extrude2d(7, 18.2)
+
+_lower_hinge = union([
+    _knuckle(-32.9), _knuckle(0), _knuckle(32.9),
+    box(16, 4.5, 4, at=(-32.9, -2.25, 7)),
+    box(16, 4.5, 4, at=(0, -2.25, 7)),
+    box(16, 4.5, 4, at=(32.9, -2.25, 7)),
+    cyl(1.8, 84, segs=64, axis="x", at=(0, 0, 9))
+])
+
+lower_case = _lower_body
+    | cut(_swing_relief)
+    | cut(_oring_groove)
+    | cut(_catch_recess)
+    | cut(_sd_slot, at=[(-36, -38, 0), (-30, -38, 0), (-24, -38, 0), (-18, -38, 0)])
+    | cut(_micro_slot, at=[(-36, -58, 0), (-30, -58, 0), (-24, -58, 0), (-18, -58, 0)])
+    | cut(_hex_socket, at=[(15, -32, 0), (35, -32, 0), (15, -56, 0), (35, -56, 0)])
+    | add(_lower_hinge)
+    | mat("matte_olive_polymer", color=(0.24, 0.27, 0.16), metallic=0, roughness=0.85)
+
+_upper_body = rect2d(100, 68, at=(0, 38), r=8, segs=8) | extrude2d(0, 10)
+_lid_cavity = rect2d(94, 62, at=(0, 38), r=5, segs=8) | extrude2d(-0.2, 7.8)
+_nameplate_recess = rect2d(30, 12, at=(0, 38), r=2, segs=6) | extrude2d(9.2, 10.2)
+_ribs = union([
+    box(60, 3, 2.2, at=(0, 23, 10.9)),
+    box(60, 3, 2.2, at=(0, 53, 10.9))
+])
+_latch = union([
+    box(16, 14, 2.2, at=(0, 76, 3.1)),
+    box(16, 3, 3.2, at=(0, 82.5, 5.4))
+])
+_upper_hinge = union([
+    _sleeve(-16.45), _sleeve(16.45),
+    box(16, 4.5, 5.6, at=(-16.45, 2.25, 2.8)),
+    box(16, 4.5, 5.6, at=(16.45, 2.25, 2.8))
+])
+
+upper_lid = _upper_body
+    | cut(_lid_cavity)
+    | cut(_nameplate_recess)
+    | add(_ribs)
+    | add(_latch)
+    | add(_upper_hinge)
+    | mat("tactical_orange_polymer", color=(0.85, 0.32, 0.08), metallic=0, roughness=0.8)
+
+assert grounded(lower_case, z=0, tol=0.05), "lower_case must rest on Z=0"
+assert grounded(upper_lid, z=0, tol=0.05), "upper_lid must rest on Z=0"
+assert clearance(upper_lid, lower_case) >= 0.25, "minimum assembly clearance must be at least 0.25 mm"
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120, steps=48), "upper_lid must swing upward through 120 degrees without collision"

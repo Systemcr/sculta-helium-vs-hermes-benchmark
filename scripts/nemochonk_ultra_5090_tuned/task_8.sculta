@@ -1,0 +1,122 @@
+units("mm")
+
+# Studio condenser microphone and elastic shock-mount rig.
+# Z is up; the switch facade faces -Y.
+
+_body_profile = [
+  (0,38), (19,38), (22,40), (24,45), (24,48),
+  (20.5,52), (20.5,62), (23,66), (24,72),
+  (24,108), (23,116), (20,124), (18,130),
+  (18,153), (0,153)
+]
+_switch_pocket = box(14,8,8,at=(0,-24,100))
+_switch_button = rect2d(10,5,at=(0,100),r=1.5) | extrude2d(-25.5,-19.5,plane="xz")
+
+mic_body = revolve(_body_profile,segs=64)
+  | cut(_switch_pocket)
+  | add(_switch_button)
+  | mat("midnight_enamel",color=(0.035,0.045,0.065),metallic=0.35,roughness=0.28)
+  | group("mic/chassis")
+
+status_ring = torus(22.5,1.5,segs=64,rings=16)
+  | move(0,0,57)
+  | mat("led_cyan_acrylic",color=(0.02,0.65,0.85,0.55),metallic=0.0,roughness=0.16,alpha=0.55,emissive=(0.01,0.45,0.65),transmission=0.75,double_sided=true)
+  | group("mic/chassis")
+
+# A post and two separated diaphragms remain visible through the open cage.
+_capsule_post = cyl(3,31,segs=24,z0=153)
+_capsule_lower = cyl(12,6,segs=48,z0=158)
+_capsule_diaphragm_low = cyl(11,1,segs=48,z0=164.5)
+_capsule_diaphragm_high = cyl(11,1,segs=48,z0=174)
+_capsule_top = cyl(8,2,segs=40,z0=180)
+internal_capsule = _capsule_post
+  | add(_capsule_lower)
+  | add(_capsule_diaphragm_low)
+  | add(_capsule_diaphragm_high)
+  | add(_capsule_top)
+  | mat("polished_brass",color=(0.72,0.48,0.16),metallic=0.85,roughness=0.22)
+  | group("mic/head")
+
+# Open domed cage: four hoops and twelve radial Bezier ribs.
+_head_mount = pipe(22,18,6,z0=150)
+_hoop_bottom = torus(22,1,segs=64,rings=12) | move(0,0,154)
+_hoop_middle = torus(22,0.8,segs=64,rings=12) | move(0,0,174)
+_hoop_upper = torus(18,0.9,segs=64,rings=12) | move(0,0,190)
+_hoop_top = torus(10,1,segs=64,rings=12) | move(0,0,198)
+_grille_rib = tube([(22,0,154),(22,0,174),(18,0,190),(10,0,198)],r=0.75)
+_grille_ribs = _grille_rib | radial(12,r=0,axis=z)
+headbasket_grille = _head_mount
+  | add(_hoop_bottom)
+  | add(_hoop_middle)
+  | add(_hoop_upper)
+  | add(_hoop_top)
+  | add(_grille_ribs)
+  | mat("satin_nickel_chrome",color=(0.62,0.68,0.74),metallic=0.8,roughness=0.3)
+  | group("mic/head")
+
+# Recessed XLR barrel with a connected three-pin insert.
+xlr_connector = pipe(19,12,18,z0=20)
+  | mat("xlr_black_phenolic",color=(0.02,0.025,0.03),metallic=0.15,roughness=0.45)
+  | group("mic/tail")
+_xlr_pin = cyl(1.5,12,segs=16,z0=20)
+_xlr_pin_pattern = _xlr_pin | move(6,0,0) | radial(3,r=0,axis=z)
+xlr_pins = _xlr_pin_pattern | add(cyl(10,3,segs=40,z0=27))
+  | mat("gold_plated_contacts",color=(0.95,0.65,0.12),metallic=0.9,roughness=0.18)
+  | group("mic/tail")
+
+# Conformal wrapped grip ribs on a running-fit clamping collar.
+_clamp_base = pipe(30,24.2,14,z0=72)
+_grip_detail = box(2,10,2) | map_surface(_clamp_base,mode="wrap",axis=z,offset=-0.5,subdivs=2)
+_grip_ribs = _grip_detail | radial(24,r=0,axis=z)
+clamp_sleeve = _clamp_base | add(_grip_ribs)
+  | mat("clamp_graphite",color=(0.08,0.09,0.11),metallic=0.55,roughness=0.38)
+  | group("mount/core")
+
+# Two outer rings tied together by three vertical frame struts.
+_suspension_low = torus(44,2,segs=64,rings=16) | move(0,0,70)
+_suspension_high = torus(44,2,segs=64,rings=16) | move(0,0,130)
+_suspension_strut = cyl(1.5,60,segs=12,z0=70) | move(44,0,0) | radial(3,r=0,axis=z)
+suspension_frame = _suspension_low
+  | add(_suspension_high)
+  | add(_suspension_strut)
+  | mat("suspension_nickel",color=(0.48,0.55,0.62),metallic=0.75,roughness=0.32)
+  | group("mount/suspension")
+
+# One connected elastomer network: a clamp hub and six Bezier/tube bands.
+_cord_hub = torus(31.5,1.1,segs=64,rings=12) | move(0,0,79)
+_cord_low = tube(bezier([(31.5,0,79),(35,0,84),(40,0,76),(42,0,70)],segs=28),r=1.1)
+_cord_high = tube(bezier([(31.5,0,79),(35,0,86),(40,0,112),(42,0,130)],segs=32),r=1.1)
+_cord_low_pattern = _cord_low | radial(3,r=0,axis=z)
+_cord_high_pattern = _cord_high | radial(3,r=0,axis=z)
+elastic_cords = _cord_hub | add(_cord_low_pattern) | add(_cord_high_pattern)
+  | mat("elastic_black_rubber",color=(0.025,0.03,0.035),metallic=0.0,roughness=0.85)
+  | intent("seated")
+  | group("mount/suspension")
+
+# Rounded U-yoke, open at the top and tangent to the outer suspension rings.
+_yoke_outer = rect2d(120,140,at=(0,82)) | fillet2d(10,segs=6)
+_yoke_inner = rect2d(92,140,at=(0,90)) | fillet2d(8,segs=6)
+_yoke_profile = _yoke_outer | cut2d(_yoke_inner)
+swivel_yoke = extrude2d(_yoke_profile,-6,6,plane="xz")
+  | mat("yoke_brushed_aluminum",color=(0.42,0.48,0.54),metallic=0.7,roughness=0.36)
+  | group("mount/core")
+
+_thumbwheel_right = cyl(8,6,segs=32,axis=x) | move(63,0,100)
+_thumbwheel_left = cyl(8,6,segs=32,axis=x) | move(-63,0,100)
+thumbwheel_right = _thumbwheel_right
+  | mat("thumbwheel_dark_metal",color=(0.12,0.14,0.17),metallic=0.65,roughness=0.34)
+  | group("mount/core")
+thumbwheel_left = _thumbwheel_left
+  | mat("thumbwheel_dark_metal",color=(0.12,0.14,0.17),metallic=0.65,roughness=0.34)
+  | group("mount/core")
+
+# Threaded stand adapter, grounded at Z=0 and seated against the yoke at Z=12.
+stand_adapter = cyl(7.5,12,segs=32,z0=0)
+  | add(thread(7,9,1.5,5))
+  | add(cyl(10,3,segs=32,z0=9))
+  | cut(cyl(3,14,segs=24,z0=-1))
+  | mat("adapter_steel",color=(0.36,0.4,0.44),metallic=0.85,roughness=0.28)
+  | group("mount/core")
+
+assert clearance(mic_body,clamp_sleeve) >= 0.08, "clamp sleeve running clearance"
+assert clearance(mic_body,status_ring) >= 0.08, "halo ring running clearance"

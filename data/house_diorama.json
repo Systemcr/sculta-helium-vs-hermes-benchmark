@@ -378,6 +378,49 @@
         "blueprint": "assets/blueprints/diorama_hermes_iq4xs_ab_best.svg",
         "script": "scripts/diorama/hermes_iq4xs_ab_best.sculta"
       }
+    },
+    "nemochonk_ultra_5090": {
+      "label": "NemoChonk-Nano-95B-A7B \u00b7 Strata Ultra (MXFP4) \u00b7 Strata 0.1.100 + DMTP5 \u00b7 sculta-3d + Superpowers (RTX 5090)",
+      "short": "NemoChonk-Nano-95B-A7B \u00b7 Strata Ultra (MXFP4) \u00b7 Strata 0.1.100 + DMTP5 \u00b7 sculta-3d + Superpowers (RTX 5090)",
+      "score": 97,
+      "eng_score": 50,
+      "visual_score": 47,
+      "visual_notes": "50/50 strict eng (107 watertight parts, 0 lint, 11.52 ms eval, 614 KB GLB + 1.98 MB 3MF, all 8 checks pass) + 47/50 visual: full 2-story Japanese house with exposed rafter tails (taruki), ornamental gable ridge caps (onigawara), 1F+2F amado shutters, warm glowing porch lantern, Yagi TV antenna, utility pole with yellow/black hazard stripes, climbing pegs, crossarms, transformer, streetlight, overhead lines, staggered concrete block perimeter wall, iron picket gate, mailbox, 2 storm drains, manhole cover, multi-tone trees, and pink/yellow flowering bushes.",
+      "wall_seconds": 3281.47,
+      "decode_avg_tps": 156.2,
+      "eval_ms": 11.52,
+      "part_count": 107,
+      "instances": 437,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 619384,
+      "threemf_bytes": 1977798,
+      "script_lines": 253,
+      "turn_exit_reason": "max_iterations_reached(80/80)",
+      "runtime": {
+        "model_id": "nemochonk-ultra",
+        "quant": "Strata Ultra (MXFP4, 47.22 GiB)",
+        "engine": "Strata 0.1.100 (cuda13) + DMTP-5",
+        "context_len": "256K (262,144)",
+        "kv_cache": "q8_0 KV (256K)",
+        "vision": "Dynamic Elastic GPU Vision (0 MiB idle VRAM)",
+        "sampling": "temp=1.0 \u00b7 top_p=1.0 \u00b7 min_p=0.005",
+        "harness": "Hermes (-p sculta-3d-nemochonk-ultra-5090 \u00b7 obra/superpowers \u00b7 sculta-mcp)",
+        "reasoning_effort": "high",
+        "gpu_vram": "RTX 5090 (31.32 / 32.0 GB)",
+        "api_calls": 91,
+        "vision_calls": 10,
+        "total_tokens": 9213858,
+        "reasoning_tokens": 47755
+      },
+      "files": {
+        "glb": "assets/models/diorama_nemochonk_ultra_5090.glb",
+        "threemf": "assets/printable/diorama_nemochonk_ultra_5090.3mf",
+        "iso": "assets/renders/diorama_nemochonk_ultra_5090_iso.png",
+        "quad": "assets/renders/diorama_nemochonk_ultra_5090_quad.png",
+        "blueprint": "assets/blueprints/diorama_nemochonk_ultra_5090.svg",
+        "script": "scripts/diorama/nemochonk_ultra_5090.sculta"
+      }
     }
   }
 }

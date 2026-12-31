@@ -15,7 +15,7 @@ let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
 
-const ARM_ORDER = ['helium', 'turbo_iq4xs_upgraded', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
+const ARM_ORDER = ['helium', 'nemochonk_ultra_5090_tuned', 'nemochonk_ultra_5090_raw', 'turbo_iq4xs_upgraded', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
