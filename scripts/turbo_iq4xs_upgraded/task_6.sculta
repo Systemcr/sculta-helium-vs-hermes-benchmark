@@ -1,63 +1,50 @@
 units("mm")
-# Functional machinist mini desk vise - 4 named parts, Z-up, front = -Y
-# Axis: leadscrew along X at Y=0, Z=20. Thread outer r=6.2, pitch 3.5.
-# Fixed jaw face X=-34; sliding jaw front X=-9 -> 25 mm open gap.
-# Base rails Y -16..-10 and 10..16, Z 7.5..14. Jaw runners flank them
-# with 0.30 mm Y clearance and jaw body sits 0.30 mm above rail tops.
+# Functional machinist mini desk vise, Z up, front (-Y) / fixed jaw at -X.
+# Shared datum: leadscrew axis Y=0, Z=20. Fixed jaw face X=-34.
+# Sliding jaw front face X=-9 -> 25 mm open jaw gap at mid-travel.
+# Rails top Z=12, carriage bottom Z=12.3 (0.30 print clearance);
+# runner pads bottom Z=8.3 over plate top Z=8 (0.30 clearance).
 
-# ---- vise_base ----
-vise_base = box(120, 64, 8, at=(0, 0, 4))
-  | add(box(26, 36, 42, at=(-47, 0, 21)))          # fixed jaw tower X -60..-34, Z 0..42
-  | add(box(26, 36, 34, at=(47, 0, 17)))           # rear thrust journal X 34..60, Z 0..34
-  | add(box(65, 6, 6.5, at=(2.5, -13, 10.75)))     # guide rail Y -16..-10, Z 7.5..14
-  | add(box(65, 6, 6.5, at=(2.5, 13, 10.75)))      # guide rail Y 10..16, Z 7.5..14
-  | cut(box(64, 16, 1.4, at=(2, 0, 8.0)))          # central channel in flange top
-  | cut(cyl(6.5, 30, axis=x), at=(47, 0, 20))      # journal bore, 0.30 clear of thread r 6.2
-  | cut(cyl(2.8, 10), at=[(-52, 26, 4), (-52, -26, 4), (52, 26, 4), (52, -26, 4)])
-  | cut(cyl(5.0, 4), at=[(-52, 26, 7), (-52, -26, 7), (52, 26, 7), (52, -26, 7)])
-  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 18))   # fixed-face horiz grooves
-  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 26))
-  | cut(box(2.2, 36, 2.2) | rot(0, 45, 0), at=(-34.2, 0, 34))
-  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, -12, 26)) # fixed-face vertical grooves
-  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, -6, 26))
-  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 0, 26))
-  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 6, 26))
-  | cut(box(2.2, 2.2, 28) | rot(0, 0, 45), at=(-34.2, 12, 26))
-  | mat("cast_iron_slate", color=(0.22, 0.25, 0.29), metallic=0.75, roughness=0.62)
+vise_base = box(120, 64, 8, z0=0)
+  | add(box(26, 44, 42, z0=0), at=[(-47, 0, 0)])
+  | add(box(16, 44, 34, z0=0), at=[(52, 0, 0)])
+  | add(box(78, 8, 4, z0=8), at=[(5, -16, 0), (5, 16, 0)])
+  | mat("cast_iron", color=(0.22, 0.24, 0.27), metallic=0.85, roughness=0.55)
+  | cut(cyl(7, 22) | rot(0, 90, 0) | move(52, 0, 20))
+  | cut(cyl(3.5, 12, z0=-1), at=[(-52, -26.5, 0), (-52, 26.5, 0), (52, -26.5, 0), (52, 26.5, 0)])
+  | cut(cyl(5, 4, z0=5), at=[(-52, -26.5, 0), (-52, 26.5, 0), (52, -26.5, 0), (52, 26.5, 0)])
+  | cut(extrude2d([(-34, 24.5), (-34, 27.5), (-35.8, 26.0)], -22, 22, plane="xz"))
+  | cut(extrude2d([(-34, -1.5), (-34, 1.5), (-35.8, 0)], 6, 38, plane="xy"))
 
-# ---- sliding_jaw ----
-sliding_jaw = box(24, 44, 23.7, at=(3, 0, 26.15))       # X -9..15, Z 14.3..38
-  | add(box(24, 3.7, 6.0, at=(3, -18.15, 11.3)))        # runner Y -20..-16.3, Z 8.3..14.3
-  | add(box(24, 3.7, 6.0, at=(3, 18.15, 11.3)))         # runner Y 16.3..20
-  | cut(cyl(6.6, 28, axis=x), at=(3, 0, 20))            # nut bore, 0.40 clear of thread r 6.2
-  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 20))  # jaw-face horiz grooves
-  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 28))
-  | cut(box(2.2, 34, 2.2) | rot(0, 45, 0), at=(-8.8, 0, 34))
-  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, -12, 26)) # jaw-face vertical grooves
-  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, -6, 26))
-  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 0, 26))
-  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 6, 26))
-  | cut(box(2.2, 2.2, 22) | rot(0, 0, 45), at=(-8.8, 12, 26))
+sliding_jaw = box(32, 48, 25.7, z0=12.3)
+  | move(7, 0, 0)
+  | add(box(32, 20, 5, z0=8.3), at=[(7, 0, 0)])
+  | add(box(20, 28, 4, z0=38), at=[(7, 0, 0)])
   | mat("satin_steel", color=(0.72, 0.74, 0.77), metallic=0.9, roughness=0.32)
+  | cut(cyl(6.0, 40) | rot(0, 90, 0) | move(7, 0, 20))
+  | cut(cyl(8.5, 10) | rot(0, 90, 0) | move(20, 0, 20))
+  | cut(extrude2d([(-9, 24.5), (-9, 27.5), (-10.8, 26.0)], -24, 24, plane="xz"))
+  | cut(extrude2d([(-9, -1.5), (-9, 1.5), (-10.8, 0)], 14, 36, plane="xy"))
 
-# ---- leadscrew ----
-leadscrew = thread(5.0, 6.2, 3.5, 18) | rot(0, 90, 0) | move(8, 0, 20)
-  | mat("stainless", color=(0.88, 0.89, 0.90), metallic=0.95, roughness=0.18)
+leadscrew = thread(4.6, 5.4, 3.5, 24)
+  | mat("stainless", color=(0.88, 0.89, 0.91), metallic=1.0, roughness=0.18)
+  | rot(0, 90, 0)
+  | move(-12, 0, 20)
 
-# ---- knurled_knob ----
-# Built local (axis X, centred at origin), then moved to X centre 79.3.
-# 20 radial flute cutters wrap the circumference; tommy-bar hole along Y.
-_knob_flutes = box(14.6, 2.4, 3.4, at=(0, 15.2, 0)) | radial(20, r=0, axis=x)
-knurled_knob = cyl(16, 14, axis=x)
-  | cut(_knob_flutes)
-  | cut(cyl(2.5, 36, axis=y))                  # transverse tommy-bar hole
-  | cut(cyl(6.8, 3, axis=x), at=(-7, 0, 0))    # rear hub socket, 1.5 deep
-  | move(79.3, 0, 20)
-  | mat("anodized_brass", color=(0.78, 0.58, 0.22), metallic=0.85, roughness=0.35)
+_flute = box(2.2, 1.8, 16)
+  | move(15.8, 0, 0)
+  | radial(28, r=0, axis=z)
 
-# ---- contracts ----
-assert clearance(vise_base, sliding_jaw) >= 0.15, "base-jaw clearance"
-assert clearance(vise_base, leadscrew) >= 0.15, "base-screw clearance"
-assert clearance(sliding_jaw, leadscrew) >= 0.15, "jaw-screw clearance"
-assert clearance(leadscrew, knurled_knob) >= 0.15, "screw-knob clearance"
-assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), "jaw slides 16 mm toward fixed jaw"
+knurled_knob = cyl(16, 14)
+  | add(cyl(6.5, 16))
+  | mat("anodized_brass", color=(0.85, 0.62, 0.22), metallic=0.9, roughness=0.35)
+  | cut(_flute)
+  | cut(cyl(3, 40) | rot(90, 0, 0))
+  | rot(0, 90, 0)
+  | move(80.5, 0, 20)
+
+assert clearance(vise_base, sliding_jaw) >= 0.15, "base/carriage clearance"
+assert clearance(vise_base, leadscrew) >= 0.15, "base/leadscrew clearance"
+assert clearance(sliding_jaw, leadscrew) >= 0.15, "carriage/leadscrew clearance"
+assert clearance(leadscrew, knurled_knob) >= 0.15, "leadscrew/knob clearance"
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), "16 mm slide toward fixed jaw"

@@ -1,63 +1,86 @@
 units("mm")
-# Print-in-place hinged EDC case, flat 180-deg open print orientation.
-# Hinge axis along X at (Y=0, Z=9). Lower on Y<0, upper on Y>0, both flat on Z=0.
-# Lower: interior floor 3.5, walls 4. O-ring groove width 1.8 depth 1.4 at Z 16.6..18.
-# Upper: hinge relief r 9.5 about axis (120-deg swing), cavity 2.2 wall/roof.
-pin_r = 1.8
-bore_r = 2.2
-lo_kn_r = 3.4
-up_kn_r = 3.8
-kn_w = 12.0
-gap = 0.4
-k1 = -24.8
-k2 = -12.4
-k3 = 0.0
-k4 = 12.4
-k5 = 24.8
-lower_case = rect2d(100, 68, r=8) | extrude2d(0, 18) | move(0, -34, 0)
-  | cut(rect2d(92, 58, r=6) | extrude2d(3.5, 18.5) | move(0, -35, 0))
-  | cut((rect2d(95.8, 63.8, r=6.1) | cut2d(rect2d(92.2, 60.2, r=4.3))) | extrude2d(16.6, 18.5) | move(0, -34, 0))
-  | cut(box(16, 3, 4) | move(0, -67.5, 10))
-  | cut(cyl(4.2, 12.8, axis="x") | move(k2, 0, 9))
-  | cut(cyl(4.2, 12.8, axis="x") | move(k4, 0, 9))
-  | cut(box(12, 25, 2.6) | move(-38, -50, 2.2))
-  | cut(box(12, 25, 2.6) | move(-23, -50, 2.2))
-  | cut(box(12, 25, 2.6) | move(-38, -20, 2.2))
-  | cut(box(12, 25, 2.6) | move(-23, -20, 2.2))
-  | cut(box(8, 12, 1.5) | move(20, -32, 2.75))
-  | cut(box(8, 12, 1.5) | move(33, -32, 2.75))
-  | cut(box(8, 12, 1.5) | move(20, -14, 2.75))
-  | cut(box(8, 12, 1.5) | move(33, -14, 2.75))
-  | add(box(36, 24, 11) | move(28, -52, 9))
-  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(15.25, -52, 0))
-  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(23.75, -52, 0))
-  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(32.25, -52, 0))
-  | cut(regpoly2d(6, 3.87) | extrude2d(3.0, 15.0) | move(40.75, -52, 0))
-  | add(box(1.6, 56, 11) | move(-12, -36, 9))
-  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k1, 0, 9))
-  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k3, 0, 9))
-  | add(cyl(lo_kn_r, kn_w, axis="x") | move(k5, 0, 9))
-  | add(cyl(pin_r, 61.6, axis="x") | move(0, 0, 9))
-  | mat("olive_polymer", color=(0.32, 0.36, 0.22), metallic=0.05, roughness=0.65)
-upper_lid = rect2d(100, 68, r=8) | extrude2d(0, 10) | move(0, 34, 0)
-  | cut(cyl(11.5, 120, axis="x") | move(0, 0, 9))
-  | cut(rect2d(95.6, 63.6, r=6) | extrude2d(-0.5, 7.8) | move(0, 34, 0))
-  | add(box(88, 3, 1.6) | move(0, 16, 10.6))
-  | add(box(88, 3, 1.6) | move(0, 20, 10.6))
-  | add(box(88, 3, 1.6) | move(0, 48, 10.6))
-  | add(box(88, 3, 1.6) | move(0, 56, 10.6))
-  | add(box(3, 48, 1.6) | move(-35, 38, 10.6))
-  | add(box(3, 48, 1.6) | move(35, 38, 10.6))
-  | add(rect2d(30, 18, r=2) | extrude2d(9.6, 11.2) | move(0, 34, 0))
-  | add(box(14, 10, 2.2) | move(0, 67, 8.9))
-  | add(box(14, 4, 1.6) | move(0, 70, 7.4))
-  | add((cyl(up_kn_r, kn_w, axis="x") | cut(cyl(bore_r, 14, axis="x"))) | move(k2, 0, 9))
-  | add((cyl(up_kn_r, kn_w, axis="x") | cut(cyl(bore_r, 14, axis="x"))) | move(k4, 0, 9))
-  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k2, 5.41, 3.59))
-  | add(box(kn_w, 8.3, 1.6) | rot(-45, 0, 0) | move(k4, 5.41, 3.59))
-  | mat("tactical_orange", color=(0.85, 0.45, 0.12), metallic=0.1, roughness=0.55)
+# Hinge axis: X through (Y=0, Z=9). Lower on Y<0, upper on Y>0, both flat on Z=0.
+_pin_r = 1.8
+_bore_r = 2.2          # 0.40 radial clearance over pin
+_kn_out = 4.4
+_kw = 10.0             # knuckle width along X
+_gap = 0.4             # axial knuckle gap
+# Knuckle X centers: 1,3,5 lower (solid disks); 2,4 upper (bored pipes)
+_kx = [-20.8, -10.4, 0.0, 10.4, 20.8]
+
+# ---------- lower_case ----------
+lower_case = rect2d(100, 67) | fillet2d(8) | extrude2d(0, 18) | move(0, -34.5, 0)
+  # hinge-relief step near hinge line so lid top edge clears on swing
+  | cut(box(104, 17, 10, at=(0, -7.5, 14)))          # Y -16..1, Z 9..19
+  # hinge channel: clears upper knuckle pipes (body edge to Y=-4.6 in Z 4..14)
+  | cut(box(104, 3.8, 10, at=(0, -2.9, 9)))
+  # hollow interior: floor 5 mm, walls 4 mm
+  | cut(box(92, 59, 14, at=(0, -34.5, 12)))          # X -46..46, Y -64..-5, Z 5..19
+  # O-ring face groove: 4 shallow grooves, width 1.8, depth 1.4, inset 2.2 from walls
+  | cut(box(90.4, 1.8, 2, at=(0, -65.8, 17.3)))
+  | cut(box(90.4, 1.8, 2, at=(0, -3.2, 17.3)))
+  | cut(box(1.8, 60.8, 2, at=(-47.8, -34.5, 17.3)))
+  | cut(box(1.8, 60.8, 2, at=(47.8, -34.5, 17.3)))
+  # SD slots: 4 floor recesses 25 x 12 x 2.8 deep (Z 2.2..5)
+  | cut(box(25, 12, 3.2, at=(-32, -54, 3.7)))
+  | cut(box(25, 12, 3.2, at=(-32, -38, 3.7)))
+  | cut(box(25, 12, 3.2, at=(-32, -24, 3.7)))
+  | cut(box(25, 12, 3.2, at=(-32, -10, 3.7)))
+  # microSD recesses: 4 x 12 x 8 x 1.6 deep (Z 3.4..5)
+  | cut(box(12, 8, 2, at=(2, -54, 4.1)))
+  | cut(box(12, 8, 2, at=(2, -38, 4.1)))
+  | cut(box(12, 8, 2, at=(2, -24, 4.1)))
+  | cut(box(12, 8, 2, at=(2, -10, 4.1)))
+  # front snap catch recess on -Y exterior wall
+  | cut(box(20, 4, 6, at=(0, -68, 9)))
+  # hex-bit holder block on floor: 30 x 20 x 11 (Z 5..16), 4 hex sockets 11 deep
+  | add(box(30, 20, 11, at=(30, -54, 10.5)))
+  | add(box(30, 20, 11, at=(30, -30, 10.5)))
+  # webs + knuckles 1,3,5 + captive pin
+  | add(box(_kw, 6.8, 3, at=(-20.8, -5.6, 9)))
+  | add(box(_kw, 6.8, 3, at=(0, -5.6, 9)))
+  | add(box(_kw, 6.8, 3, at=(20.8, -5.6, 9)))
+  | add(cyl(_kn_out, _kw) | rot(0, 90, 0) | move(-20.8, 0, 9))
+  | add(cyl(_kn_out, _kw) | rot(0, 90, 0) | move(0, 0, 9))
+  | add(cyl(_kn_out, _kw) | rot(0, 90, 0) | move(20.8, 0, 9))
+  | add(cyl(_pin_r, 52) | rot(0, 90, 0) | move(0, 0, 9))
+  | mat("olive", color=(0.34, 0.36, 0.22), roughness=0.75)
+
+# hex socket cutters (regpoly across-flats ~6.7 -> circumradius 3.86)
+_hex = regpoly2d(6, 3.86) | extrude2d(4, 17)
+lower_case = lower_case
+  | cut(_hex, at=[(22, -58, 0), (38, -58, 0), (22, -50, 0), (38, -50, 0),
+                  (22, -34, 0), (38, -34, 0), (22, -26, 0), (38, -26, 0)])
+  | mat("olive", color=(0.34, 0.36, 0.22), roughness=0.75)
+
+# ---------- upper_lid ----------
+upper_lid = rect2d(100, 67) | fillet2d(8) | extrude2d(0, 10) | move(0, 34.5, 0)
+  # hinge channel: clears lower knuckle disks (body edge to Y=4.6 in Z 4..14)
+  | cut(box(104, 3.8, 10, at=(0, 2.9, 9)))
+  # hollow interior cavity: roof 2.2 mm, walls 4 mm (opens downward in flat print pose)
+  | cut(box(92, 59, 9, at=(0, 34.5, 3.4)))           # Z -1..7.8
+  # exterior stiffening ribs on top face
+  | add(box(80, 2, 1.2, at=(0, 16, 10.6)))
+  | add(box(80, 2, 1.2, at=(0, 34, 10.6)))
+  | add(box(80, 2, 1.2, at=(0, 52, 10.6)))
+  | add(box(2, 48, 1.2, at=(-36, 34, 10.6)))
+  | add(box(2, 48, 1.2, at=(36, 34, 10.6)))
+  # recessed nameplate pad
+  | add(box(30, 14, 0.8, at=(0, 34, 10.4)))
+  | cut(box(26, 10, 0.6, at=(0, 34, 10.7)))
+  # webs + bored knuckles 2,4 (0.40 radial bore clearance, 0.40 axial gap)
+  # webs + bored knuckles 2,4 (0.40 radial bore clearance, 0.40 axial gap)
+  | add(box(_kw, 6.8, 3, at=(-10.4, 5.6, 9)))
+  | add(box(_kw, 6.8, 3, at=(10.4, 5.6, 9)))
+  | add(pipe(_kn_out, _bore_r, _kw) | rot(0, 90, 0) | move(-10.4, 0, 9))
+  | add(pipe(_kn_out, _bore_r, _kw) | rot(0, 90, 0) | move(10.4, 0, 9))
+  # cantilever snap-fit latch tab on +Y outer edge
+  | add(box(12, 8, 2.5, at=(0, 72, 5.25)))
+  | add(box(12, 3, 1.4, at=(0, 74.5, 3.7)))
+  | mat("tactical_orange", color=(0.85, 0.45, 0.12), roughness=0.65)
+
+# ---------- contracts ----------
 assert grounded(lower_case, z=0, tol=0.05)
 assert grounded(upper_lid, z=0, tol=0.05)
 assert clearance(upper_lid, lower_case) >= 0.25
-# +120 deg about +X swings the +Y lid up and over the lower case (not through Z<0)
 assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)

@@ -1,19 +1,33 @@
 units("mm")
 
-# Housing: 84x40x8 base flange (Z 0..8) + 60x40x44 pedestal (Z 0..44)
-# Bore: r11 along Y at X=0, Z=24, through 40 mm width. Mount holes r3 at X=+-36.
-housing = box(84, 40, 8, z0=0)
-  | add(box(60, 40, 44, z0=0))
-  | cut(cyl(11, 50, segs=48) | rot(90, 0, 0) | move(0, 0, 24))
-  | cut(cyl(3, 12, segs=32) | move(-36, 0, 4))
-  | cut(cyl(3, 12, segs=32) | move(36, 0, 4))
-  | mat("dark_anodized_aluminum", color=(0.22, 0.26, 0.32), metallic=0.8, roughness=0.35)
+# Shared datum: bearing axis along Y at X=0, Z=24
+_axis_z = 24
+_bore_r = 11
+_journal_r = 10
+_collar_r = 14
 
-# Shaft: journal r10, Y -32..+32 (len 64), at X=0, Z=24
-# Collar: r14, Y +21..+29 (len 8, centre Y=25), 1.0 mm gap from housing +Y face at Y=20
-shaft = cyl(10, 64, segs=48) | rot(90, 0, 0) | move(0, 0, 24)
-  | add(cyl(14, 8, segs=48) | rot(90, 0, 0) | move(0, 25, 24))
-  | mat("polished_brass", color=(0.83, 0.68, 0.35), metallic=0.9, roughness=0.2)
+# Housing: 60x40x44 pedestal on 84x40x8 base flange, Z 0..44
+# Bore (r11, along Y) and two r3 vertical mounting holes at X=+/-36
+_bore = cyl(_bore_r, 50, segs=48) | rot(90, 0, 0) | move(0, 0, _axis_z)
 
-assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be >= 0.9 mm"
-assert grounded(housing, z=0), "housing must sit on Z=0"
+housing = box(60, 40, 44, z0=0)
+  | add(box(84, 40, 8, z0=0))
+  | cut(_bore)
+  | cut(cyl(3, 12, segs=32), at=[(-36, 0, 4), (36, 0, 4)])
+  | mat("dark_anodized_aluminum", color=(0.16, 0.19, 0.24), metallic=0.8, roughness=0.38)
+
+# Shaft: journal r10, Y -32..+32; collar r14, Y +21..+29 (1.0 mm gap from housing +Y face at +20)
+_journal = cyl(_journal_r, 64, segs=48) | rot(90, 0, 0) | move(0, 0, _axis_z)
+_collar = cyl(_collar_r, 8, segs=48) | rot(90, 0, 0) | move(0, 25, _axis_z)
+
+shaft = _journal
+  | add(_collar)
+  | mat("polished_brass", color=(0.85, 0.65, 0.28), metallic=0.9, roughness=0.18)
+
+# Spatial contracts: no intersection, >=0.9 mm clearance (design clearance is 1.0 mm radial and axial)
+assert clearance(housing, shaft) >= 0.9, "shaft must clear housing bore and +Y face"
+assert size_x(housing) == 84, "housing flange width"
+assert size_y(housing) == 40, "housing depth"
+assert size_z(housing) == 44, "housing height"
+assert size_y(shaft) == 64, "shaft journal length"
+assert size_x(shaft) == 28, "shaft collar diameter"

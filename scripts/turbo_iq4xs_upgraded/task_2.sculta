@@ -1,15 +1,14 @@
 units("mm")
-# Outer footprint 100 x 68, height 28, rounded vertical corners R6
-_outer = rect2d(100, 68) | fillet2d(6, segs=12)
-# Inner cavity: 95 x 63 (2.5 wall), R3.5, from floor top 2.5 to above rim
-_inner = rect2d(95, 63) | fillet2d(3.5, segs=12)
-
-enclosure = extrude2d(_outer, 0, 28)
-  | cut(extrude2d(_inner, 2.5, 29))
-  # PCB standoffs: r3, embedded 0.5 into floor, top at Z=8.5 (6 above floor)
-  | add(cyl(3, 6.5, segs=32), at=[(40, 24, 5.25), (40, -24, 5.25), (-40, 24, 5.25), (-40, -24, 5.25)])
-  # Blind pilot holes: r1.25, bottom at Z=4.0 (depth 4.5 from top 8.5), top overshoot
-  | cut(cyl(1.25, 4.6, segs=24), at=[(40, 24, 6.3), (40, -24, 6.3), (-40, 24, 6.3), (-40, -24, 6.3)])
-  # Front (-Y) USB-C cutout: 9.2 wide x 3.4 tall, centered X=0, Z=13.5, piercing wall
-  | cut(box(9.2, 5, 3.4) | move(0, -33.5, 13.5))
-  | mat("charcoal_polymer", color=(0.15, 0.17, 0.19), metallic=0.0, roughness=0.88)
+# Outer footprint 100 x 68, height 28, bottom at Z=0, 6 mm corner radius
+# Hollow open top: 2.5 mm walls and floor via shell
+enclosure = rect2d(100, 68)
+  | fillet2d(6, segs=12)
+  | extrude2d(0, 28)
+  | shell(2.5, open_top=true)
+  # Four PCB standoffs: r=3, Z=2.5..8.5 (6 mm above interior floor)
+  | add(cyl(3, 6, z0=2.5, segs=32), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+  # Blind pilot holes: r=1.25, 4.5 mm deep from standoff top (bottom at Z=4.0, floor untouched)
+  | cut(cyl(1.25, 5.5, z0=4.0, segs=24), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+  # Centered front (-Y) USB-C cutout: 9.2 x 3.4, centered X=0, Z=13.5, through the 2.5 mm wall
+  | cut(box(9.2, 6, 3.4) | move(0, -32, 13.5))
+  | mat("dark-slate-charcoal-polymer", color=(0.16, 0.18, 0.20), metallic=0.0, roughness=0.85)
