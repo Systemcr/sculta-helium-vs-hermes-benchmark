@@ -5,20 +5,22 @@
 
 > **Launch the Live 16-Arm Dual 3D `.glb` Viewer & 3D-Printable `.3mf` Gallery:**  
 > 👉 **[https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/](https://systemcr.github.io/sculta-helium-vs-hermes-benchmark/)**  
-> *(Compare ANY two of the **16 benchmark arms** across 7 model stacks — including the newly overwritten **`UD-IQ4_XS · Upgraded sculta-3d (v0.8.3)`** 9/9 run — side-by-side in synchronized Three.js PBR WebGL with 1-click presets, wireframe inspection, per-part visibility toggles, direct `.glb` & `.3mf` downloads, 1024 px quad renders, SVG blueprints, and full `Sculta-Pipe` source code.)*
+> Compare available arms per task. Best means the higher available Raw or Tuned result for each task. A verification score comes from one run per task.
 
 ---
+
+The glimmer-turbo v0.8.3 verification run produced nine evaluable scripts. Task 7 exited at the 35-turn limit with three disconnected lid shells. A successful strict evaluation does not guarantee a clean lint report or a completed agent session.
 
 ## Executive Scorecard (9 Tasks · 3 Tiers · 16 Benchmark Arms)
 
 All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** at **$0.00 API cost**.
 
-| Tier | Gemini Helium (High) | **Upgraded `sculta-3d` · `UD-IQ4_XS`** (`v0.8.3` · 9/9) | Prev `UD-IQ4_XS` (`v0.8.1` · `1M`) | `Qwen4-35B-A3B` (`Q6_K_XL` · Strata) | `UD-Q5_K_M` (Spec) | `UD-Q5_K_L` | Prev `Q4_K` |
+| Tier | Gemini Helium · Undisclosed quant · Cloud (version undisclosed) · High | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.1 · Raw / Tuned | Qwen4-35B-A3B · UD3.5 Q6_K_XL · Strata 0.1.94 + MTP · Raw / Tuned | Muse-Glimmer-1.5-30B · UD-Q5_K_M · glimmer-turbo v0.8.1 · Raw / Tuned | Muse-Glimmer-1.5-30B · UD-Q5_K_L · glimmer-turbo v0.8.1 · Raw / Tuned | Muse-Glimmer-1.5-30B · UD-Q4_K_XL + abliteration LoRA · glimmer-turbo v0.7.3 · Raw / Tuned |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | **Tier 1 — Core CAD (1–4)** | **100.0** | **96.25** (`4/4`) | 96.25 (`4/4`) | 97.50 (`4/4`) | 96.25 (`4/4`) | **98.75** (`4/4`) | 96.25 (`4/4`) |
 | **Tier 2 — Mechanisms & Hero (5–8)** | **100.0** | **96.25** (`4/4`; T5/T6/T8 **100**) | **100.0** Raw (`4/4`; Tuned T8 93) | 30.25 Raw* → **100.0** Tuned T8 | **100.0** Raw (`4/4`) | 98.25 (`4/4`) | 82.0 Raw → **100.0** Tuned |
 | **Tier 3 — Blind Image-to-3D (9)** | **99.0** | **83.0** (`7.1m`, `0` v-to) | 83.0 Raw → 85.0 Tuned (`12.5m`) | 56.0 Raw* → **86.0** Tuned (29 parts) | 64.0 Raw → 82.0 Tuned | 47.0 Raw → 84.0 Tuned | 78.0 Raw → 85.0 Tuned |
-| **Overall 9-Task Avg** | **99.89** | **`94.78 / 100` (`9/9`, `36.7m` — FASTEST FULL 9/9, `0` timeouts)** | **96.44** Raw / **96.67** Best (`45.0m`) | 63.00 Raw* / 75.11 Best | 94.33 Raw / 96.33 Best (`82.3m`) | 92.78 Raw / **96.89** Best (`81.0m`) | 87.89 Raw / 96.67 Best (`59.6m`) |
+| **Overall 9-Task Avg** | **99.89** | **`94.78 / 100` (`9/9`, `36.7m` — 9 strict evaluations, `0` timeouts)** | **96.44** Raw / **96.67** Best (`45.0m`) | 63.00 Raw* / 75.11 Best | 94.33 Raw / 96.33 Best (`82.3m`) | 92.78 Raw / **96.89** Best (`81.0m`) | 87.89 Raw / 96.67 Best (`59.6m`) |
 
 > \* **Transparency note on `Qwen4-35B-A3B` Raw:** `obra/superpowers` was globally enabled in Hermes's default profile during the Raw run, so its brainstorming/planning ceremony caused timeouts on complex Tier 2–3 prompts (T5, T7, T8, and T9 before final `.glb` export — though Raw T9 still produced a valid 24-part watertight `model.sculta`). With the `--oneshot` tuned profile (`-p sculta-3d-qwen4`), Qwen4-35B-A3B jumped to **100/100** on Task 8 (`804s`, 12 parts) and **86/100** on Task 9 (`1064s`, 29 parts, `.glb` + `.3mf` — highest local Task 9 score!).
 
@@ -68,17 +70,47 @@ All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** at **$0.00 API cost
 
 ---
 
-## Controlled 18-Run Blind A/B Profile Study & Upgraded `sculta-3d` (`Muse-Glimmer-1.5-30B UD-IQ4_XS`)
+## Blind profile study and verification
 
-We ran a strictly controlled, 3-repeat alternating A/B test (`18` runs on **`Muse-Glimmer-1.5-30B UD-IQ4_XS + glimmer-turbo v0.8.3`**, `RTX 3090`, `superpowers` disabled, isolated disposable sessions, independent blind visual scoring on all 12 Task 9 & House renders) comparing the baseline `sculta-3d` profile against the initial audited profile, diagnosed three concrete defects from the blind visual audit, applied them directly into the production **`sculta-3d`** profile, and re-verified across all 3 tasks ([raw JSON](data/sculta_3d_ab_results.json)):
+Three alternating repeats per task and profile produced 18 runs. Verification used a separate run after changes to camera guidance, vision settings and instance checks. The comparison cannot isolate individual changes. [Study data](data/sculta_3d_ab_results.json)
 
-| Task | Baseline Control (`3` repeats, median) | Initial Audited Profile (`3` repeats, median) | **Final Upgraded `sculta-3d` (Live Profile)** | Key Takeaway |
+| Task | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (control) median | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (trial) median | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) | Observations |
 |---|---:|---:|---:|---|
-| **Task 8** (Cyberpunk Lantern) | `93/100` (`436.1s`, `0` v-to) | `100/100` (`311.7s`, `0` v-to) | **`100/100`** (`355.1s`, `0` v-to, `16` parts) | `+7 pts` & `-19%` faster (conformal `mechanical.md` recipe) |
-| **Task 9** (Blind Image-to-3D) | `79/100` (`813.7s`, `1` v-to) | `72/100` (`404.1s`, `0` v-to) | **`83/100`** (`423.1s`, `0` v-to, `36` parts) | Restoring `high` vision effort + `180s` timeout fixed early exit |
-| **House Diorama** (`HOUSE // 1989`) | `83/100` (`868.3s`, `3` v-to; best `91/100`) | `70/100` (`692.3s`, `0` v-to) | **`86/100`** (`520.4s`, `0` v-to, `79` parts + `146` inst) | Explicit `-Y` front convention fixed 180° flipped houses; `-40%` faster, `0` vision timeouts |
+| **Task 8** (Cyberpunk Lantern) | `93/100` (`436.1s`, `0` v-to) | `100/100` (`311.7s`, `0` v-to) | **`100/100`** (`355.1s`, `0` v-to, `16` parts) | The trial completed 2 of 3 runs. |
+| **Task 9** (Blind Image-to-3D) | `79/100` (`813.7s`, `1` v-to) | `72/100` (`404.1s`, `0` v-to) | **`83/100`** (`423.1s`, `0` v-to, `36` parts) | Verification scored below the 0.8.1 Tuned result of 85. |
+| **House Diorama** (`HOUSE // 1989`) | `83/100` (`868.3s`, `3` v-to; best `91/100`) | `70/100` (`692.3s`, `0` v-to) | **`86/100`** (`520.4s`, `0` v-to, `79` parts + `146` inst) | Control median 83, best 91. Verification scored 86. |
 
-| Upgraded `sculta-3d` — Task 8 (`100/100`, `5.9m`) | Upgraded `sculta-3d` — Task 9 (`83/100`, `7.1m`) | Upgraded `sculta-3d` — House (`86/100`, `8.7m`) | Best A/B Control — House (`91/100`, `14.5m`) |
+| Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) — Task 8 (`100/100`, `5.9m`) | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) — Task 9 (`83/100`, `7.1m`) | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) — House (`86/100`, `8.7m`) | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (control, best of 3) — House (`91/100`, `14.5m`) |
 | :---: | :---: | :---: | :---: |
-| ![Upgraded Task 8](assets/renders/sculta_3d_upgraded_task_8.png) | ![Upgraded Task 9](assets/renders/sculta_3d_upgraded_task_9_profile.png) | ![Upgraded House](assets/renders/diorama_hermes_iq4xs_upgraded_iso.png) | ![Best Control House](assets/renders/diorama_hermes_iq4xs_ab_best_iso.png) |
+| ![Verification Task 8](assets/renders/sculta_3d_upgraded_task_8.png) | ![Verification Task 9](assets/renders/sculta_3d_upgraded_task_9_profile.png) | ![Verification House](assets/renders/diorama_hermes_iq4xs_upgraded_iso.png) | ![Best Control House](assets/renders/diorama_hermes_iq4xs_ab_best_iso.png) |
 | [3D GLB](assets/models/sculta_3d_upgraded_task_8.glb) · [Script](scripts/sculta_3d_upgraded/task_8.sculta) | [3D GLB](assets/models/sculta_3d_upgraded_task_9.glb) · [.3MF](assets/printable/sculta_3d_upgraded_task_9.3mf) · [Script](scripts/sculta_3d_upgraded/task_9.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs_upgraded.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs_upgraded.3mf) · [Script](scripts/diorama/hermes_iq4xs_upgraded.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs_ab_best.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs_ab_best.3mf) · [Script](scripts/diorama/hermes_iq4xs_ab_best.sculta) |
+
+## Arm directory
+
+| Study | Model · Quant · Engine · Mode |
+|---|---|
+| Nine tasks | Gemini Helium · Undisclosed quant · Cloud (version undisclosed) · High |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.1 · Tuned |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.1 · Raw |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q5_K_M · glimmer-turbo v0.8.1 · Tuned |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q5_K_M · glimmer-turbo v0.8.1 · Raw |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q5_K_L · glimmer-turbo v0.8.1 · Tuned |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q5_K_L · glimmer-turbo v0.8.1 · Raw |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q4_K_XL + abliteration LoRA · glimmer-turbo v0.7.3 · Tuned |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-Q4_K_XL + abliteration LoRA · glimmer-turbo v0.7.3 · Raw |
+| Nine tasks | Qwen4-35B-A3B · UD3.5 Q6_K_XL · Strata 0.1.94 + MTP · Tuned |
+| Nine tasks | Qwen4-35B-A3B · UD3.5 Q6_K_XL · Strata 0.1.94 + MTP · Raw + Superpowers |
+| Nine tasks | Qwen4-35B-A3B · UD3.5 Q4_K_XL · Strata 0.1.94 + MTP · Tuned |
+| Nine tasks | Qwen4-35B-A3B · UD3.5 Q4_K_XL · Strata 0.1.94 + MTP · Raw |
+| Nine tasks | NemoChonk-Nano-95B-A7B · GSQ-RCO IQ3_S · Strata 0.1.99 + DMTP5 · Tuned |
+| Nine tasks | NemoChonk-Nano-95B-A7B · GSQ-RCO IQ3_S · Strata 0.1.99 + DMTP5 · Raw |
+| Nine tasks | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) |
+| House | Gemini · FP/BF16 · Google Cloud API (version undisclosed) · Antigravity |
+| House | Muse-Glimmer-1.5-30B · UD-IQ4_XS + Spellbreak F16 LoRA · glimmer-turbo v0.8.1 · sculta-3d |
+| House | Muse-Glimmer-1.5-30B · UD-IQ4_XS + Spellbreak F16 LoRA · glimmer-turbo v0.8.1 · sculta-3d + Superpowers high |
+| House | Muse-Glimmer-1.5-30B · UD-IQ4_XS + Spellbreak F16 LoRA · glimmer-turbo v0.8.1 · sculta-3d + Superpowers xhigh |
+| House | Qwen4-35B-A3B · UD3.5 Q6_K_XL · Strata 0.1.94 + MTP · sculta-3d + Superpowers |
+| House | Qwen4-35B-A3B · UD3.5 Q4_K_XL · Strata 0.1.94 + MTP · sculta-3d + Superpowers |
+| House | NemoChonk-Nano-95B-A7B · GSQ-RCO IQ3_S · Strata 0.1.99 + DMTP5 · sculta-3d + Superpowers |
+| House | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (verification) |
+| House | Muse-Glimmer-1.5-30B · UD-IQ4_XS · glimmer-turbo v0.8.3 · sculta-3d (control, best of 3) |

@@ -4,9 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let DATA = null;
-let currentTaskId = 8; // Default to Task 8 (Hero Asset — Upgraded sculta-3d 100/100 in 355s vs Prev Tuned 93/100!)
+let currentTaskId = 8;
 let activeTierFilter = 'all';
-let activePreset = 'he_vs_upgraded';
+let activePreset = 'he_vs_verification';
 let leftArmKey = 'helium';
 let rightArmKey = 'turbo_iq4xs_upgraded';
 let syncCameras = true;
@@ -45,8 +45,8 @@ function resolvePresetArms(task, preset) {
   const iqBest = bestOf('turbo_iq4xs_raw', 'turbo_iq4xs_tuned');
   const q5mBest = bestOf('turbo_q5m_raw', 'turbo_q5m_tuned');
   const q5lBest = bestOf('turbo_q5_raw', 'turbo_q5_tuned');
-  if (preset === 'he_vs_upgraded') return ['helium', task.arms.turbo_iq4xs_upgraded ? 'turbo_iq4xs_upgraded' : iqBest];
-  if (preset === 'upgraded_vs_prev_iq4xs') return task.arms.turbo_iq4xs_upgraded ? [iqBest, 'turbo_iq4xs_upgraded'] : ['turbo_iq4xs_raw', iqBest];
+  if (preset === 'he_vs_verification') return ['helium', task.arms.turbo_iq4xs_upgraded ? 'turbo_iq4xs_upgraded' : iqBest];
+  if (preset === 'iq4xs_versions') return task.arms.turbo_iq4xs_upgraded ? [iqBest, 'turbo_iq4xs_upgraded'] : ['turbo_iq4xs_raw', iqBest];
   if (preset === 'q6_vs_q4') return [qwenBest, qwenQ4Best];
   if (preset === 'he_vs_qwen4') return ['helium', qwenBest];
   if (preset === 'iq4xs_vs_qwen4') return [iqBest, qwenBest];
@@ -324,27 +324,27 @@ function renderKPIs() {
   const tqi = DATA.summary.turbo_iq4xs;
   const upBadge = up
     ? (up.completed_tasks === 9
-        ? `<b>9/9</b> strict pass · T8 <b>${up.t8_score}</b> (${up.t8_wall_s}s) · T9 <b>${up.t9_score}</b> (${up.t9_wall_s}s) · <b>${up.vision_timeouts}</b> v-to`
+        ? `<b>9/9</b> strict evaluations · T7 exited at turn 35 · T8 <b>${up.t8_score}</b> (${up.t8_wall_s}s) · T9 <b>${up.t9_score}</b> (${up.t9_wall_s}s) · <b>${up.vision_timeouts}</b> v-to`
         : `<b>${up.completed_tasks}/9</b> live (T2–T7 running) · T8 <b>${up.t8_score}</b> (${up.t8_wall_s}s) · T9 <b>${up.t9_score}</b> (${up.t9_wall_s}s) · <b>${up.vision_timeouts}</b> v-to`)
     : 'Pending';
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-label">Gemini Helium (High) · Cloud</div>
+      <div class="kpi-label">${esc(armFullLabel("helium"))}</div>
       <div class="kpi-val" style="color:var(--helium)">${sAll.helium_avg_score} / 100</div>
       <div class="kpi-sub"><b>9/9</b> strict pass · T1–T8: <b>100</b> · T9: <b>99</b></div>
     </div>
     <div class="kpi-card" style="border-color:rgba(236,72,153,0.55)">
-      <div class="kpi-label" style="color:#f472b6">★ Upgraded sculta-3d (UD-IQ4_XS · v0.8.3)</div>
+      <div class="kpi-label">${esc(armFullLabel("turbo_iq4xs_upgraded"))}</div>
       <div class="kpi-val" style="color:#ec4899">${up ? up.all_avg : '—'} <span style="font-size:14px;color:var(--muted)">/ 100${up && up.completed_tasks < 9 ? ` (${up.completed_tasks}/9)` : ''}</span></div>
       <div class="kpi-sub">${upBadge}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Prev Hermes + UD-IQ4_XS (v0.8.1 · 1M)</div>
-      <div class="kpi-val" style="color:#f43f5e">${tqi.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${tqi.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Best</span></div>
-      <div class="kpi-sub">Prev Tuned T8: <b>${tqi.tuned_t8_score}</b> (${tqi.tuned_t8_wall_s}s) · T9: <b>${tqi.tuned_t9_score}</b> (${tqi.tuned_t9_wall_s}s)</div>
+      <div class="kpi-label">${esc(armFullLabel("turbo_iq4xs_raw"))} / Tuned</div>
+      <div class="kpi-val" style="color:#f43f5e">${tqi.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${tqi.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Best per task</span></div>
+      <div class="kpi-sub">Tuned T8: <b>${tqi.tuned_t8_score}</b> (${tqi.tuned_t8_wall_s}s) · T9: <b>${tqi.tuned_t9_score}</b> (${tqi.tuned_t9_wall_s}s)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata + MTP)</div>
+      <div class="kpi-label">${esc(armFullLabel("qwen4_35b_raw"))} / Tuned</div>
       <div class="kpi-val" style="color:#f59e0b">${q4.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${q4.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Tuned</span></div>
       <div class="kpi-sub">Tuned T8: <b>${q4.tuned_t8_score}</b> · T9: <b>${q4.tuned_t9_score}</b> (29 parts) · <b>${q4.avg_decode_tps} tok/s</b> avg</div>
     </div>
@@ -416,11 +416,7 @@ function renderTaskCards() {
     const q5mt = t.arms.turbo_q5m_tuned;
     const tqBest = up || ((iqt && iqt.score > iqr.score) ? iqt : iqr);
     const tqColor = up ? '#f472b6' : '#22c55e';
-    const tqTitle = up
-      ? `Upgraded sculta-3d · UD-IQ4_XS (glimmer-turbo v0.8.3)`
-      : ((iqt && iqt.score > iqr.score)
-          ? `Prev UD-IQ4_XS + glimmer-turbo v0.8.1 (Tuned sculta-3d)`
-          : `Prev UD-IQ4_XS + glimmer-turbo v0.8.1 (Raw Baseline)`);
+    const tqTitle = armFullLabel(up ? 'turbo_iq4xs_upgraded' : (tqBest === iqt ? 'turbo_iq4xs_tuned' : 'turbo_iq4xs_raw'));
     const q5lBest = t.arms.turbo_q5_tuned || t.arms.turbo_q5_raw;
 
     const heDl = [
@@ -441,9 +437,9 @@ function renderTaskCards() {
       : `<div style="padding:40px 20px;text-align:center;color:var(--muted)">No SVG blueprint exported.</div>`;
 
     const upBadge = up
-      ? `<span style="color:#f472b6">★ Upgraded sculta-3d (v0.8.3): <b>${up.score}/100</b> (${up.telemetry.wall_seconds}s)</span> · `
-      : `<span style="color:var(--muted)">Upgraded sculta-3d: ⏳ running</span> · `;
-    const deltaBadge = `${upBadge}Prev UD-IQ4_XS: <b>${iqr.score}</b>${iqt ? `/${iqt.score}` : ''} · UD-Q5_K_M: <b>${q5mr.score}</b>${q5mt ? `/${q5mt.score}` : ''} · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · Prev Q4_K: <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
+      ? `<span style="color:#f472b6">${esc(armLabel('turbo_iq4xs_upgraded'))}: <b>${up.score}/100</b> (${up.telemetry.wall_seconds}s)</span> · `
+      : `<span style="color:var(--muted)">Verification: ⏳ running</span> · `;
+    const deltaBadge = `${upBadge}UD-IQ4_XS v0.8.1: <b>${iqr.score}</b>${iqt ? `/${iqt.score}` : ''} · UD-Q5_K_M: <b>${q5mr.score}</b>${q5mt ? `/${q5mt.score}` : ''} · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · UD-Q4_K_XL v0.7.3: <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
 
     return `
       <article class="task-card" data-card-task="${t.id}">
@@ -490,7 +486,7 @@ function renderTaskCards() {
                 <span>Parts: <b>${tqBest.part_count}</b></span>
                 <span>Decode: <b>${tqBest.telemetry.decode_tps || '—'} tok/s</b></span>
                 <span>BBox: <b>${tqBest.overall_size_mm ? '[' + tqBest.overall_size_mm.join(' × ') + '] mm' : 'N/A'}</b></span>
-                <span>Prev UD-IQ4_XS: <b>${(iqt && iqt.score > iqr.score ? iqt : iqr).score}/100</b></span>
+                <span>UD-IQ4_XS v0.8.1: <b>${(iqt && iqt.score > iqr.score ? iqt : iqr).score}/100</b></span>
               </div>
             </div>
           </div>

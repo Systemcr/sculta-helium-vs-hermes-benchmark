@@ -1,5 +1,5 @@
 {
-  "title": "Controlled 3-Repeat Blind A/B Validation & Upgraded sculta-3d Profile",
+  "title": "Sculta profile study \u00b7 18 paired-study runs and 3 verification runs",
   "date": "2026-12-30",
   "server": {
     "model": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3)",
@@ -16,7 +16,7 @@
       "median_seconds": 436.14,
       "median_score": 93
     },
-    "8 v2": {
+    "8 trial": {
       "runs": 3,
       "completed": 2,
       "median_seconds": 311.73,
@@ -28,7 +28,7 @@
       "median_seconds": 813.71,
       "median_score": 79
     },
-    "9 v2": {
+    "9 trial": {
       "runs": 3,
       "completed": 3,
       "median_seconds": 404.1,
@@ -40,7 +40,7 @@
       "median_seconds": 868.29,
       "median_score": 83
     },
-    "house v2": {
+    "house trial": {
       "runs": 3,
       "completed": 3,
       "median_seconds": 692.32,
@@ -61,12 +61,13 @@
       "visual": null,
       "total": 93,
       "recovered": null,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "1-8-v2",
+      "run": "1-8-trial",
       "task": "8",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 311.73,
       "engineering": {
@@ -76,7 +77,8 @@
       "visual": null,
       "total": 93,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "1-9-control",
@@ -91,12 +93,13 @@
       "visual": 19,
       "total": 79,
       "recovered": null,
-      "vision_timeouts": 1
+      "vision_timeouts": 1,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "1-9-v2",
+      "run": "1-9-trial",
       "task": "9",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 475.07,
       "engineering": {
@@ -106,7 +109,8 @@
       "visual": 12,
       "total": 72,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "1-house-control",
@@ -121,12 +125,13 @@
       "visual": 33,
       "total": 83,
       "recovered": null,
-      "vision_timeouts": 1
+      "vision_timeouts": 1,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "1-house-v2",
+      "run": "1-house-trial",
       "task": "house",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 703.38,
       "engineering": {
@@ -136,7 +141,8 @@
       "visual": 17,
       "total": 65,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "2-8-control",
@@ -151,12 +157,13 @@
       "visual": null,
       "total": 93,
       "recovered": null,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "2-8-v2",
+      "run": "2-8-trial",
       "task": "8",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 345.28,
       "engineering": {
@@ -166,7 +173,8 @@
       "visual": null,
       "total": 100,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "2-9-control",
@@ -181,12 +189,13 @@
       "visual": 10,
       "total": 70,
       "recovered": null,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "2-9-v2",
+      "run": "2-9-trial",
       "task": "9",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 404.1,
       "engineering": {
@@ -196,7 +205,8 @@
       "visual": 18,
       "total": 78,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "2-house-control",
@@ -211,12 +221,13 @@
       "visual": 29,
       "total": 79,
       "recovered": null,
-      "vision_timeouts": 1
+      "vision_timeouts": 1,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "2-house-v2",
+      "run": "2-house-trial",
       "task": "house",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 692.32,
       "engineering": {
@@ -226,7 +237,8 @@
       "visual": 22,
       "total": 72,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "3-8-control",
@@ -241,12 +253,13 @@
       "visual": null,
       "total": 93,
       "recovered": null,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "3-8-v2",
+      "run": "3-8-trial",
       "task": "8",
-      "arm": "v2",
+      "arm": "trial",
       "complete": false,
       "seconds": 198.22,
       "engineering": {
@@ -256,7 +269,8 @@
       "visual": null,
       "total": 100,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "3-9-control",
@@ -271,12 +285,13 @@
       "visual": 22,
       "total": 82,
       "recovered": null,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "3-9-v2",
+      "run": "3-9-trial",
       "task": "9",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 289.58,
       "engineering": {
@@ -286,7 +301,8 @@
       "visual": 10,
       "total": 70,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     },
     {
       "run": "3-house-control",
@@ -301,12 +317,13 @@
       "visual": 41,
       "total": 91,
       "recovered": null,
-      "vision_timeouts": 1
+      "vision_timeouts": 1,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)"
     },
     {
-      "run": "3-house-v2",
+      "run": "3-house-trial",
       "task": "house",
-      "arm": "v2",
+      "arm": "trial",
       "complete": true,
       "seconds": 594.4,
       "engineering": {
@@ -316,10 +333,11 @@
       "visual": 20,
       "total": 70,
       "recovered": false,
-      "vision_timeouts": 0
+      "vision_timeouts": 0,
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)"
     }
   ],
-  "upgraded_sculta_3d_verification": {
+  "verification": {
     "note": "Applied 3 fixes from blind A/B diagnosis (explicit -Y front orientation, high vision effort + 180s timeout, removed stale # expected_instances warning) and overwrote live sculta-3d profile.",
     "runs": [
       {
@@ -332,7 +350,8 @@
         "total": 100,
         "vision_timeouts": 0,
         "parts": 16,
-        "instances": 0
+        "instances": 0,
+        "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)"
       },
       {
         "task": "9",
@@ -344,7 +363,8 @@
         "total": 83,
         "vision_timeouts": 0,
         "parts": 36,
-        "instances": 0
+        "instances": 0,
+        "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)"
       },
       {
         "task": "house",
@@ -356,8 +376,14 @@
         "total": 86,
         "vision_timeouts": 0,
         "parts": 79,
-        "instances": 146
+        "instances": 146,
+        "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)"
       }
     ]
+  },
+  "arm_labels": {
+    "control": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (control)",
+    "trial": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (trial)",
+    "verification": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)"
   }
 }

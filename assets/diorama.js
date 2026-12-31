@@ -240,7 +240,7 @@ async function init() {
     ...PREFERRED_ARM_ORDER.filter(k => DATA.arms[k]),
     ...Object.keys(DATA.arms).filter(k => !PREFERRED_ARM_ORDER.includes(k)),
   ];
-  const optsHtml = allKeys.map(k => `<option value="${k}">${DATA.arms[k].short || DATA.arms[k].label} (${DATA.arms[k].score}/100)</option>`).join('');
+  const optsHtml = allKeys.map(k => `<option value="${k}">${DATA.arms[k].label} (${DATA.arms[k].score}/100)</option>`).join('');
   const selL = document.getElementById('selLeft');
   const selR = document.getElementById('selRight');
   selL.innerHTML = optsHtml; selR.innerHTML = optsHtml;
@@ -260,7 +260,7 @@ async function init() {
     const toks = rt.total_tokens ? `${(rt.total_tokens / 1e6).toFixed(2)}M` : '—';
     return `
       <tr>
-        <td><b>${a.short || a.label}</b><br/><span style="color:#94a3b8">${rt.model_id || k}</span></td>
+        <td><b>${a.label}</b><br/><span style="color:#94a3b8">${rt.model_id || a.label}</span></td>
         <td><b>${rt.quant || '—'}</b></td>
         <td>${rt.engine || '—'}<br/><span style="color:#94a3b8">${rt.gpu_vram || ''}</span></td>
         <td>${rt.context_len || '—'}<br/><span style="color:#94a3b8">${rt.kv_cache || ''}</span></td>
@@ -274,7 +274,7 @@ async function init() {
   }).join('');
   const summaryNotes = allKeys.map((k, idx) => {
     const a = DATA.arms[k];
-    return `<div><b>${idx + 1}. ${a.short || a.label} (${a.score}/100):</b> ${a.visual_notes || ''}</div>`;
+    return `<div><b>${idx + 1}. ${a.label} (${a.score}/100):</b> ${a.visual_notes || ''}</div>`;
   }).join('');
   document.getElementById('refMeta').innerHTML = `
     <strong style="font-size:14px">${allKeys.length}-Arm Sculta v0.5.1 Japanese House Diorama Showdown — Full Model, Quant &amp; Runtime Parameters</strong>

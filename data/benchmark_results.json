@@ -1,18 +1,18 @@
 {
   "benchmark": {
-    "name": "Sculta v0.5.1 3D CAD Agent Benchmark (Tier 1 & Tier 2): Gemini Helium (High) vs. Hermes Agent (Muse-Glimmer-1.5-30B)",
+    "name": "Sculta v0.5.1 CAD benchmark \u00b7 Tiers 1\u20133",
     "date": "2026-12-26",
     "sculta_version": "0.5.1",
     "sculta_repo": "https://github.com/wrong-nebula/sculta",
     "arms": {
       "helium": {
-        "label": "Gemini Helium (High)",
+        "label": "Gemini Helium \u00b7 Undisclosed quant \u00b7 Cloud (version undisclosed) \u00b7 High",
         "runtime": "Antigravity Subagent (Cloud)",
         "model": "Gemini Helium (High)",
         "cost_note": "Cloud API"
       },
       "hermes": {
-        "label": "Hermes Agent \u00b7 Muse-Glimmer-1.5-30B (UD-Q4_K_XL + abliteration-lora + glimmer-turbo v0.7.3)",
+        "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q4_K_XL + abliteration LoRA \u00b7 glimmer-turbo v0.7.3 \u00b7 Raw",
         "runtime": "Local Headless RTX 3090 24 GB (glimmer-turbo-win v0.7.3, Unsloth UD-Q4_K_XL + mrfakename abliteration-lora, mmproj-Q8_0 VRAM-swap, 1M ctx)",
         "model": "muse-glimmer-1.5-30b",
         "cost_note": "$0.00 local inference"
@@ -6414,7 +6414,9 @@
             "cache_read_tokens": 1526019,
             "output_tokens": 36905,
             "total_tokens": 1598455,
-            "timed_out": false
+            "timed_out": false,
+            "exit_code": 1,
+            "turn_limit": 35
           },
           "files": {
             "glb": "assets/models/turbo_iq4xs_upgraded_task_7.glb",
@@ -18046,7 +18048,7 @@
       "overall_9_task_helium_avg": 99.89
     },
     "turbo_q5": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1)",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_L \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw / Tuned",
       "raw_all_avg": 92.78,
       "raw_tier1_avg": 98.75,
       "raw_tier2_avg": 98.25,
@@ -18062,7 +18064,7 @@
       "effective_9_task_tuned_pass": 9
     },
     "turbo_q5m": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_M + glimmer-turbo v0.8.1)",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_M \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw / Tuned",
       "raw_all_avg": 94.33,
       "raw_tier1_avg": 96.25,
       "raw_tier2_avg": 100.0,
@@ -18081,7 +18083,7 @@
       "effective_9_task_tuned_pass": 9
     },
     "turbo_iq4xs": {
-      "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.1)",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw / Tuned",
       "raw_all_avg": 96.44,
       "raw_tier1_avg": 96.25,
       "raw_tier2_avg": 100.0,
@@ -18101,7 +18103,7 @@
       "effective_9_task_tuned_pass": 9
     },
     "qwen4_35b": {
-      "label": "Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP)",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q6_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw / Tuned",
       "raw_all_avg": 63.0,
       "raw_tier1_avg": 97.5,
       "raw_tier2_avg": 30.25,
@@ -18122,7 +18124,7 @@
       "note": "Default Hermes Raw profile had obra/superpowers globally enabled (brainstorming ceremony caused 4/9 timeouts on Tier 2-3); tuned -p sculta-3d-qwen4 (--oneshot + sculta-mcp) scored 100/100 on Task 8 and 86/100 on Task 9 (highest local Task 9 score alongside UD-Q5_K_L Tuned)."
     },
     "qwen4_35b_q4kxl": {
-      "label": "Qwen4-35B-A3B UD3.5 Q4_K_XL (Strata 0.1.94 + MTP)",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q4_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw / Tuned",
       "raw_all_avg": 78.22,
       "raw_tier1_avg": 96.25,
       "raw_tier2_avg": 59.25,
@@ -18142,7 +18144,7 @@
       "effective_9_task_tuned_pass": 8
     },
     "nemochonk_iq3s": {
-      "label": "NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S (Strata 0.1.99 + DMTP5)",
+      "label": "NemoChonk-Nano-95B-A7B \u00b7 GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 \u00b7 Raw / Tuned",
       "raw_all_avg": 97.33,
       "raw_tier1_avg": 98.75,
       "raw_tier2_avg": 98.25,
@@ -18162,7 +18164,7 @@
       "effective_9_task_tuned_pass": 9
     },
     "turbo_iq4xs_upgraded": {
-      "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3) \u00b7 Upgraded sculta-3d",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)",
       "completed_tasks": 9,
       "completed_ids": [
         1,
@@ -18189,104 +18191,105 @@
       "t8_score": 100,
       "t9_score": 83,
       "t8_wall_s": 355.11,
-      "t9_wall_s": 423.1
+      "t9_wall_s": 423.1,
+      "completion_note": "Nine scripts passed strict evaluation. Task 7 reached its 35-turn limit with a disconnected lid and exited with code 1."
     }
   },
   "arms_meta": {
     "helium": {
-      "label": "Gemini Helium (High)",
-      "short": "Helium (Cloud)",
-      "engine": "Cloud Frontier",
+      "label": "Gemini Helium \u00b7 Undisclosed quant \u00b7 Cloud (version undisclosed) \u00b7 High",
+      "short": "Gemini Helium \u00b7 Undisclosed quant \u00b7 Cloud (version undisclosed) \u00b7 High",
+      "engine": "Cloud (version undisclosed)",
       "color": "#60a5fa"
     },
     "turbo_iq4xs_tuned": {
-      "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.1) \u00b7 Tuned sculta-3d",
-      "short": "UD-IQ4_XS Tuned (1M \u00b7 VRAM-Swap)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 IQ4_XS \u00b7 1M ctx \u00b7 Vision Q8_0 VRAM-swap \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#f43f5e"
     },
     "turbo_iq4xs_raw": {
-      "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.1) \u00b7 Raw Baseline",
-      "short": "UD-IQ4_XS Raw (1M \u00b7 VRAM-Swap)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 IQ4_XS \u00b7 1M ctx \u00b7 Vision Q8_0 VRAM-swap \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#fb7185"
     },
     "turbo_q5m_tuned": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_M + glimmer-turbo v0.8.1) \u00b7 Tuned sculta-3d",
-      "short": "UD-Q5_K_M Tuned (Speculative)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 Q5_K_M \u00b7 262K ctx \u00b7 Speculative \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_M \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_M \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#22c55e"
     },
     "turbo_q5m_raw": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_M + glimmer-turbo v0.8.1) \u00b7 Raw Baseline",
-      "short": "UD-Q5_K_M Raw (Speculative)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 Q5_K_M \u00b7 262K ctx \u00b7 Speculative \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_M \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_M \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#10b981"
     },
     "turbo_q5_tuned": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1) \u00b7 Tuned sculta-3d",
-      "short": "UD-Q5_K_L Tuned (glimmer-turbo)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 Q5_K_L \u00b7 262K ctx \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_L \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_L \u00b7 glimmer-turbo v0.8.1 \u00b7 Tuned",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#38bdf8"
     },
     "turbo_q5_raw": {
-      "label": "Muse-Glimmer-1.5-30B (UD-Q5_K_L + glimmer-turbo v0.8.1) \u00b7 Raw Baseline",
-      "short": "UD-Q5_K_L Raw (glimmer-turbo)",
-      "engine": "glimmer-turbo v0.8.1 \u00b7 Q5_K_L \u00b7 262K ctx \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_L \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q5_K_L \u00b7 glimmer-turbo v0.8.1 \u00b7 Raw",
+      "engine": "glimmer-turbo v0.8.1",
       "color": "#2dd4bf"
     },
     "hermes_tuned": {
-      "label": "Muse-Glimmer-1.5-30B (Q4_K, 1M ctx) \u00b7 Tuned sculta-3d",
-      "short": "Q4_K Tuned (Prev)",
-      "engine": "Previous Q4_K (1M ctx) \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q4_K_XL + abliteration LoRA \u00b7 glimmer-turbo v0.7.3 \u00b7 Tuned",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q4_K_XL + abliteration LoRA \u00b7 glimmer-turbo v0.7.3 \u00b7 Tuned",
+      "engine": "glimmer-turbo v0.7.3",
       "color": "#a78bfa"
     },
     "hermes": {
-      "label": "Muse-Glimmer-1.5-30B (Q4_K, 1M ctx) \u00b7 Raw Baseline",
-      "short": "Q4_K Raw (Prev)",
-      "engine": "Previous Q4_K (1M ctx) \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-Q4_K_XL + abliteration LoRA \u00b7 glimmer-turbo v0.7.3 \u00b7 Raw",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-Q4_K_XL + abliteration LoRA \u00b7 glimmer-turbo v0.7.3 \u00b7 Raw",
+      "engine": "glimmer-turbo v0.7.3",
       "color": "#fbbf24"
     },
     "qwen4_35b_tuned": {
-      "label": "Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP) \u00b7 Tuned sculta-3d-qwen4",
-      "short": "Qwen4-35B Tuned (Strata + MTP)",
-      "engine": "Strata 0.1.94 + MTP \u00b7 UD3.5 Q6_K_XL \u00b7 192K int8 KV \u00b7 Vision BF16 GPU \u00b7 RTX 3090",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q6_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Tuned",
+      "short": "Qwen4-35B-A3B \u00b7 UD3.5 Q6_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Tuned",
+      "engine": "Strata 0.1.94 + MTP",
       "color": "#f59e0b"
     },
     "qwen4_35b_raw": {
-      "label": "Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP) \u00b7 Raw CLI (+ superpowers)",
-      "short": "Qwen4-35B Raw (Strata + MTP)",
-      "engine": "Strata 0.1.94 + MTP \u00b7 UD3.5 Q6_K_XL \u00b7 192K int8 KV \u00b7 Vision BF16 GPU \u00b7 RTX 3090",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q6_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw + Superpowers",
+      "short": "Qwen4-35B-A3B \u00b7 UD3.5 Q6_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw + Superpowers",
+      "engine": "Strata 0.1.94 + MTP",
       "color": "#fbbf24"
     },
     "qwen4_35b_q4kxl_tuned": {
-      "label": "Qwen4-35B-A3B UD3.5 Q4_K_XL (Strata 0.1.94 + MTP) \u00b7 Tuned sculta-3d-qwen4-q4kxl",
-      "short": "Qwen4-35B Q4_K_XL Tuned",
-      "engine": "Strata 0.1.94 + MTP \u00b7 UD3.5 Q4_K_XL \u00b7 192K int8 KV \u00b7 Vision BF16 GPU \u00b7 RTX 3090",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q4_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Tuned",
+      "short": "Qwen4-35B-A3B \u00b7 UD3.5 Q4_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Tuned",
+      "engine": "Strata 0.1.94 + MTP",
       "color": "#f97316"
     },
     "qwen4_35b_q4kxl_raw": {
-      "label": "Qwen4-35B-A3B UD3.5 Q4_K_XL (Strata 0.1.94 + MTP) \u00b7 Clean Raw CLI",
-      "short": "Qwen4-35B Q4_K_XL Raw",
-      "engine": "Strata 0.1.94 + MTP \u00b7 UD3.5 Q4_K_XL \u00b7 192K int8 KV \u00b7 Vision BF16 GPU \u00b7 RTX 3090",
+      "label": "Qwen4-35B-A3B \u00b7 UD3.5 Q4_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw",
+      "short": "Qwen4-35B-A3B \u00b7 UD3.5 Q4_K_XL \u00b7 Strata 0.1.94 + MTP \u00b7 Raw",
+      "engine": "Strata 0.1.94 + MTP",
       "color": "#fb923c"
     },
     "nemochonk_iq3s_tuned": {
-      "label": "NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S (Strata 0.1.99 + DMTP5) \u00b7 Tuned sculta-3d-nemochonk-iq3s",
-      "short": "NemoChonk-95B IQ3_S Tuned",
-      "engine": "Strata 0.1.99 + DMTP5 \u00b7 GSQ-RCO IQ3_S \u00b7 192K q8_0 elastic KV \u00b7 Dynamic GPU Vision \u00b7 RTX 3090",
+      "label": "NemoChonk-Nano-95B-A7B \u00b7 GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 \u00b7 Tuned",
+      "short": "NemoChonk-Nano-95B-A7B \u00b7 GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 \u00b7 Tuned",
+      "engine": "Strata 0.1.99 + DMTP5",
       "color": "#f59e0b"
     },
     "nemochonk_iq3s_raw": {
-      "label": "NemoChonk-Nano-95B-A7B GSQ-RCO IQ3_S (Strata 0.1.99 + DMTP5) \u00b7 Clean Raw CLI",
-      "short": "NemoChonk-95B IQ3_S Raw",
-      "engine": "Strata 0.1.99 + DMTP5 \u00b7 GSQ-RCO IQ3_S \u00b7 192K q8_0 elastic KV \u00b7 Dynamic GPU Vision \u00b7 RTX 3090",
+      "label": "NemoChonk-Nano-95B-A7B \u00b7 GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 \u00b7 Raw",
+      "short": "NemoChonk-Nano-95B-A7B \u00b7 GSQ-RCO IQ3_S \u00b7 Strata 0.1.99 + DMTP5 \u00b7 Raw",
+      "engine": "Strata 0.1.99 + DMTP5",
       "color": "#fbbf24"
     },
     "turbo_iq4xs_upgraded": {
-      "label": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3) \u00b7 Upgraded sculta-3d",
-      "short": "UD-IQ4_XS \u00b7 Upgraded sculta-3d (v0.8.3)",
-      "engine": "glimmer-turbo v0.8.3 \u00b7 UD-IQ4_XS \u00b7 512K ctx \u00b7 Vision Q8_0 (180s) \u00b7 RTX 3090",
+      "label": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 UD-IQ4_XS \u00b7 glimmer-turbo v0.8.3 \u00b7 sculta-3d (verification)",
+      "engine": "glimmer-turbo v0.8.3",
       "color": "#ec4899"
     }
   }
