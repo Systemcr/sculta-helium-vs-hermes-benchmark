@@ -296,6 +296,88 @@
         "blueprint": "assets/blueprints/diorama_nemochonk_iq3s.svg",
         "script": "scripts/diorama/nemochonk_iq3s.sculta"
       }
+    },
+    "hermes_iq4xs_upgraded": {
+      "label": "Muse-Glimmer-1.5-30B UD-IQ4_XS (glimmer-turbo v0.8.3 \u00b7 Upgraded sculta-3d \u00b7 RTX 3090)",
+      "short": "Muse-Glimmer UD-IQ4_XS \u00b7 Upgraded sculta-3d (3090)",
+      "score": 86,
+      "eng_score": 50,
+      "visual_score": 36,
+      "visual_notes": "Upgraded sculta-3d profile (50/50 eng + 36/50 visual in 8.7 min \u2014 40% faster than A/B control with 0 vision timeouts): 79 watertight parts + 146 instances, 0 lint, glass + emissive, correct -Y front orientation, ribbed 2F & 1F kawara roofs + ridge finials, gutters/downspouts, Yagi antenna, 2F amado shutter, front door + warm 3-pane sidelight + sconce, pierced breeze-block front wall + aligned iron gate + mailbox, drain grate + manhole, pole + hazard stripes + pegs + transformer + inward streetlight, and branched multi-tone left tree.",
+      "wall_seconds": 520.43,
+      "eval_ms": 4.99,
+      "part_count": 79,
+      "instances": 146,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 319928,
+      "threemf_bytes": 743684,
+      "script_lines": 167,
+      "runtime": {
+        "model_id": "muse-glimmer-1.5-30b",
+        "quant": "UD-IQ4_XS",
+        "engine": "glimmer-turbo v0.8.3 (cu131 sm_86)",
+        "context_len": "512K (524,288)",
+        "kv_cache": "q4_1 / q8_0 SWA KV (-np 8 -kvu)",
+        "vision": "Vision Q8_0 (VRAM-swap \u00b7 180s timeout \u00b7 0 timeouts)",
+        "sampling": "temp=1.0 \u00b7 top_p=0.95 \u00b7 top_k=64",
+        "harness": "Hermes (upgraded sculta-3d \u00b7 sculta-mcp \u00b7 no superpowers)",
+        "reasoning_effort": "high (main & vision)",
+        "gpu_vram": "RTX 3090 (21.92 / 24.0 GB)",
+        "api_calls": 35,
+        "vision_calls": 4,
+        "total_tokens": 1633184,
+        "reasoning_tokens": 0
+      },
+      "files": {
+        "glb": "assets/models/diorama_hermes_iq4xs_upgraded.glb",
+        "threemf": "assets/printable/diorama_hermes_iq4xs_upgraded.3mf",
+        "iso": "assets/renders/diorama_hermes_iq4xs_upgraded_iso.png",
+        "quad": "assets/renders/diorama_hermes_iq4xs_upgraded_quad.png",
+        "blueprint": "assets/blueprints/diorama_hermes_iq4xs_upgraded.svg",
+        "script": "scripts/diorama/hermes_iq4xs_upgraded.sculta"
+      }
+    },
+    "hermes_iq4xs_ab_best": {
+      "label": "Muse-Glimmer-1.5-30B UD-IQ4_XS (glimmer-turbo v0.8.3 \u00b7 Best A/B Control \u00b7 RTX 3090)",
+      "short": "Muse-Glimmer UD-IQ4_XS \u00b7 Best A/B Control (3090)",
+      "score": 91,
+      "eng_score": 50,
+      "visual_score": 41,
+      "visual_notes": "Highest blind-scored local Muse-Glimmer diorama (50/50 eng + 41/50 independent blind visual in 14.5 min, 1 vision timeout): stepped 2F + wrap-around 1F gable roofs with uniform kawara ribs, wood fascia & exposed rafter tails, slatted cedar amado shutter, twin attic vents on both gables, complete entry door + warm sidelight + sconce, Yagi antenna + gutters/downspouts, 3-side mortar-grid wall + aligned gate + nameplate/mailbox, sagging overhead & drop wires, and green bushes with pink & yellow blossoms.",
+      "wall_seconds": 868.29,
+      "eval_ms": 8.88,
+      "part_count": 99,
+      "instances": 271,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 429128,
+      "threemf_bytes": 849713,
+      "script_lines": 279,
+      "runtime": {
+        "model_id": "muse-glimmer-1.5-30b",
+        "quant": "UD-IQ4_XS",
+        "engine": "glimmer-turbo v0.8.3 (cu131 sm_86)",
+        "context_len": "768K (786,432)",
+        "kv_cache": "q4_1 / q8_0 SWA KV (-np 8 -kvu)",
+        "vision": "Vision Q8_0 (VRAM-swap \u00b7 120s timeout \u00b7 1 timeout)",
+        "sampling": "temp=1.0 \u00b7 top_p=0.95 \u00b7 top_k=64",
+        "harness": "Hermes (baseline sculta-3d control \u00b7 sculta-mcp \u00b7 no superpowers)",
+        "reasoning_effort": "high (main & vision)",
+        "gpu_vram": "RTX 3090 (21.92 / 24.0 GB)",
+        "api_calls": 36,
+        "vision_calls": 6,
+        "total_tokens": 1856000,
+        "reasoning_tokens": 0
+      },
+      "files": {
+        "glb": "assets/models/diorama_hermes_iq4xs_ab_best.glb",
+        "threemf": "assets/printable/diorama_hermes_iq4xs_ab_best.3mf",
+        "iso": "assets/renders/diorama_hermes_iq4xs_ab_best_iso.png",
+        "quad": "assets/renders/diorama_hermes_iq4xs_ab_best_quad.png",
+        "blueprint": "assets/blueprints/diorama_hermes_iq4xs_ab_best.svg",
+        "script": "scripts/diorama/hermes_iq4xs_ab_best.sculta"
+      }
     }
   }
 }

@@ -66,3 +66,20 @@ All local RTX 3090 runs used **Hermes Agent (`hermes.exe`)** in both Raw Baselin
 | [3D GLB](assets/models/diorama_cloud.glb) · [.3MF](assets/printable/diorama_cloud.3mf) · [Script](scripts/diorama/cloud.sculta) | [3D GLB](assets/models/diorama_qwen4_35b.glb) · [.3MF](assets/printable/diorama_qwen4_35b.3mf) · [Script](scripts/diorama/qwen4_35b.sculta) | [3D GLB](assets/models/diorama_qwen4_35b_q4kxl.glb) · [.3MF](assets/printable/diorama_qwen4_35b_q4kxl.3mf) · [Script](scripts/diorama/qwen4_35b_q4kxl.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs.3mf) · [Script](scripts/diorama/hermes_iq4xs.sculta) |
 
 > \* **`Qwen4-35B-A3B UD3.5 Q4_K_XL`** hit `max_iterations_reached(80/80)` during Stage 4 zoom polish before running final `.glb`/`.3mf` export (`30/50` strict eng + `40/50` visual = `70/100`); its `model.sculta` itself evaluates cleanly (`94` watertight parts, `0` lint) and was exported via `sculta eval --strict` so you can orbit it live in `diorama.html`.
+
+---
+
+## Controlled 18-Run Blind A/B Profile Study & Upgraded `sculta-3d` (`Muse-Glimmer-1.5-30B UD-IQ4_XS`)
+
+We ran a strictly controlled, 3-repeat alternating A/B test (`18` runs on **`Muse-Glimmer-1.5-30B UD-IQ4_XS + glimmer-turbo v0.8.3`**, `RTX 3090`, `superpowers` disabled, isolated disposable sessions, independent blind visual scoring on all 12 Task 9 & House renders) comparing the baseline `sculta-3d` profile against the initial audited profile, diagnosed three concrete defects from the blind visual audit, applied them directly into the production **`sculta-3d`** profile, and re-verified across all 3 tasks ([raw JSON](data/sculta_3d_ab_results.json)):
+
+| Task | Baseline Control (`3` repeats, median) | Initial Audited Profile (`3` repeats, median) | **Final Upgraded `sculta-3d` (Live Profile)** | Key Takeaway |
+|---|---:|---:|---:|---|
+| **Task 8** (Cyberpunk Lantern) | `93/100` (`436.1s`, `0` v-to) | `100/100` (`311.7s`, `0` v-to) | **`100/100`** (`355.1s`, `0` v-to, `16` parts) | `+7 pts` & `-19%` faster (conformal `mechanical.md` recipe) |
+| **Task 9** (Blind Image-to-3D) | `79/100` (`813.7s`, `1` v-to) | `72/100` (`404.1s`, `0` v-to) | **`83/100`** (`423.1s`, `0` v-to, `36` parts) | Restoring `high` vision effort + `180s` timeout fixed early exit |
+| **House Diorama** (`HOUSE // 1989`) | `83/100` (`868.3s`, `3` v-to; best `91/100`) | `70/100` (`692.3s`, `0` v-to) | **`86/100`** (`520.4s`, `0` v-to, `79` parts + `146` inst) | Explicit `-Y` front convention fixed 180° flipped houses; `-40%` faster, `0` vision timeouts |
+
+| Upgraded `sculta-3d` — Task 8 (`100/100`, `5.9m`) | Upgraded `sculta-3d` — Task 9 (`83/100`, `7.1m`) | Upgraded `sculta-3d` — House (`86/100`, `8.7m`) | Best A/B Control — House (`91/100`, `14.5m`) |
+| :---: | :---: | :---: | :---: |
+| ![Upgraded Task 8](assets/renders/sculta_3d_upgraded_task_8.png) | ![Upgraded Task 9](assets/renders/sculta_3d_upgraded_task_9_profile.png) | ![Upgraded House](assets/renders/diorama_hermes_iq4xs_upgraded_iso.png) | ![Best Control House](assets/renders/diorama_hermes_iq4xs_ab_best_iso.png) |
+| [3D GLB](assets/models/sculta_3d_upgraded_task_8.glb) · [Script](scripts/sculta_3d_upgraded/task_8.sculta) | [3D GLB](assets/models/sculta_3d_upgraded_task_9.glb) · [.3MF](assets/printable/sculta_3d_upgraded_task_9.3mf) · [Script](scripts/sculta_3d_upgraded/task_9.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs_upgraded.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs_upgraded.3mf) · [Script](scripts/diorama/hermes_iq4xs_upgraded.sculta) | [3D GLB](assets/models/diorama_hermes_iq4xs_ab_best.glb) · [.3MF](assets/printable/diorama_hermes_iq4xs_ab_best.3mf) · [Script](scripts/diorama/hermes_iq4xs_ab_best.sculta) |

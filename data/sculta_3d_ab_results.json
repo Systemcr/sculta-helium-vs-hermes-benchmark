@@ -1,0 +1,363 @@
+{
+  "title": "Controlled 3-Repeat Blind A/B Validation & Upgraded sculta-3d Profile",
+  "date": "2026-12-30",
+  "server": {
+    "model": "Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3)",
+    "weights": "Muse-Glimmer-1.5-30B-UD-IQ4_XS.gguf",
+    "engine": "glimmer-turbo v0.8.3 (cu131 sm_86)",
+    "kv_cache": "q4_1 / q8_0 SWA KV (-np 8 -kvu)",
+    "vision": "Vision Q8_0 (VRAM-swap)",
+    "gpu": "NVIDIA GeForce RTX 3090 (24 GB)"
+  },
+  "ab_18_run_summary": {
+    "8 control": {
+      "runs": 3,
+      "completed": 3,
+      "median_seconds": 436.14,
+      "median_score": 93
+    },
+    "8 v2": {
+      "runs": 3,
+      "completed": 2,
+      "median_seconds": 311.73,
+      "median_score": 100
+    },
+    "9 control": {
+      "runs": 3,
+      "completed": 3,
+      "median_seconds": 813.71,
+      "median_score": 79
+    },
+    "9 v2": {
+      "runs": 3,
+      "completed": 3,
+      "median_seconds": 404.1,
+      "median_score": 72
+    },
+    "house control": {
+      "runs": 3,
+      "completed": 3,
+      "median_seconds": 868.29,
+      "median_score": 83
+    },
+    "house v2": {
+      "runs": 3,
+      "completed": 3,
+      "median_seconds": 692.32,
+      "median_score": 70
+    }
+  },
+  "ab_18_runs": [
+    {
+      "run": "1-8-control",
+      "task": "8",
+      "arm": "control",
+      "complete": true,
+      "seconds": 408.02,
+      "engineering": {
+        "points": 93,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 93,
+      "recovered": null,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "1-8-v2",
+      "task": "8",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 311.73,
+      "engineering": {
+        "points": 93,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 93,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "1-9-control",
+      "task": "9",
+      "arm": "control",
+      "complete": true,
+      "seconds": 967.74,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 19,
+      "total": 79,
+      "recovered": null,
+      "vision_timeouts": 1
+    },
+    {
+      "run": "1-9-v2",
+      "task": "9",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 475.07,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 12,
+      "total": 72,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "1-house-control",
+      "task": "house",
+      "arm": "control",
+      "complete": true,
+      "seconds": 979.6,
+      "engineering": {
+        "points": 50,
+        "maximum": 50
+      },
+      "visual": 33,
+      "total": 83,
+      "recovered": null,
+      "vision_timeouts": 1
+    },
+    {
+      "run": "1-house-v2",
+      "task": "house",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 703.38,
+      "engineering": {
+        "points": 48,
+        "maximum": 50
+      },
+      "visual": 17,
+      "total": 65,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "2-8-control",
+      "task": "8",
+      "arm": "control",
+      "complete": true,
+      "seconds": 455.76,
+      "engineering": {
+        "points": 93,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 93,
+      "recovered": null,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "2-8-v2",
+      "task": "8",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 345.28,
+      "engineering": {
+        "points": 100,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 100,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "2-9-control",
+      "task": "9",
+      "arm": "control",
+      "complete": true,
+      "seconds": 813.71,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 10,
+      "total": 70,
+      "recovered": null,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "2-9-v2",
+      "task": "9",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 404.1,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 18,
+      "total": 78,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "2-house-control",
+      "task": "house",
+      "arm": "control",
+      "complete": true,
+      "seconds": 780.75,
+      "engineering": {
+        "points": 50,
+        "maximum": 50
+      },
+      "visual": 29,
+      "total": 79,
+      "recovered": null,
+      "vision_timeouts": 1
+    },
+    {
+      "run": "2-house-v2",
+      "task": "house",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 692.32,
+      "engineering": {
+        "points": 50,
+        "maximum": 50
+      },
+      "visual": 22,
+      "total": 72,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "3-8-control",
+      "task": "8",
+      "arm": "control",
+      "complete": true,
+      "seconds": 436.14,
+      "engineering": {
+        "points": 93,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 93,
+      "recovered": null,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "3-8-v2",
+      "task": "8",
+      "arm": "v2",
+      "complete": false,
+      "seconds": 198.22,
+      "engineering": {
+        "points": 100,
+        "maximum": 100
+      },
+      "visual": null,
+      "total": 100,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "3-9-control",
+      "task": "9",
+      "arm": "control",
+      "complete": true,
+      "seconds": 773.03,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 22,
+      "total": 82,
+      "recovered": null,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "3-9-v2",
+      "task": "9",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 289.58,
+      "engineering": {
+        "points": 60,
+        "maximum": 60
+      },
+      "visual": 10,
+      "total": 70,
+      "recovered": false,
+      "vision_timeouts": 0
+    },
+    {
+      "run": "3-house-control",
+      "task": "house",
+      "arm": "control",
+      "complete": true,
+      "seconds": 868.29,
+      "engineering": {
+        "points": 50,
+        "maximum": 50
+      },
+      "visual": 41,
+      "total": 91,
+      "recovered": null,
+      "vision_timeouts": 1
+    },
+    {
+      "run": "3-house-v2",
+      "task": "house",
+      "arm": "v2",
+      "complete": true,
+      "seconds": 594.4,
+      "engineering": {
+        "points": 50,
+        "maximum": 50
+      },
+      "visual": 20,
+      "total": 70,
+      "recovered": false,
+      "vision_timeouts": 0
+    }
+  ],
+  "upgraded_sculta_3d_verification": {
+    "note": "Applied 3 fixes from blind A/B diagnosis (explicit -Y front orientation, high vision effort + 180s timeout, removed stale # expected_instances warning) and overwrote live sculta-3d profile.",
+    "runs": [
+      {
+        "task": "8",
+        "complete": true,
+        "wall_seconds": 355.11,
+        "eng_score": 100,
+        "eng_max": 100,
+        "visual_score": null,
+        "total": 100,
+        "vision_timeouts": 0,
+        "parts": 16,
+        "instances": 0
+      },
+      {
+        "task": "9",
+        "complete": true,
+        "wall_seconds": 423.1,
+        "eng_score": 60,
+        "eng_max": 60,
+        "visual_score": 23,
+        "total": 83,
+        "vision_timeouts": 0,
+        "parts": 36,
+        "instances": 0
+      },
+      {
+        "task": "house",
+        "complete": true,
+        "wall_seconds": 520.43,
+        "eng_score": 50,
+        "eng_max": 50,
+        "visual_score": 36,
+        "total": 86,
+        "vision_timeouts": 0,
+        "parts": 79,
+        "instances": 146
+      }
+    ]
+  }
+}

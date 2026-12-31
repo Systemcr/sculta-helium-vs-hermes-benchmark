@@ -11,7 +11,7 @@ let wireframeOn = false;
 let isSyncing = false;
 let soloMode = false;
 
-const PREFERRED_ARM_ORDER = ['cloud', 'qwen4_35b', 'qwen4_35b_q4kxl', 'hermes_iq4xs', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high'];
+const PREFERRED_ARM_ORDER = ['cloud', 'qwen4_35b', 'qwen4_35b_q4kxl', 'hermes_iq4xs_ab_best', 'hermes_iq4xs_upgraded', 'hermes_iq4xs', 'hermes_iq4xs_sp_xhigh', 'hermes_iq4xs_sp_high'];
 const loader = new GLTFLoader();
 const vps = {};
 
