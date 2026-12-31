@@ -1,0 +1,15 @@
+units("mm")
+
+# Precision 4-bolt rectangular mounting flange
+# Base plate 80 (X) x 40 (Y) x 8 (Z), centered in X/Y, Z 0..8
+# Central bore r=10 at (0,0); four bolt holes r=3 at (+/-28, +/-12)
+# Bevel applied to plain plate first (outer top rim only), then holes cut
+# with overshoot so cutters clear both faces cleanly.
+
+flange = box(80, 40, 8, z0=0)
+  | mat("brushed_steel", color=(0.72, 0.74, 0.76), metallic=0.9, roughness=0.25)
+  | bevel("top_rim", 0.9)
+  | cut(cyl(10, 10, z0=-1))
+  | cut(cyl(3, 10, z0=-1), at=[(28, 12, 0), (28, -12, 0), (-28, 12, 0), (-28, -12, 0)])
+
+section(flange, 4.0)

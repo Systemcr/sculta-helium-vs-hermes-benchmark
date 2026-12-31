@@ -1,0 +1,70 @@
+units("mm")
+# Hot Wheels-style fastback coupe, nose +X, side profile in front view (-Y).
+# Length 80 mm, width 30 mm, wheel r 7.6, ground z=0.
+
+def _tire() = revolve([(4.9,-2.7),(7.2,-2.7),(7.6,-1.6),(7.6,1.6),(7.2,2.7),(4.9,2.7),(4.9,-2.7)], segs=40) | rot(90,0,0)
+def _rim() = cyl(5.6,1.4,segs=40) | rot(90,0,0) | cut(cyl(1.6,2.2,segs=20) | rot(90,0,0), at=[(3.8*cos(2*pi*i/5), 0, 3.8*sin(2*pi*i/5)) for i in range(5)]) | add(cyl(1.7,1.9,segs=20) | rot(90,0,0))
+
+_body_prof = fillet2d([(38,5,2),(39.5,10,2),(38,14,3),(28,15.2,2),(8,15.8,2),(-10,15.5,2),(-28,15,2),(-38,14.5,2),(-40,10,2),(-39,5,2),(-28,4.6,2),(0,4.4,1),(28,4.6,2)], segs=4)
+body = extrude2d(_body_prof, -14.5, 14.5, plane="xz")
+body = body | cut(cyl(8.6,9,segs=40) | rot(90,0,0), at=[(27,11,7.6),(27,-11,7.6),(-27,11,7.6),(-27,-11,7.6)])
+body = body | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/body") | intent("seated")
+
+chassis = box(60,22,2.2) | move(0,0,4.0) | mat("grey_plastic", color=(0.62,0.63,0.64), metallic=0.0, roughness=0.6) | group("car/chassis") | intent("seated")
+
+_roof_prof = fillet2d([(-24,21.6,1.5),(-10,23.3,1.5),(2,22.3,1.5),(5,21,1.5),(3,20,1),(-22,20,1)], segs=4)
+roof = extrude2d(_roof_prof, -10, 10, plane="xz")
+roof = roof | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/cabin") | intent("seated")
+
+a_pillar_r = extrude2d([(3,15.5),(6,15.5),(2,22),(-1,22)], 9, 10.6, plane="xz") | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/cabin") | intent("seated")
+a_pillar_l = extrude2d([(3,15.5),(6,15.5),(2,22),(-1,22)], -10.6, -9, plane="xz") | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/cabin") | intent("seated")
+rear_pillar_r = extrude2d([(-20,21.5),(-24,21.5),(-30,15),(-26,15)], 9, 10.6, plane="xz") | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/cabin") | intent("seated")
+rear_pillar_l = extrude2d([(-20,21.5),(-24,21.5),(-30,15),(-26,15)], -10.6, -9, plane="xz") | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/cabin") | intent("seated")
+
+glass_side_r = extrude2d([(1,16.2),(-2,21.2),(-19,21),(-23,16.2)], 10.3, 11.1, plane="xz") | mat("green_glass", color=(0.35,0.75,0.55), metallic=0.0, roughness=0.12, transmission=0.55, alpha=0.82) | group("car/cabin") | intent("seated")
+glass_side_l = extrude2d([(1,16.2),(-2,21.2),(-19,21),(-23,16.2)], -11.1, -10.3, plane="xz") | mat("green_glass", color=(0.35,0.75,0.55), metallic=0.0, roughness=0.12, transmission=0.55, alpha=0.82) | group("car/cabin") | intent("seated")
+windshield = box(1.2,18,6.8) | rot(0,-30,0) | move(1.5,0,19) | mat("green_glass", color=(0.35,0.75,0.55), metallic=0.0, roughness=0.12, transmission=0.55, alpha=0.82) | group("car/cabin") | intent("seated")
+rear_glass = box(1.2,18,7.0) | rot(0,32,0) | move(-26,0,18.5) | mat("green_glass", color=(0.35,0.75,0.55), metallic=0.0, roughness=0.12, transmission=0.55, alpha=0.82) | group("car/cabin") | intent("seated")
+
+interior = box(26,17,5) | move(-11,0,17.8)
+interior = interior | add(box(7,7,3.5) | move(-15,4.6,19.2)) | add(box(7,7,3.5) | move(-15,-4.6,19.2)) | add(box(7,7,3.5) | move(-22,4.6,19.2)) | add(box(7,7,3.5) | move(-22,-4.6,19.2))
+interior = interior | mat("interior_black", color=(0.05,0.05,0.06), metallic=0.0, roughness=0.9) | group("car/cabin") | intent("seated")
+
+blower = box(18,11,1.0) | move(13,0,15.9)
+blower = blower | add(box(16,9,3.5) | move(13,0,17.4)) | add(cyl(1.8,3.5,segs=20) | move(13,3,20.5)) | add(cyl(1.8,3.5,segs=20) | move(13,-3,20.5)) | add(cyl(2.3,1.0,segs=20) | move(13,3,22.6)) | add(cyl(2.3,1.0,segs=20) | move(13,-3,22.6))
+blower = blower | mat("chrome", color=(0.92,0.94,0.97), metallic=0.95, roughness=0.22) | group("car/engine") | intent("seated")
+blower_top = box(12,7,1.6) | move(13,0,19.5) | mat("black_top", color=(0.05,0.05,0.05), metallic=0.3, roughness=0.5) | group("car/engine") | intent("seated")
+
+front_bumper = box(3.5,26,3.5) | move(39.5,0,7.5)
+front_bumper = front_bumper | add(box(4,24,2) | move(39,0,5.0)) | mat("grey_plastic", color=(0.62,0.63,0.64), metallic=0.0, roughness=0.6) | group("car/trim") | intent("seated")
+rear_bumper = box(3.5,28,4.2) | move(-39.5,0,7.2) | mat("grey_plastic", color=(0.62,0.63,0.64), metallic=0.0, roughness=0.6) | group("car/trim") | intent("seated")
+
+headlight_r = box(1.2,5,2.2) | move(39.2,7,12.5) | mat("headlight", color=(1.0,0.98,0.85), metallic=0.2, roughness=0.15, emissive=(1.0,0.95,0.7), emissive_strength=0.6) | group("car/trim") | intent("seated")
+headlight_l = box(1.2,5,2.2) | move(39.2,-7,12.5) | mat("headlight", color=(1.0,0.98,0.85), metallic=0.2, roughness=0.15, emissive=(1.0,0.95,0.7), emissive_strength=0.6) | group("car/trim") | intent("seated")
+
+exhaust_r = cyl(1.2,10,segs=16) | rot(0,90,0) | move(10.5,12,5.2)
+exhaust_r = exhaust_r | add(cyl(1.0,4.2,segs=14) | move(6,12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(9,12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(12,12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(15,12,3.4))
+exhaust_r = exhaust_r | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.12) | group("car/engine") | intent("seated")
+exhaust_l = cyl(1.2,10,segs=16) | rot(0,90,0) | move(10.5,-12,5.2)
+exhaust_l = exhaust_l | add(cyl(1.0,4.2,segs=14) | move(6,-12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(9,-12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(12,-12,3.4)) | add(cyl(1.0,4.2,segs=14) | move(15,-12,3.4))
+exhaust_l = exhaust_l | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.12) | group("car/engine") | intent("seated")
+
+_flame_pts = [(18,12),(12,12.8),(6,12),(-2,13),(-10,12.2),(-18,12.8),(-18,11.2),(-10,10.2),(-2,10.2),(6,10.6),(12,10.2),(18,10.8)]
+flame_r = extrude2d(_flame_pts, 14.55, 14.85, plane="xz") | mat("flame_orange", color=(0.95,0.45,0.05), metallic=0.0, roughness=0.35) | group("car/graphics") | intent("seated")
+flame_l = extrude2d(_flame_pts, -14.85, -14.55, plane="xz") | mat("flame_orange", color=(0.95,0.45,0.05), metallic=0.0, roughness=0.35) | group("car/graphics") | intent("seated")
+
+tire_fr = _tire() | move(27,11.8,7.6) | mat("rubber", color=(0.04,0.04,0.04), metallic=0.0, roughness=0.92) | group("car/wheels") | intent("seated")
+tire_fl = _tire() | move(27,-11.8,7.6) | mat("rubber", color=(0.04,0.04,0.04), metallic=0.0, roughness=0.92) | group("car/wheels") | intent("seated")
+tire_rr = _tire() | move(-27,11.8,7.6) | mat("rubber", color=(0.04,0.04,0.04), metallic=0.0, roughness=0.92) | group("car/wheels") | intent("seated")
+tire_rl = _tire() | move(-27,-11.8,7.6) | mat("rubber", color=(0.04,0.04,0.04), metallic=0.0, roughness=0.92) | group("car/wheels") | intent("seated")
+rim_fr = _rim() | move(27,11.8,7.6) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.1) | group("car/wheels") | intent("seated")
+rim_fl = _rim() | move(27,-11.8,7.6) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.1) | group("car/wheels") | intent("seated")
+rim_rr = _rim() | move(-27,11.8,7.6) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.1) | group("car/wheels") | intent("seated")
+rim_rl = _rim() | move(-27,-11.8,7.6) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.1) | group("car/wheels") | intent("seated")
+
+mirror_r = box(1.6,1.2,2.0) | move(3,14.2,17.5) | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/trim") | intent("seated")
+mirror_l = box(1.6,1.2,2.0) | move(3,-14.2,17.5) | mat("white_paint", color=(0.96,0.97,0.98), metallic=0.15, roughness=0.18) | group("car/trim") | intent("seated")
+handle_r = box(3.0,0.5,0.8) | move(-6,14.6,13.8) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.15) | group("car/trim") | intent("seated")
+handle_l = box(3.0,0.5,0.8) | move(-6,-14.6,13.8) | mat("chrome", color=(0.9,0.92,0.95), metallic=1.0, roughness=0.15) | group("car/trim") | intent("seated")
+taillight_r = box(1.2,5,2.2) | move(-39.2,7,12.5) | mat("taillight", color=(0.8,0.1,0.08), metallic=0.1, roughness=0.2, emissive=(0.7,0.05,0.03), emissive_strength=0.5) | group("car/trim") | intent("seated")
+taillight_l = box(1.2,5,2.2) | move(-39.2,-7,12.5) | mat("taillight", color=(0.8,0.1,0.08), metallic=0.1, roughness=0.2, emissive=(0.7,0.05,0.03), emissive_strength=0.5) | group("car/trim") | intent("seated")

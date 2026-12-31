@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Hermes + Muse-Glimmer-1.5-30B (UD-IQ4_XS vs. UD-Q5_K_M vs. UD-Q5_K_L vs. Q4_K)</title>
-  <meta name="description" content="9-task Tier 1–3 Sculta v0.5.1 3D CAD, Kinematics & Blind Image-to-3D Benchmark comparing Gemini Helium (High) vs. Muse-Glimmer-1.5-30B across UD-Q5_K_M (speculative), UD-Q5_K_L, and UD-Q4_K_XL + abliteration-lora (v0.7.3) with live Dual WebGL 3D GLB Viewer." />
+  <title>Sculta v0.5.1 3D CAD Benchmark — Gemini Helium (High) vs. Hermes Upgraded sculta-3d &amp; Local 3090 Models</title>
+  <meta name="description" content="9-task Tier 1–3 Sculta v0.5.1 3D CAD, Kinematics &amp; Blind Image-to-3D Benchmark comparing Gemini Helium (High) vs. Hermes Upgraded sculta-3d (Muse-Glimmer UD-IQ4_XS v0.8.3) and local RTX 3090 models with live Dual WebGL 3D GLB Viewer." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -42,15 +42,15 @@
     <section class="hero">
       <div class="hero-badges">
         <span class="pill pill-helium">Cloud: Gemini Helium (High)</span>
-        <span class="pill pill-hermes">Local 3090 (Best Raw): Muse-Glimmer UD-IQ4_XS (96.44 Raw · 0 Timeouts)</span>
-        <span class="pill pill-neutral" style="border-color:rgba(245,158,11,0.5);color:#fbbf24">New Local 3090: Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP · Tuned T8 100 / T9 86)</span>
+        <span class="pill pill-neutral" style="border-color:rgba(236,72,153,0.65);color:#f472b6">NEW · Upgraded sculta-3d (v0.8.3): Muse-Glimmer UD-IQ4_XS · T8 100 · T9 83 · 0 Vision Timeouts</span>
+        <span class="pill pill-hermes">Prev Best Raw: Muse-Glimmer UD-IQ4_XS (96.44 Raw · 0 Timeouts)</span>
+        <span class="pill pill-neutral" style="border-color:rgba(245,158,11,0.5);color:#fbbf24">Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP · Tuned T8 100 / T9 86)</span>
       </div>
       <h1>Cloud Frontier vs. Local 30B Agentic 3D CAD, Kinematics &amp; Image-to-3D</h1>
       <p class="hero-lead">
         Nine isolated, strict-watertight 3D modeling benchmarks spanning <strong>Tier 1 (Core CAD, Tasks 1–4)</strong>,
         <strong>Tier 2 (Complex Mechanisms &amp; Hero Assets, Tasks 5–8)</strong>, and <strong>Tier 3 (Blind Multimodal Image-to-3D, Task 9)</strong> —
-        comparing <strong>Gemini Helium (High)</strong> against five local RTX 3090 <strong>Hermes Agent</strong> stacks across <strong>11 benchmark arms</strong>:
-        <strong>Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata 0.1.94 + MTP)</strong>, <strong>Muse-Glimmer UD-IQ4_XS (1M + Vision Q8_0 VRAM-swap)</strong>, <strong>UD-Q5_K_M (Speculative)</strong>, <strong>UD-Q5_K_L</strong>, and <strong>Q4_K</strong>.
+        comparing <strong>Gemini Helium (High)</strong> against local RTX 3090 <strong>Hermes Agent</strong> stacks across <strong>16 selectable arms</strong>, including the newly overwritten <strong>Upgraded <code>sculta-3d</code></strong> profile on <strong>Muse-Glimmer-1.5-30B (UD-IQ4_XS + glimmer-turbo v0.8.3)</strong> alongside <strong>NemoChonk-95B IQ3_S</strong>, <strong>Qwen4-35B-A3B (Q6_K_XL &amp; Q4_K_XL)</strong>, and previous <strong>Muse-Glimmer</strong> baselines.
       </p>
       <div class="kpi-grid" id="kpiGrid"></div>
     </section>
@@ -73,11 +73,12 @@
           <button class="tool-btn active" id="btnGrid" type="button">⊞ Grid</button>
         </div>
         <div class="toolbar-group" id="compareModeBar">
-          <button class="tool-btn active" data-preset="he_vs_iq4xs" type="button">Helium vs. UD-IQ4_XS</button>
+          <button class="tool-btn active" data-preset="he_vs_upgraded" type="button">★ Helium vs. Upgraded sculta-3d</button>
+          <button class="tool-btn" data-preset="upgraded_vs_prev_iq4xs" type="button">Upgraded vs. Prev UD-IQ4_XS</button>
+          <button class="tool-btn" data-preset="he_vs_iq4xs" type="button">Helium vs. Prev UD-IQ4_XS</button>
           <button class="tool-btn" data-preset="q6_vs_q4" type="button">Qwen4: Q6_K_XL vs. Q4_K_XL</button>
           <button class="tool-btn" data-preset="he_vs_qwen4" type="button">Helium vs. Qwen4 Q6_K_XL</button>
           <button class="tool-btn" data-preset="iq4xs_vs_qwen4" type="button">UD-IQ4_XS vs. Qwen4</button>
-          <button class="tool-btn" data-preset="iq4xs_vs_q5m" type="button">UD-IQ4_XS vs. UD-Q5_K_M</button>
         </div>
         <div class="toolbar-group">
           <button class="tool-btn" data-cam="iso" type="button">Iso</button>
@@ -152,13 +153,14 @@
               <th>Tier</th>
               <th>Task</th>
               <th>Helium</th>
+              <th style="color:#f472b6">Upgraded sculta-3d<br/><span style="font-weight:400;font-size:11px;color:#f472b6">UD-IQ4_XS (v0.8.3)</span></th>
               <th>Qwen4 Q6_K_XL<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (Strata)</span></th>
               <th>Qwen4 Q4_K_XL<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (Strata)</span></th>
-              <th>UD-IQ4_XS<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (1M)</span></th>
+              <th>Prev UD-IQ4_XS<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned (v0.8.1)</span></th>
               <th>UD-Q5_K_M<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
               <th>UD-Q5_K_L<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
               <th>Prev Q4_K<br/><span style="font-weight:400;font-size:11px;color:var(--muted)">Raw / Tuned</span></th>
-              <th>UD-IQ4_XS Speed</th>
+              <th>Upgraded Speed</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -175,7 +177,7 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span>Built with <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener">Sculta v0.5.1</a> &amp; Three.js · Updated 2026-12-27</span>
+      <span>Built with <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener">Sculta v0.5.1</a> &amp; Three.js · Updated 2026-12-30</span>
       <span><a href="https://github.com/Systemcr/sculta-helium-vs-hermes-benchmark" target="_blank" rel="noopener">Systemcr/sculta-helium-vs-hermes-benchmark</a></span>
     </div>
   </footer>

@@ -4,18 +4,18 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 let DATA = null;
-let currentTaskId = 9; // Default to Task 9 (Blind Image-to-3D — UD-IQ4_XS Raw 83 / Tuned 85 with 0 timeouts!)
+let currentTaskId = 8; // Default to Task 8 (Hero Asset — Upgraded sculta-3d 100/100 in 355s vs Prev Tuned 93/100!)
 let activeTierFilter = 'all';
-let activePreset = 'he_vs_iq4xs';
+let activePreset = 'he_vs_upgraded';
 let leftArmKey = 'helium';
-let rightArmKey = 'turbo_iq4xs_tuned';
+let rightArmKey = 'turbo_iq4xs_upgraded';
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
 
-const ARM_ORDER = ['helium', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
+const ARM_ORDER = ['helium', 'turbo_iq4xs_upgraded', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
@@ -45,6 +45,8 @@ function resolvePresetArms(task, preset) {
   const iqBest = bestOf('turbo_iq4xs_raw', 'turbo_iq4xs_tuned');
   const q5mBest = bestOf('turbo_q5m_raw', 'turbo_q5m_tuned');
   const q5lBest = bestOf('turbo_q5_raw', 'turbo_q5_tuned');
+  if (preset === 'he_vs_upgraded') return ['helium', task.arms.turbo_iq4xs_upgraded ? 'turbo_iq4xs_upgraded' : iqBest];
+  if (preset === 'upgraded_vs_prev_iq4xs') return task.arms.turbo_iq4xs_upgraded ? [iqBest, 'turbo_iq4xs_upgraded'] : ['turbo_iq4xs_raw', iqBest];
   if (preset === 'q6_vs_q4') return [qwenBest, qwenQ4Best];
   if (preset === 'he_vs_qwen4') return ['helium', qwenBest];
   if (preset === 'iq4xs_vs_qwen4') return [iqBest, qwenBest];
@@ -317,30 +319,34 @@ async function loadArenaTask(taskId) {
 
 function renderKPIs() {
   const sAll = DATA.summary.all;
+  const up = DATA.summary.turbo_iq4xs_upgraded;
   const q4 = DATA.summary.qwen4_35b;
   const tqi = DATA.summary.turbo_iq4xs;
-  const tqm = DATA.summary.turbo_q5m;
-  const tql = DATA.summary.turbo_q5;
+  const upBadge = up
+    ? (up.completed_tasks === 9
+        ? `<b>9/9</b> strict pass · T8 <b>${up.t8_score}</b> (${up.t8_wall_s}s) · T9 <b>${up.t9_score}</b> (${up.t9_wall_s}s) · <b>${up.vision_timeouts}</b> v-to`
+        : `<b>${up.completed_tasks}/9</b> live (T2–T7 running) · T8 <b>${up.t8_score}</b> (${up.t8_wall_s}s) · T9 <b>${up.t9_score}</b> (${up.t9_wall_s}s) · <b>${up.vision_timeouts}</b> v-to`)
+    : 'Pending';
   document.getElementById('kpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Gemini Helium (High) · Cloud</div>
       <div class="kpi-val" style="color:var(--helium)">${sAll.helium_avg_score} / 100</div>
       <div class="kpi-sub"><b>9/9</b> strict pass · T1–T8: <b>100</b> · T9: <b>99</b></div>
     </div>
+    <div class="kpi-card" style="border-color:rgba(236,72,153,0.55)">
+      <div class="kpi-label" style="color:#f472b6">★ Upgraded sculta-3d (UD-IQ4_XS · v0.8.3)</div>
+      <div class="kpi-val" style="color:#ec4899">${up ? up.all_avg : '—'} <span style="font-size:14px;color:var(--muted)">/ 100${up && up.completed_tasks < 9 ? ` (${up.completed_tasks}/9)` : ''}</span></div>
+      <div class="kpi-sub">${upBadge}</div>
+    </div>
     <div class="kpi-card">
-      <div class="kpi-label">Hermes + UD-IQ4_XS (1M · VRAM-Swap)</div>
+      <div class="kpi-label">Prev Hermes + UD-IQ4_XS (v0.8.1 · 1M)</div>
       <div class="kpi-val" style="color:#f43f5e">${tqi.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${tqi.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Best</span></div>
-      <div class="kpi-sub"><b>11/11</b> clean exit (<b>0 timeouts</b>) · <b>45m</b> total · <b>$0.00</b></div>
+      <div class="kpi-sub">Prev Tuned T8: <b>${tqi.tuned_t8_score}</b> (${tqi.tuned_t8_wall_s}s) · T9: <b>${tqi.tuned_t9_score}</b> (${tqi.tuned_t9_wall_s}s)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Qwen4-35B-A3B UD3.5 Q6_K_XL (Strata + MTP)</div>
       <div class="kpi-val" style="color:#f59e0b">${q4.raw_all_avg} <span style="font-size:14px;color:var(--muted)">Raw</span> · ${q4.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Tuned</span></div>
       <div class="kpi-sub">Tuned T8: <b>${q4.tuned_t8_score}</b> · T9: <b>${q4.tuned_t9_score}</b> (29 parts) · <b>${q4.avg_decode_tps} tok/s</b> avg</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">Muse-Glimmer Q5_K_M / Q5_K_L / Q4_K</div>
-      <div class="kpi-val" style="color:#22c55e">${tqm.best_9_task_avg} <span style="font-size:14px;color:var(--muted)">Q5_M</span> · ${tql.effective_9_task_tuned_avg} <span style="font-size:14px;color:var(--muted)">Q5_L</span></div>
-      <div class="kpi-sub">Q5_M Raw <b>${tqm.raw_all_avg}</b> (${tqm.avg_decode_tps} tok/s) · Q4_K Tuned <b>${DATA.summary.ablation.overall_9_task_tuned_avg}</b></div>
     </div>
   `;
 }
@@ -365,6 +371,7 @@ function renderSummaryTable() {
   const tbody = document.querySelector('#summaryTable tbody');
   tbody.innerHTML = getFilteredTasks().map(t => {
     const he = t.arms.helium;
+    const up = t.arms.turbo_iq4xs_upgraded;
     const qw4r = t.arms.qwen4_35b_raw;
     const qw4t = t.arms.qwen4_35b_tuned;
     const qw4q4r = t.arms.qwen4_35b_q4kxl_raw;
@@ -377,19 +384,22 @@ function renderSummaryTable() {
     const q5lt = t.arms.turbo_q5_tuned;
     const q4r = t.arms.hermes;
     const q4t = t.arms.hermes_tuned;
-    const tpsStr = iqr.telemetry.decode_tps ? `${iqr.telemetry.decode_tps} tok/s` : '—';
+    const speedCell = up
+      ? `${up.telemetry.wall_seconds}s${up.telemetry.decode_tps ? ` · <b>${up.telemetry.decode_tps} tok/s</b>` : ''}`
+      : `<span style="color:var(--muted)">⏳ running</span>`;
     return `
       <tr>
         <td><span class="pill ${t.tier >= 2 ? 'pill-helium' : 'pill-neutral'}">T${t.tier}</span></td>
         <td><strong>Task ${t.id}: ${esc(t.short)}</strong></td>
         <td>${scorePill(he)}</td>
+        <td>${up ? scorePill(up) : '<span style="color:var(--muted)" title="Running on RTX 3090">⏳</span>'}</td>
         <td>${pairPill(qw4r, qw4t)}</td>
         <td>${pairPill(qw4q4r, qw4q4t)}</td>
         <td>${pairPill(iqr, iqt)}</td>
         <td>${pairPill(q5mr, q5mt)}</td>
         <td>${pairPill(q5lr, q5lt)}</td>
         <td>${pairPill(q4r, q4t)}</td>
-        <td>${iqr.telemetry.wall_seconds}s · <b>${tpsStr}</b></td>
+        <td>${speedCell}</td>
       </tr>
     `;
   }).join('');
@@ -399,12 +409,18 @@ function renderTaskCards() {
   const host = document.getElementById('taskCards');
   host.innerHTML = getFilteredTasks().map(t => {
     const he = t.arms.helium;
+    const up = t.arms.turbo_iq4xs_upgraded;
+    const iqr = t.arms.turbo_iq4xs_raw;
+    const iqt = t.arms.turbo_iq4xs_tuned;
     const q5mr = t.arms.turbo_q5m_raw;
     const q5mt = t.arms.turbo_q5m_tuned;
-    const tqBest = (q5mt && q5mt.score > q5mr.score) ? q5mt : q5mr;
-    const tqTitle = (q5mt && q5mt.score > q5mr.score)
-      ? `UD-Q5_K_M + glimmer-turbo v0.8.1 (Tuned sculta-3d)`
-      : `UD-Q5_K_M + glimmer-turbo v0.8.1 (Raw · Speculative)`;
+    const tqBest = up || ((iqt && iqt.score > iqr.score) ? iqt : iqr);
+    const tqColor = up ? '#f472b6' : '#22c55e';
+    const tqTitle = up
+      ? `Upgraded sculta-3d · UD-IQ4_XS (glimmer-turbo v0.8.3)`
+      : ((iqt && iqt.score > iqr.score)
+          ? `Prev UD-IQ4_XS + glimmer-turbo v0.8.1 (Tuned sculta-3d)`
+          : `Prev UD-IQ4_XS + glimmer-turbo v0.8.1 (Raw Baseline)`);
     const q5lBest = t.arms.turbo_q5_tuned || t.arms.turbo_q5_raw;
 
     const heDl = [
@@ -417,14 +433,17 @@ function renderTaskCards() {
     ].filter(Boolean).join(' · ');
 
     const tqRenderHtml = tqBest.files.render
-      ? `<img class="zoomable" src="${tqBest.files.render}" data-zoom-title="Task ${t.id} — ${esc(tqTitle)} Quad Render" alt="UD-Q5_K_M Task ${t.id}" loading="lazy" />`
+      ? `<img class="zoomable" src="${tqBest.files.render}" data-zoom-title="Task ${t.id} — ${esc(tqTitle)} Quad Render" alt="${esc(tqTitle)} Task ${t.id}" loading="lazy" />`
       : `<div style="padding:48px 20px;text-align:center;border:1px dashed var(--border);border-radius:8px;color:#fca5a5"><strong>No Render Exported</strong></div>`;
 
     const tqSvgHtml = tqBest.files.blueprint
-      ? `<img class="zoomable" src="${tqBest.files.blueprint}" data-zoom-title="Task ${t.id} — UD-Q5_K_M SVG Blueprint" alt="UD-Q5_K_M Blueprint" loading="lazy" />`
+      ? `<img class="zoomable" src="${tqBest.files.blueprint}" data-zoom-title="Task ${t.id} — ${esc(tqTitle)} SVG Blueprint" alt="${esc(tqTitle)} Blueprint" loading="lazy" />`
       : `<div style="padding:40px 20px;text-align:center;color:var(--muted)">No SVG blueprint exported.</div>`;
 
-    const deltaBadge = `UD-Q5_K_M Raw: <b>${q5mr.score}</b>${q5mt ? ` / Tuned: <b>${q5mt.score}</b>` : ''} (${q5mr.telemetry.decode_tps || '—'} tok/s) · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · UD-Q4_K_XL + LoRA (v0.7.3): <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
+    const upBadge = up
+      ? `<span style="color:#f472b6">★ Upgraded sculta-3d (v0.8.3): <b>${up.score}/100</b> (${up.telemetry.wall_seconds}s)</span> · `
+      : `<span style="color:var(--muted)">Upgraded sculta-3d: ⏳ running</span> · `;
+    const deltaBadge = `${upBadge}Prev UD-IQ4_XS: <b>${iqr.score}</b>${iqt ? `/${iqt.score}` : ''} · UD-Q5_K_M: <b>${q5mr.score}</b>${q5mt ? `/${q5mt.score}` : ''} · UD-Q5_K_L: <b>${t.arms.turbo_q5_raw.score}</b>${t.arms.turbo_q5_tuned ? `/${t.arms.turbo_q5_tuned.score}` : ''} · Prev Q4_K: <b>${t.arms.hermes.score}</b>${t.arms.hermes_tuned ? `/${t.arms.hermes_tuned.score}` : ''}`;
 
     return `
       <article class="task-card" data-card-task="${t.id}">
@@ -463,7 +482,7 @@ function renderTaskCards() {
             </div>
             <div class="panel-box">
               <div class="panel-title">
-                <span style="color:#22c55e">${esc(tqTitle)} — ${tqBest.score}/100 · ${tqBest.telemetry.wall_seconds}s</span>
+                <span style="color:${tqColor}">${esc(tqTitle)} — ${tqBest.score}/100 · ${tqBest.telemetry.wall_seconds}s</span>
                 <span>${tqDl}</span>
               </div>
               ${tqRenderHtml}
@@ -471,7 +490,7 @@ function renderTaskCards() {
                 <span>Parts: <b>${tqBest.part_count}</b></span>
                 <span>Decode: <b>${tqBest.telemetry.decode_tps || '—'} tok/s</b></span>
                 <span>BBox: <b>${tqBest.overall_size_mm ? '[' + tqBest.overall_size_mm.join(' × ') + '] mm' : 'N/A'}</b></span>
-                <span>UD-Q5_K_L: <b>${q5lBest.score}/100</b></span>
+                <span>Prev UD-IQ4_XS: <b>${(iqt && iqt.score > iqr.score ? iqt : iqr).score}/100</b></span>
               </div>
             </div>
           </div>
@@ -484,7 +503,7 @@ function renderTaskCards() {
               <img class="zoomable" src="${he.files.blueprint}" data-zoom-title="Task ${t.id} — Gemini Helium SVG Blueprint" alt="Helium Blueprint" loading="lazy" />
             </div>
             <div class="panel-box">
-              <div class="panel-title"><span style="color:#22c55e">UD-Q5_K_M (glimmer-turbo v0.8.1) — Orthographic SVG</span>${tqBest.files.blueprint ? `<a href="${tqBest.files.blueprint}" download>.svg ↓</a>` : ''}</div>
+              <div class="panel-title"><span style="color:${tqColor}">${esc(tqTitle)} — Orthographic SVG</span>${tqBest.files.blueprint ? `<a href="${tqBest.files.blueprint}" download>.svg ↓</a>` : ''}</div>
               ${tqSvgHtml}
             </div>
           </div>
@@ -497,7 +516,7 @@ function renderTaskCards() {
               <pre>${esc(he.script_text)}</pre>
             </div>
             <div class="panel-box">
-              <div class="panel-title"><span style="color:#22c55e">UD-Q5_K_M · model.sculta (${tqBest.script_lines} LOC · ${tqBest.script_bytes} B)</span><a href="${tqBest.files.script}" download>.sculta ↓</a></div>
+              <div class="panel-title"><span style="color:${tqColor}">${esc(tqTitle)} · model.sculta (${tqBest.script_lines} LOC · ${tqBest.script_bytes} B)</span><a href="${tqBest.files.script}" download>.sculta ↓</a></div>
               <pre>${esc(tqBest.script_text)}</pre>
             </div>
           </div>
