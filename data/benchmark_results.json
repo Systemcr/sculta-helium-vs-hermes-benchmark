@@ -669,6 +669,70 @@
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_1.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_1.sculta"
           }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 3.01,
+          "overall_size_mm": [
+            80.0,
+            40.0,
+            8.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 332,
+          "faces": 680,
+          "part_count": 1,
+          "parts": [
+            {
+              "name": "flange",
+              "V": 332,
+              "F": 680,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 22107.64,
+              "size": [
+                80.0,
+                40.0,
+                8.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "has_bevel": true,
+            "has_section": true,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 7,
+          "script_bytes": 286,
+          "script_text": "units(\"mm\")\nflange = box(80, 40, 8, z0=0)\n  | bevel(\"top_rim\", 0.9)\n  | mat(\"brushed_steel\", color=(0.62, 0.66, 0.70), metallic=0.9, roughness=0.28)\n  | cut(cyl(10, 10, z0=-1))\n  | cut(cyl(3, 10, z0=-1), at=[(28, 12, 0), (28, -12, 0), (-28, 12, 0), (-28, -12, 0)])\nsection(flange, 4.0)\n",
+          "telemetry": {
+            "wall_seconds": 97.49,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 7,
+            "vision_calls": 1,
+            "input_tokens": 136051,
+            "cache_read_tokens": 114803,
+            "output_tokens": 2095,
+            "total_tokens": 138146,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_1.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_1.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_1.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_1.sculta"
+          }
         }
       }
     },
@@ -1320,6 +1384,70 @@
             "render": "assets/renders/nemochonk_ultra_5090_raw_task_2.png",
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_2.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_2.sculta"
+          }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 95,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 6.64,
+          "overall_size_mm": [
+            100.0,
+            68.0,
+            28.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 664,
+          "faces": 1328,
+          "part_count": 1,
+          "parts": [
+            {
+              "name": "enclosure",
+              "V": 664,
+              "F": 1328,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 37679.597,
+              "size": [
+                100.0,
+                68.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 8,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "uses_2d_sketch": true,
+            "uses_stadium_usbc": false,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 12,
+          "script_bytes": 968,
+          "script_text": "units(\"mm\")\n# Open-top electronics project enclosure: 100 x 68 x 28 mm, centered in X/Y, bottom at Z=0.\n# Rounded 6 mm corners via rect2d + fillet2d -> extrude2d, hollowed with shell(2.5, open_top=true).\nenclosure = extrude2d(rect2d(100, 68) | fillet2d(6, segs=8), 0, 28)\n  | shell(2.5, open_top=true)\n  # PCB standoffs: r=3, Z=2.5..8.5 (6 mm above interior floor), at (+-40, +-24)\n  | add(cyl(3, 6, z0=2.5, segs=32), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])\n  # Blind pilot holes: r=1.25, bottom at Z=4.0 (4.5 mm deep from standoff top 8.5), top overshoots to 9.5; does not pierce floor\n  | cut(cyl(1.25, 5.5, z0=4.0, segs=32), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])\n  # Front (-Y) USB-C cutout: 9.2 wide (X) x 3.4 tall (Z), centered X=0, Z=13.5; cutter spans Y=-37..-31, through the 2.5 mm wall\n  | cut(box(9.2, 6, 3.4, at=(0, -34, 13.5)))\n  | mat(\"charcoal_polymer\", color=(0.16, 0.18, 0.21), metallic=0.0, roughness=0.85)\n",
+          "telemetry": {
+            "wall_seconds": 178.84,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 11,
+            "vision_calls": 1,
+            "input_tokens": 242945,
+            "cache_read_tokens": 219250,
+            "output_tokens": 7009,
+            "total_tokens": 249954,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_2.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_2.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_2.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_2.sculta"
           }
         }
       }
@@ -2197,6 +2325,70 @@
             "render": "assets/renders/nemochonk_ultra_5090_raw_task_3.png",
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_3.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_3.sculta"
+          }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 90,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 168.48,
+          "overall_size_mm": [
+            60.78,
+            37.0,
+            60.78
+          ],
+          "max_dim_err_mm": 1.0,
+          "vertices": 14372,
+          "faces": 15472,
+          "part_count": 1,
+          "parts": [
+            {
+              "name": "bracket",
+              "V": 14372,
+              "F": 15472,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 32684.184,
+              "size": [
+                60.78,
+                37.0,
+                60.78
+              ]
+            }
+          ],
+          "cylinder_count": 3,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "uses_smooth_sdf": true,
+            "zero_sdf_bulge_exact_bbox": false,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 18,
+          "script_bytes": 1144,
+          "script_text": "units(\"mm\")\n# Smooth SDF organic-mechanical gimbal L-bracket, single watertight part.\n# Horizontal base: X 0..60, Y -18..18, Z 0..8\n_base = box(60, 36, 8) | move(30, 0, 4)\n# Vertical upright: X 0..8, Y -18..18, Z 0..60 (meets base at -X corner)\n_up = box(8, 36, 60) | move(4, 0, 30)\n# Centered diagonal gusset rib: 7 mm thick (Y -3.5..3.5), legs 36 mm in X and Z\n# from the inner corner, hypotenuse from (36, 8) to (8, 36) in the inner faces.\n_rib = extrude2d([(0, 0), (36, 0), (0, 36)], -3.5, 3.5) | rot(90, 0, 0)\n# C1 smooth-SDF blending of arm-to-arm and gusset-to-arm transitions.\n# r=1.0 keeps the final bbox at 60.78 x 37.00 x 60.78 (close to 60 x 36 x 60)\n# while preserving the exact 8 mm far-arm thickness; larger r bulges >1.5 mm.\nbracket = _base | smooth_add(_up, 1.0) | smooth_add(_rib, 1.0)\n  | mat(\"anodized aluminum\", color=(0.62, 0.68, 0.78), metallic=0.9, roughness=0.35)\n  # Two d8 mounting through-holes, vertical, at (42, +/-10), piercing the base.\n  | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)])\n  # One d12 pivot bore along X through the vertical arm at (Y=0, Z=44).\n  | cut(cyl(6, 14) | rot(0, 90, 0), at=(4, 0, 44))\n",
+          "telemetry": {
+            "wall_seconds": 230.99,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 15,
+            "vision_calls": 1,
+            "input_tokens": 434403,
+            "cache_read_tokens": 408516,
+            "output_tokens": 13829,
+            "total_tokens": 448232,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_3.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_3.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_3.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_3.sculta"
           }
         }
       }
@@ -3102,6 +3294,93 @@
             "render": "assets/renders/nemochonk_ultra_5090_raw_task_4.png",
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_4.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_4.sculta"
+          }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 3.4,
+          "overall_size_mm": [
+            84.0,
+            64.0,
+            44.0
+          ],
+          "max_dim_err_mm": 0.0,
+          "vertices": 404,
+          "faces": 812,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "housing",
+              "V": 212,
+              "F": 432,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 97722.717,
+              "size": [
+                84.0,
+                40.0,
+                44.0
+              ]
+            },
+            {
+              "name": "shaft",
+              "V": 192,
+              "F": 380,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22374.519,
+              "size": [
+                28.0,
+                64.0,
+                28.0
+              ]
+            }
+          ],
+          "cylinder_count": 5,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "housing, shaft",
+              "status": "CLEAR",
+              "min_dist": 0.9952
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts_eval": true,
+            "two_named_parts_glb": true,
+            "has_assert": true,
+            "cylinders_ok": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 20,
+          "script_bytes": 931,
+          "script_text": "units(\"mm\")\n\nhousing = box(60, 40, 44, z0=0)\n  | add(box(84, 40, 8, z0=0))\n  | cut(cyl(11, 50) | rot(90, 0, 0) | move(0, 0, 24))\n  | cut(cyl(3, 12, z0=-2) | move(-36, 0, 0))\n  | cut(cyl(3, 12, z0=-2) | move(36, 0, 0))\n  | mat(\"dark anodized aluminum\", color=(0.22, 0.26, 0.32), metallic=0.85, roughness=0.35)\n\nshaft = cyl(10, 64) | rot(90, 0, 0) | move(0, 0, 24)\n  | add(cyl(14, 8) | rot(90, 0, 0) | move(0, 25, 24))\n  | mat(\"polished brass\", color=(0.85, 0.64, 0.24), metallic=0.95, roughness=0.15)\n\nassert clearance(housing, shaft) >= 0.9, \"housing-shaft clearance >= 0.9 mm\"\nassert size_x(housing) == 84, \"housing X extent 84\"\nassert size_y(housing) == 40, \"housing Y extent 40\"\nassert size_z(housing) == 44, \"housing Z extent 44\"\nassert size_x(shaft) == 28, \"shaft X extent 28 (collar diameter)\"\nassert size_y(shaft) == 64, \"shaft Y extent 64 (journal length)\"\nassert size_z(shaft) == 28, \"shaft Z extent 28 (collar diameter)\"\n",
+          "telemetry": {
+            "wall_seconds": 156.01,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 9,
+            "vision_calls": 1,
+            "input_tokens": 207321,
+            "cache_read_tokens": 180270,
+            "output_tokens": 5475,
+            "total_tokens": 212796,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_4.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_4.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_4.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_4.sculta"
           }
         }
       }
@@ -4889,6 +5168,194 @@
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_5.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_5.sculta"
           }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 42.1,
+          "overall_size_mm": [
+            78.82,
+            78.82,
+            26.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 3805,
+          "faces": 6944,
+          "part_count": 6,
+          "parts": [
+            {
+              "name": "planet_1",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_2",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_3",
+              "V": 352,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1984.592,
+              "size": [
+                20.49,
+                20.49,
+                9.0
+              ]
+            },
+            {
+              "name": "planet_carrier",
+              "V": 353,
+              "F": 702,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3174.951,
+              "size": [
+                34.15,
+                39.14,
+                22.5
+              ]
+            },
+            {
+              "name": "ring_housing",
+              "V": 1964,
+              "F": 3944,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 36147.749,
+              "size": [
+                78.81,
+                78.81,
+                14.0
+              ]
+            },
+            {
+              "name": "sun_gear",
+              "V": 432,
+              "F": 714,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1956.549,
+              "size": [
+                21.0,
+                21.0,
+                9.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "sun_gear, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.0891
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_2",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "ring_housing, planet_3",
+              "status": "CLEAR",
+              "min_dist": 0.1118
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, ring_housing",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            },
+            {
+              "kind": "clearance",
+              "args": "planet_carrier, planet_1",
+              "status": "CLEAR",
+              "min_dist": 0.2392
+            }
+          ],
+          "feature_checks": {
+            "six_named_parts": true,
+            "glb_and_3mf": true,
+            "gear_asserts_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 69,
+          "script_bytes": 3733,
+          "script_text": "units(\"mm\")\n# 4:1 compound epicyclic planetary gearbox, module m=1.5\n# z_s=12, z_p=12 x3, z_r=36, centre distance m*(z_s+z_p)/2 = 18.0\n# Ratio (z_r+z_s)/z_s = 4:1. First gear tooth is centred on +X.\n\ndef cbore_hole(r_thru, r_head, depth_head, h_total, eps=0.5) = cyl(r_thru, h_total + 2*eps, z0=-eps) | add(cyl(r_head, depth_head + 2*eps, z0=h_total - depth_head))\n\n# Internal ring teeth: cut with a 36-tooth external gear, rotated half a\n# ring pitch (5 deg) so ring teeth sit in planet gaps, and radially scaled\n# 1.02 for backlash (ring tooth tip 25.63, root 29.07; planet tip reaches\n# 28.5, planet root circle reaches 25.5 from the housing centre).\n_tmp_ring_cutter = gear(36, m=1.5, h=10, bore=0, z0=3) | rot(0, 0, 5) | scale(1.02, 1.02, 1)\n\n# One mounting ear along +X: rectangular stem + semicircular end on the\n# 86 mm bolt circle (r=43), 6 mm thick. Rotated copies at 45/135/225/315.\n_tmp_ear = box(14, 18, 6, at=(36, 0, 3)) | add(cyl(9, 6, z0=0, at=(43, 0, 0)))\n\nring_housing = cyl(36, 14, z0=0, segs=64)\n  | cut(_tmp_ring_cutter)\n  | cut(cyl(29.5, 2, z0=13))\n  | cut(cyl(7, 4, z0=-1))\n  | add(_tmp_ear | rot(0, 0, 45))\n  | add(_tmp_ear | rot(0, 0, 135))\n  | add(_tmp_ear | rot(0, 0, 225))\n  | add(_tmp_ear | rot(0, 0, 315))\n  | cut(cbore_hole(1.6, 2.75, 2.5, 6), at=(43*cos(pi/4), 43*sin(pi/4), 0))\n  | cut(cbore_hole(1.6, 2.75, 2.5, 6), at=(43*cos(3*pi/4), 43*sin(3*pi/4), 0))\n  | cut(cbore_hole(1.6, 2.75, 2.5, 6), at=(43*cos(5*pi/4), 43*sin(5*pi/4), 0))\n  | cut(cbore_hole(1.6, 2.75, 2.5, 6), at=(43*cos(7*pi/4), 43*sin(7*pi/4), 0))\n  | mat(\"dark_anodized_aluminum\", color=(0.15, 0.17, 0.20), metallic=0.9, roughness=0.35)\n\n# Sun: D-bore made by filling the +X segment of the \u00d86 bore with a block\n# whose face is the flat at x=+1.5 (block stays inside the gear root).\nsun_gear = gear(12, m=1.5, h=9, bore=3, z0=3.5)\n  | add(box(1.5, 6, 9, at=(2.25, 0, 8)))\n  | mat(\"polished_brass\", color=(0.85, 0.65, 0.25), metallic=1.0, roughness=0.2)\n\n# Planets: phase = position angle + 15 deg (half pitch), so a tooth gap\n# faces the sun and a tooth gap faces outward to the ring teeth.\nplanet_1 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5) | rot(0, 0, 15) | move(18, 0, 0)\n  | mat(\"satin_hardened_steel\", color=(0.70, 0.72, 0.75), metallic=1.0, roughness=0.35)\nplanet_2 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5) | rot(0, 0, 135) | move(18*cos(2*pi/3), 18*sin(2*pi/3), 0)\n  | mat(\"satin_hardened_steel\", color=(0.70, 0.72, 0.75), metallic=1.0, roughness=0.35)\nplanet_3 = gear(12, m=1.5, h=9, bore=2.5, z0=3.5) | rot(0, 0, 255) | move(18*cos(4*pi/3), 18*sin(4*pi/3), 0)\n  | mat(\"satin_hardened_steel\", color=(0.70, 0.72, 0.75), metallic=1.0, roughness=0.35)\n\n# Carrier: hub + 3 radial arms (Z 13..17), \u00d84.5 pins (Z 3.5..13.0,\n# 0.25 radial print clearance in the \u00d85 planet bores), \u00d810 D-shaft boss\n# (Z 17..26, flat at x=+3.5).\n_tmp_arm = box(14, 9, 4, at=(13, 0, 15))\nplanet_carrier = cyl(7.5, 4, z0=13)\n  | add(_tmp_arm)\n  | add(_tmp_arm | rot(0, 0, 120))\n  | add(_tmp_arm | rot(0, 0, 240))\n  | add(cyl(2.25, 9.5, z0=3.5) | move(18, 0, 0))\n  | add(cyl(2.25, 9.5, z0=3.5) | move(18*cos(2*pi/3), 18*sin(2*pi/3), 0))\n  | add(cyl(2.25, 9.5, z0=3.5) | move(18*cos(4*pi/3), 18*sin(4*pi/3), 0))\n  | add(cyl(5, 9, z0=17))\n  | cut(box(4, 10, 10, at=(5.5, 0, 21.5)))\n  | mat(\"brushed_titanium\", color=(0.65, 0.68, 0.72), metallic=0.9, roughness=0.45)\n\nassert clearance(sun_gear, planet_1) >= 0.02\nassert clearance(sun_gear, planet_2) >= 0.02\nassert clearance(sun_gear, planet_3) >= 0.02\nassert clearance(ring_housing, planet_1) >= 0.02\nassert clearance(ring_housing, planet_2) >= 0.02\nassert clearance(ring_housing, planet_3) >= 0.02\nassert clearance(planet_carrier, ring_housing) >= 0.2\nassert clearance(planet_carrier, planet_1) >= 0.15\n",
+          "telemetry": {
+            "wall_seconds": 406.27,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 18,
+            "vision_calls": 2,
+            "input_tokens": 656657,
+            "cache_read_tokens": 617460,
+            "output_tokens": 19038,
+            "total_tokens": 675695,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_5.glb",
+            "threemf": "assets/printable/glimmer_ai5_3090_raw_task_5.3mf",
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_5.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_5.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_5.sculta"
+          }
         }
       }
     },
@@ -6321,6 +6788,148 @@
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_6.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_6.sculta"
           }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 34.94,
+          "overall_size_mm": [
+            134.0,
+            64.0,
+            42.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 6408,
+          "faces": 8014,
+          "part_count": 4,
+          "parts": [
+            {
+              "name": "knurled_knob",
+              "V": 387,
+              "F": 774,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 7012.092,
+              "size": [
+                12.0,
+                33.67,
+                33.67
+              ]
+            },
+            {
+              "name": "leadscrew",
+              "V": 5044,
+              "F": 5274,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 7931.336,
+              "size": [
+                77.0,
+                18.0,
+                18.0
+              ]
+            },
+            {
+              "name": "sliding_jaw",
+              "V": 216,
+              "F": 428,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 17557.41,
+              "size": [
+                19.0,
+                48.0,
+                27.5
+              ]
+            },
+            {
+              "name": "vise_base",
+              "V": 761,
+              "F": 1538,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 113379.468,
+              "size": [
+                120.0,
+                64.0,
+                42.0
+              ]
+            }
+          ],
+          "cylinder_count": 12,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "vise_base, sliding_jaw",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "clearance",
+              "args": "vise_base, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "clearance",
+              "args": "sliding_jaw, leadscrew",
+              "status": "CLEAR",
+              "min_dist": 0.666
+            },
+            {
+              "kind": "clearance",
+              "args": "leadscrew, knurled_knob",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            },
+            {
+              "kind": "slide_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3
+            }
+          ],
+          "feature_checks": {
+            "four_named_parts": true,
+            "glb_and_3mf": true,
+            "helical_thread": true,
+            "conformal_knurl_or_flutes": true,
+            "slide_clear_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 62,
+          "script_bytes": 4653,
+          "script_text": "units(\"mm\")\n# Task 6: functional machinist mini desk vise, 4 named parts.\n# Axes: X along the vise (fixed jaw at -X, knob at +X), Y across, Z up.\n# Leadscrew axis: Y=0, Z=20. Fixed jaw inner face X=-42. Sliding jaw pad face X=-18 -> 24 mm jaw gap.\n# Guide rails: Y=+/-14..22, Z=10..16 on vise_base. Runners: Y=+/-14.3..21.7, Z=16.3.. -> 0.30 mm clearance.\n\n# ---------- vise_base ----------\n_plate = box(120, 64, 10, z0=0)\n_tower = box(18, 44, 42, z0=0) | move(-51, 0, 0)\n_journal = box(18, 36, 34, z0=0) | move(51, 0, 0)\n_rail_p = box(80, 8, 6, z0=10) | move(2, 18, 0)\n_rail_n = box(80, 8, 6, z0=10) | move(2, -18, 0)\nvise_base = _plate | add(_tower) | add(_journal) | add(_rail_p) | add(_rail_n)\n# Counterbored corner mounting holes (thru r=3.2, head r=5.0, 4.5 deep from top)\n_thru = [cyl(3.2, 12, z0=-1) | move(x, y, 0) for (x, y) in [(53, 26.5), (-53, 26.5), (53, -26.5), (-53, -26.5)]]\n_head = [cyl(5.0, 4.5, z0=5.5) | move(x, y, 0) for (x, y) in [(53, 26.5), (-53, 26.5), (53, -26.5), (-53, -26.5)]]\nvise_base = vise_base | cut(_thru) | cut(_head)\n# Central leadscrew guide channel in the base plate top (floor Z=6.5)\nvise_base = vise_base | cut(box(80, 22, 4, z0=6.5) | move(2, 0, 0))\n# Rear journal through-bore, r=7.2 at Y=0, Z=20, along X (leadscrew outer r=6.5 -> 0.70 clearance)\nvise_base = vise_base | cut(cyl(7.2, 24, z0=0) | rot(0, 90, 0) | move(40, 0, 20))\n# Fixed jaw crossed V-grooves on the +X face (X=-42, apex 2 mm into the tower)\n_hgrooves = [extrude2d([(-42, z - 1.5), (-42, z + 1.5), (-44, z)], -24, 24, plane=\"xz\") for z in [16, 24, 32, 38]]\n_vgrooves = [extrude2d([(-42, y - 1.5), (-42, y + 1.5), (-44, y)], 10, 42, plane=\"xy\") for y in [-16, -5, 6, 17]]\nvise_base = vise_base | cut(_hgrooves + _vgrooves) | mat(\"dark cast iron\", color=(0.22, 0.25, 0.28), metallic=0.85, roughness=0.55)\n\n# ---------- sliding_jaw ----------\n_body = box(16, 48, 21.7, z0=16.3) | move(-7, 0, 0)\n_pad = box(3, 40, 21.5, z0=16.5) | move(-16.5, 0, 0)\n_boss = cyl(9.5, 16, z0=0) | rot(0, 90, 0) | move(-15, 0, 20)\n_run_p = box(16, 7.4, 6, z0=16.3) | move(-7, 18, 0)\n_run_n = box(16, 7.4, 6, z0=16.3) | move(-7, -18, 0)\nsliding_jaw = _body | add(_pad) | add(_boss) | add(_run_p) | add(_run_n)\n# Nut pocket / leadscrew bore through body+boss, r=7.2 (0.70 clearance over thread outer r=6.5)\nsliding_jaw = sliding_jaw | cut(cyl(7.2, 20, z0=0) | rot(0, 90, 0) | move(-14, 0, 20))\n# Crossed V-grooves on the -X clamping pad face (X=-18, apex 1.8 mm into the pad)\n_ph = [extrude2d([(-18, z - 1.4), (-18, z + 1.4), (-16.2, z)], -21, 21, plane=\"xz\") for z in [21, 28, 35]]\n_pv = [extrude2d([(-18, y - 1.4), (-18, y + 1.4), (-16.2, y)], 15, 39, plane=\"xy\") for y in [-14, 0, 14]]\nsliding_jaw = sliding_jaw | cut(_ph + _pv) | mat(\"machined steel\", color=(0.72, 0.74, 0.78), metallic=0.9, roughness=0.35)\n\n# ---------- leadscrew ----------\n# Helical thread, pitch 3.5 mm, 22 turns = 77 mm long, core r=5.0, outer r=6.5, X=-9..68 at Y=0, Z=20\n# Plus a thrust collar (r=9, X=60.3..61.7) between journal face X=60 and knob face X=62: 0.30 mm clearance each side.\nleadscrew = thread(5.0, 6.5, 3.5, 22) | rot(0, 90, 0) | move(-9, 0, 20) | add(cyl(9.0, 1.4, z0=0) | rot(0, 90, 0) | move(60.3, 0, 20)) | mat(\"bright stainless\", color=(0.88, 0.89, 0.92), metallic=1.0, roughness=0.18)\n\n# ---------- knurled_knob ----------\n_knob0 = cyl(17, 12, z0=0) | rot(0, 90, 0) | move(62, 0, 20)\n# 20 radial grip flutes (comprehension cutters, radial in the YZ plane around the X axis)\n_flutes = [box(13, 2.2, 3.4) | rot(360 * i / 20, 0, 0) | move(68, 16.3 * cos(2 * pi * i / 20), 20 + 16.3 * sin(2 * pi * i / 20)) for i in range(20)]\nknurled_knob = _knob0 | cut(_flutes)\n# Central bore for the leadscrew end, r=7.2 (0.70 clearance); knob starts 2.0 mm behind journal face X=60\nknurled_knob = knurled_knob | cut(cyl(7.2, 16, z0=0) | rot(0, 90, 0) | move(60.5, 0, 20))\n# Transverse tommy-bar cross-hole, r=3.0 along Y at X=71.5 (behind the screw end at X=68)\nknurled_knob = knurled_knob | cut(cyl(3.0, 40, z0=-20) | rot(90, 0, 0) | move(71.5, 0, 20)) | mat(\"anodized crimson\", color=(0.72, 0.12, 0.18), metallic=0.65, roughness=0.32)\n\n# ---------- contracts ----------\nassert clearance(vise_base, sliding_jaw) >= 0.15, \"vise_base / sliding_jaw clearance\"\nassert clearance(vise_base, leadscrew) >= 0.15, \"vise_base / leadscrew clearance\"\nassert clearance(sliding_jaw, leadscrew) >= 0.15, \"sliding_jaw / leadscrew clearance\"\nassert clearance(leadscrew, knurled_knob) >= 0.15, \"leadscrew / knurled_knob clearance\"\nassert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16), \"sliding jaw slides 16 mm toward fixed jaw\"\nassert grounded(vise_base, z=0), \"vise_base rests on Z=0\"\n",
+          "telemetry": {
+            "wall_seconds": 374.91,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 18,
+            "vision_calls": 2,
+            "input_tokens": 598102,
+            "cache_read_tokens": 564569,
+            "output_tokens": 17453,
+            "total_tokens": 615555,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_6.glb",
+            "threemf": "assets/printable/glimmer_ai5_3090_raw_task_6.3mf",
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_6.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_6.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_6.sculta"
+          }
         }
       }
     },
@@ -7218,6 +7827,100 @@
             "render": "assets/renders/nemochonk_ultra_5090_raw_task_7.png",
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_raw_task_7.svg",
             "script": "scripts/nemochonk_ultra_5090_raw/task_7.sculta"
+          }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 43.29,
+          "overall_size_mm": [
+            100.0,
+            140.5,
+            18.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 1284,
+          "faces": 2592,
+          "part_count": 2,
+          "parts": [
+            {
+              "name": "lower_case",
+              "V": 773,
+              "F": 1566,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 6,
+              "vol": 98843.511,
+              "size": [
+                100.0,
+                73.7,
+                18.0
+              ]
+            },
+            {
+              "name": "upper_lid",
+              "V": 511,
+              "F": 1026,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 2,
+              "vol": 19438.901,
+              "size": [
+                100.0,
+                78.2,
+                14.7
+              ]
+            }
+          ],
+          "cylinder_count": 4,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "upper_lid, lower_case",
+              "status": "CLEAR",
+              "min_dist": 0.3981
+            },
+            {
+              "kind": "swing_clear",
+              "args": "moving, obstacle",
+              "status": "CLEAR",
+              "min_dist": 0.3895
+            }
+          ],
+          "feature_checks": {
+            "two_named_parts": true,
+            "glb_and_3mf": true,
+            "hex_and_slots": true,
+            "grounded_pip": true,
+            "swing_clear_pass": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 53,
+          "script_bytes": 2708,
+          "script_text": "units(\"mm\")\n# Print-in-place hinged EDC case, flat 180deg open on Z=0, hinge axis X at (Y=0, Z=9)\n# Knuckle pitch 12.4 (12 wide + 0.4 axial gap); lower knuckles 1,3,5 / upper 2,4\n# Pin r=1.8 (D3.6), upper bore r=2.2 (0.40 radial clearance), knuckle OD r=5.7\ndef lower_knuckle(cx) = cyl(5.7, 12, axis=\"x\") | move(cx, 0, 9)\ndef upper_knuckle(cx) = (cyl(5.7, 12, axis=\"x\") | cut(cyl(2.2, 14, axis=\"x\"))) | move(cx, 0, 9)\n\n# ---- lower_case: Y -68..0, Z 0..18 ----\n_lower_body = rect2d(100, 67.5, at=(0, -34.25)) | fillet2d(8) | extrude2d(0, 18)\n_hinge_groove = cyl(12, 120, axis=\"x\") | move(0, 0, 9)\n_go = rect2d(94, 61.5, at=(0, -34.25)) | fillet2d(6) | extrude2d(16.6, 18.2)\n_gi = rect2d(90.4, 57.9, at=(0, -34.25)) | fillet2d(4.5) | extrude2d(16.4, 18.4)\n_groove = _go | cut(_gi)\n_hex = regpoly2d(6, 3.9) | extrude2d(0, 11.5)\n_pin = cyl(1.8, 68, axis=\"x\") | move(0, 0, 9)\nlower_case = _lower_body\n  | cut(_hinge_groove)\n  | cut(_groove)\n  | cut(box(25, 12, 5, at=(-23, -52, 16.5)))\n  | cut(box(25, 12, 5, at=(23, -52, 16.5)))\n  | cut(box(25, 12, 5, at=(-23, -28, 16.5)))\n  | cut(box(25, 12, 5, at=(23, -28, 16.5)))\n  | cut(box(12, 8, 4, at=(-33, -12, 16.5)))\n  | cut(box(12, 8, 4, at=(-11, -12, 16.5)))\n  | cut(box(12, 8, 4, at=(11, -12, 16.5)))\n  | cut(box(12, 8, 4, at=(33, -12, 16.5)))\n  | cut(_hex, at=(-33, -40, 7))\n  | cut(_hex, at=(-11, -40, 7))\n  | cut(_hex, at=(11, -40, 7))\n  | cut(_hex, at=(33, -40, 7))\n  | cut(box(16, 4, 4, at=(0, -67.5, 4)))\n  | add([lower_knuckle(-24.8), lower_knuckle(0), lower_knuckle(24.8)])\n  | add([box(12, 11.3, 2.5, at=(-24.8, -7.85, 9)), box(12, 11.3, 2.5, at=(0, -7.85, 9)), box(12, 11.3, 2.5, at=(24.8, -7.85, 9))])\n  | add(_pin)\n  | mat(\"olive_polymer\", color=(0.32, 0.36, 0.24), metallic=0.05, roughness=0.85)\n\n# ---- upper_lid: Y 0..68, Z 0..10 ----\n_upper_body = rect2d(100, 67.5, at=(0, 34.25)) | fillet2d(8) | extrude2d(0, 10)\nupper_lid = _upper_body\n  | cut(_hinge_groove)\n  | cut(box(95, 62.5, 8.8, at=(0, 34.25, 3.4)))\n  | cut(box(30, 20, 1.5, at=(0, 34, 10)))\n  | add([upper_knuckle(-12.4), upper_knuckle(12.4)])\n  | add([box(12, 11.3, 2.5, at=(-12.4, 7.85, 9)), box(12, 11.3, 2.5, at=(12.4, 7.85, 9))])\n  | add([box(88, 2.5, 1.5, at=(0, 14, 10.75)), box(88, 2.5, 1.5, at=(0, 56, 10.75)), box(2.5, 42, 1.5, at=(-36, 35, 10.75)), box(2.5, 42, 1.5, at=(36, 35, 10.75))])\n  | add(box(16, 4.5, 4, at=(0, 70.25, 4)))\n  | add(box(16, 2, 2, at=(0, 71.5, 6.5)))\n  | mat(\"tactical_orange\", color=(0.85, 0.42, 0.12), metallic=0.05, roughness=0.8)\n\nassert grounded(lower_case, z=0, tol=0.05)\nassert grounded(upper_lid, z=0, tol=0.05)\nassert clearance(upper_lid, lower_case) >= 0.25\nassert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120)\n",
+          "telemetry": {
+            "wall_seconds": 493.75,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 27,
+            "vision_calls": 1,
+            "input_tokens": 1257740,
+            "cache_read_tokens": 1218572,
+            "output_tokens": 35198,
+            "total_tokens": 1292938,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_7.glb",
+            "threemf": "assets/printable/glimmer_ai5_3090_raw_task_7.3mf",
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_7.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_7.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_7.sculta"
           }
         }
       }
@@ -11350,6 +12053,506 @@
             "render": "assets/renders/nemochonk_ultra_5090_tuned_task_8.png",
             "blueprint": "assets/blueprints/nemochonk_ultra_5090_tuned_task_8.svg",
             "script": "scripts/nemochonk_ultra_5090_tuned/task_8.sculta"
+          }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 100,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 135.59,
+          "overall_size_mm": [
+            133.5,
+            99.0,
+            261.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 18404,
+          "faces": 31358,
+          "part_count": 13,
+          "parts": [
+            {
+              "name": "clamp_sleeve",
+              "V": 2856,
+              "F": 5712,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 33889.048,
+              "size": [
+                64.66,
+                64.99,
+                37.3
+              ]
+            },
+            {
+              "name": "elastic_cords",
+              "V": 1020,
+              "F": 1010,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3455.219,
+              "size": [
+                76.51,
+                76.51,
+                36.93
+              ]
+            },
+            {
+              "name": "headbasket_grille",
+              "V": 7398,
+              "F": 15016,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 56,
+              "vol": 19566.779,
+              "size": [
+                59.0,
+                59.0,
+                62.0
+              ]
+            },
+            {
+              "name": "internal_capsule",
+              "V": 596,
+              "F": 1176,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 13343.62,
+              "size": [
+                34.0,
+                34.0,
+                49.0
+              ]
+            },
+            {
+              "name": "mic_body",
+              "V": 696,
+              "F": 778,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 200483.991,
+              "size": [
+                54.0,
+                54.0,
+                115.0
+              ]
+            },
+            {
+              "name": "stand_adapter",
+              "V": 720,
+              "F": 1436,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 6393.533,
+              "size": [
+                28.0,
+                24.4,
+                14.0
+              ]
+            },
+            {
+              "name": "status_ring",
+              "V": 192,
+              "F": 192,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 3460.302,
+              "size": [
+                55.6,
+                55.6,
+                7.0
+              ]
+            },
+            {
+              "name": "suspension_frame",
+              "V": 4344,
+              "F": 5056,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 5,
+              "vol": 24931.042,
+              "size": [
+                99.0,
+                99.0,
+                39.0
+              ]
+            },
+            {
+              "name": "swivel_yoke",
+              "V": 112,
+              "F": 58,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 45161.901,
+              "size": [
+                120.0,
+                10.0,
+                158.0
+              ]
+            },
+            {
+              "name": "thumbwheel_left",
+              "V": 116,
+              "F": 228,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 1557.466,
+              "size": [
+                6.75,
+                18.0,
+                18.0
+              ]
+            },
+            {
+              "name": "thumbwheel_right",
+              "V": 114,
+              "F": 224,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 1557.466,
+              "size": [
+                6.75,
+                18.0,
+                18.0
+              ]
+            },
+            {
+              "name": "xlr_connector",
+              "V": 80,
+              "F": 156,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 7402.479,
+              "size": [
+                26.0,
+                26.0,
+                14.0
+              ]
+            },
+            {
+              "name": "xlr_pins",
+              "V": 160,
+              "F": 316,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 314.231,
+              "size": [
+                16.0,
+                16.0,
+                6.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "mic_body, clamp_sleeve",
+              "status": "CLEAR",
+              "min_dist": 1.1974
+            },
+            {
+              "kind": "clearance",
+              "args": "mic_body, status_ring",
+              "status": "CLEAR",
+              "min_dist": 0.6021
+            },
+            {
+              "kind": "clearance",
+              "args": "internal_capsule, headbasket_grille",
+              "status": "CLEAR",
+              "min_dist": 6.0
+            },
+            {
+              "kind": "clearance",
+              "args": "suspension_frame, swivel_yoke",
+              "status": "CLEAR",
+              "min_dist": 0.5
+            },
+            {
+              "kind": "clearance",
+              "args": "elastic_cords, clamp_sleeve",
+              "status": "CLEAR",
+              "min_dist": 3.0594
+            },
+            {
+              "kind": "clearance",
+              "args": "elastic_cords, suspension_frame",
+              "status": "CLEAR",
+              "min_dist": 0.8126
+            }
+          ],
+          "feature_checks": {
+            "seven_plus_parts": true,
+            "gltf_groups": true,
+            "revolve_and_curves": true,
+            "translucent_or_emissive": true,
+            "conformal_detail": true
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 134,
+          "script_bytes": 7223,
+          "script_text": "units(\"mm\")\n# Studio broadcast condenser microphone + elastic shock-mount rig\n# Z-up, mic axis on Z. Mic body z=70..185, headbasket 185..246, yoke base z=0.\n\n# 1. mic_body: revolved contoured chassis, waist groove, top flange, front switch recess\nmic_body = revolve([(0, 70), (18, 70), (23, 71), (24, 76), (24, 108), (22.5, 114), (22.5, 122), (24, 128), (24, 160), (23, 170), (20, 178), (24, 181), (27, 183), (27, 185), (18, 185), (0, 185)], segs=48)\n  | cut(box(12, 3, 6, at=(0, 23, 140)))\n  | add(box(6, 3, 4, at=(0, 22.5, 140)))\n  | mat(\"charcoal_enamel\", color=(0.11, 0.12, 0.14), metallic=0.25, roughness=0.38)\n  | group(\"mic/chassis\")\n\n# 2. status_ring: translucent emissive halo above the clamp sleeve (gap 0.8 mm, visible)\nstatus_ring = pipe(27.8, 24.8, 7, z0=140, segs=48)\n  | mat(\"cyan_acrylic\", color=(0.35, 0.9, 1.0), metallic=0.0, roughness=0.25, alpha=0.85, emissive=(0.1, 0.65, 0.85), emissive_strength=1.2, transmission=0.7)\n  | group(\"mic/chassis\")\n\n# 3. internal_capsule: brass dual-diaphragm capsule on a post inside the grille\ninternal_capsule = union([\n    cyl(17, 28, z0=200, segs=40) | cut(cyl(15, 30, z0=199, segs=40)),\n    cyl(16, 1.2, z0=200, segs=40),\n    cyl(16, 1.2, z0=207, segs=40),\n    cyl(16, 1.2, z0=218, segs=40),\n    cone(17, 12, 7, z0=227, segs=40),\n    cyl(3.5, 20, z0=185, segs=24)\n  ])\n  | mat(\"brass\", color=(0.85, 0.64, 0.24), metallic=1.0, roughness=0.24)\n  | group(\"mic/head\")\n\n# 4. headbasket_grille: open radial ribs + hoops + top spokes, base ring on body flange\n_ribs = [box(6.5, 2.8, 57, at=(26.25, 0, 213.5)) | rot(0, 0, a * 30) for a in range(12)]\n_hoops = [torus(27, 1.3, segs=48) | move(0, 0, z) for z in [192, 210, 228, 242]]\n_spokes = [box(27, 2.5, 2, at=(15.75, 0, 244)) | rot(0, 0, a * 90) for a in range(4)]\nheadbasket_grille = union(_ribs + _hoops + _spokes + [\n    torus(24.5, 1.5, segs=48) | move(0, 0, 245),\n    cyl(6, 4, z0=243, segs=24),\n    pipe(27.5, 24, 5, z0=185, segs=48)\n  ])\n  | mat(\"satin_nickel\", color=(0.82, 0.84, 0.87), metallic=1.0, roughness=0.22)\n  | group(\"mic/head\")\n\n# 5. xlr_connector: bottom barrel, face ring, pin shafts (pins part below is gold)\nxlr_connector = union([\n    cyl(13, 14, z0=56, segs=40),\n    pipe(13, 10, 2, z0=56, segs=40)\n  ])\n  | mat(\"black_steel\", color=(0.16, 0.16, 0.18), metallic=0.7, roughness=0.35)\n  | group(\"mic/tail\")\n\n# 6. xlr_pins: gold face plate + 3 contact pins, top face seated on barrel\nxlr_pins = union([\n    cyl(8, 1.2, z0=54.8, segs=32),\n    cyl(1.3, 6, z0=50, segs=16) | move(5.2, 0, 0),\n    cyl(1.3, 6, z0=50, segs=16) | move(-2.6, 4.5, 0),\n    cyl(1.3, 6, z0=50, segs=16) | move(-2.6, -4.5, 0)\n  ])\n  | mat(\"gold_pins\", color=(0.9, 0.72, 0.3), metallic=1.0, roughness=0.18)\n  | group(\"mic/tail\")\n\n# 7. clamp_sleeve: pipe collar with conformal wrap knurling (map_surface) + edge rings\n_clamp_base = pipe(30.5, 25.2, 32, z0=100, segs=48)\n_knurl = union([box(3, 2, 8, at=(i * 6, 0, 116)) for i in range(-15, 16)])\n_wrapped = _knurl | map_surface(_clamp_base, mode=\"wrap\", offset=-6.0)\nclamp_sleeve = _clamp_base\n  | add(_wrapped)\n  | add(torus(27.85, 2.65, segs=48) | move(0, 0, 100))\n  | add(torus(27.85, 2.65, segs=48) | move(0, 0, 132))\n  | mat(\"rubber_black\", color=(0.09, 0.09, 0.1), metallic=0.0, roughness=0.85)\n  | group(\"mount/core\")\n\n# 8. suspension_frame: dual outer rings (R=46) joined by 4 vertical struts\nsuspension_frame = union([\n    torus(46, 3.5, segs=64) | move(0, 0, 118),\n    torus(46, 3.5, segs=64) | move(0, 0, 150),\n    cyl(3, 32, z0=118, segs=20) | move(46, 0, 0),\n    cyl(3, 32, z0=118, segs=20) | move(0, 46, 0),\n    cyl(3, 32, z0=118, segs=20) | move(-46, 0, 0),\n    cyl(3, 32, z0=118, segs=20) | move(0, -46, 0)\n  ])\n  | mat(\"satin_nickel_frame\", color=(0.75, 0.78, 0.82), metallic=1.0, roughness=0.3)\n  | group(\"mount/suspension\")\n\n# 9. elastic_cords: single continuous 3D bezier zig-zag tube between clamp and rings\n# Endpoints stop short (r=35.5 clamp side, r=39.5 ring side); 7 cubic bezier segments\n# (def _seg) concatenated into ONE continuous tube, so no floating shells.\ndef _seg(a0, r0, z0, a1, r1, z1) = bezier([(r0 * cos(a0), r0 * sin(a0), z0), (((2 * r0 + r1) / 3 + 2) * cos((2 * a0 + a1) / 3), ((2 * r0 + r1) / 3 + 2) * sin((2 * a0 + a1) / 3), (2 * z0 + z1) / 3), (((r0 + 2 * r1) / 3 + 2) * cos((a0 + 2 * a1) / 3), ((r0 + 2 * r1) / 3 + 2) * sin((a0 + 2 * a1) / 3), (z0 + 2 * z1) / 3), (r1 * cos(a1), r1 * sin(a1), z1)], segs=12)\n_cord_path = _seg(0, 35.5, 134, pi / 4, 39.5, 150) + _seg(pi / 4, 39.5, 150, pi / 2, 35.5, 134) + _seg(pi / 2, 35.5, 134, 3 * pi / 4, 39.5, 118) + _seg(3 * pi / 4, 39.5, 118, pi, 35.5, 134) + _seg(pi, 35.5, 134, 5 * pi / 4, 39.5, 150) + _seg(5 * pi / 4, 39.5, 150, 3 * pi / 2, 35.5, 134) + _seg(3 * pi / 2, 35.5, 134, 7 * pi / 4, 39.5, 118)\nelastic_cords = tube(_cord_path, r=2.2)\n  | mat(\"elastomer_orange\", color=(0.88, 0.34, 0.09), metallic=0.0, roughness=0.6)\n  | group(\"mount/suspension\")\n\n# 10. swivel_yoke: contoured U frame, fillet2d + extrude2d on XZ, centred on mic axis\n_yoke_prof = fillet2d([(0, 0, 8), (120, 0, 8), (120, 158, 10), (110, 158, 10), (110, 14, 4), (10, 14, 4), (10, 158, 10), (0, 158, 10)], segs=6)\nswivel_yoke = extrude2d(_yoke_prof, -5, 5, plane=\"xz\") | move(-60, 0, 0)\n  | mat(\"powder_steel\", color=(0.22, 0.28, 0.38), metallic=0.6, roughness=0.45)\n  | group(\"mount/yoke\")\n\n# 11/12. thumbwheels: knurled locking discs on both yoke arms (separate parts, single shells each)\n_tw_r_knurl = [box(1.5, 3, 3, at=(66, 6 * cos(a * 60), 145 + 6 * sin(a * 60))) for a in range(6)]\nthumbwheel_right = union([\n    cyl(9, 6, segs=32) | rot(0, 90, 0) | move(63, 0, 145)\n  ] + _tw_r_knurl)\n  | mat(\"knurled_steel\", color=(0.7, 0.72, 0.75), metallic=1.0, roughness=0.35)\n  | group(\"mount/yoke\")\n\n_tw_l_knurl = [box(1.5, 3, 3, at=(-66, 6 * cos(a * 60), 145 + 6 * sin(a * 60))) for a in range(6)]\nthumbwheel_left = union([\n    cyl(9, 6, segs=32) | rot(0, 90, 0) | move(-63, 0, 145)\n  ] + _tw_l_knurl)\n  | mat(\"knurled_steel\", color=(0.7, 0.72, 0.75), metallic=1.0, roughness=0.35)\n  | group(\"mount/yoke\")\n\n# 13. stand_adapter: threaded bottom adapter (cylinder + thread tori + hex nut)\nstand_adapter = union([\n    cyl(11, 14, z0=-14, segs=32),\n    torus(11, 1.2, segs=32) | move(0, 0, -4),\n    torus(11, 1.2, segs=32) | move(0, 0, -8),\n    torus(11, 1.2, segs=32) | move(0, 0, -12),\n    cyl(14, 6, z0=-6, segs=6)\n  ])\n  | mat(\"adapter_steel\", color=(0.55, 0.57, 0.6), metallic=1.0, roughness=0.3)\n  | group(\"mount/yoke\")\n\n# Contracts\nassert clearance(mic_body, clamp_sleeve) >= 0.08, \"clamp clearance\"\nassert clearance(mic_body, status_ring) >= 0.08, \"status ring clearance\"\nassert clearance(internal_capsule, headbasket_grille) >= 0.08, \"capsule to grille clearance\"\nassert clearance(suspension_frame, swivel_yoke) >= 0.08, \"ring to yoke clearance\"\nassert clearance(elastic_cords, clamp_sleeve) >= 0.08, \"cord to clamp clearance\"\nassert clearance(elastic_cords, suspension_frame) >= 0.08, \"cord to ring clearance\"\nassert size_z(mic_body) >= 114, \"mic body height low\"\nassert size_z(mic_body) <= 116, \"mic body height high\"\nassert volume(mic_body) > 150000, \"mic body volume\"\nassert size_x(suspension_frame) >= 98, \"suspension ring diameter low\"\nassert size_x(suspension_frame) <= 100, \"suspension ring diameter high\"\n",
+          "telemetry": {
+            "wall_seconds": 559.5,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 35,
+            "vision_calls": 2,
+            "input_tokens": 1526443,
+            "cache_read_tokens": 1483905,
+            "output_tokens": 31704,
+            "total_tokens": 1558147,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_8.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_8.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_8.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_8.sculta"
+          }
+        },
+        "glimmer_ai5_3090_tuned": {
+          "score": 93,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 54.59,
+          "overall_size_mm": [
+            136.0,
+            94.0,
+            180.0
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 8836,
+          "faces": 14582,
+          "part_count": 9,
+          "parts": [
+            {
+              "name": "clamp_sleeve",
+              "V": 1248,
+              "F": 2496,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 14791.365,
+              "size": [
+                61.2,
+                61.2,
+                22.0
+              ]
+            },
+            {
+              "name": "headbasket_grille",
+              "V": 2698,
+              "F": 5488,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 24,
+              "vol": 25144.57,
+              "size": [
+                53.2,
+                53.2,
+                51.6
+              ]
+            },
+            {
+              "name": "internal_capsule",
+              "V": 512,
+              "F": 1020,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 6558.156,
+              "size": [
+                32.0,
+                32.0,
+                25.0
+              ]
+            },
+            {
+              "name": "mic_body",
+              "V": 552,
+              "F": 634,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 148299.367,
+              "size": [
+                48.0,
+                48.25,
+                86.0
+              ]
+            },
+            {
+              "name": "status_ring",
+              "V": 768,
+              "F": 768,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 1,
+              "vol": 1933.433,
+              "size": [
+                54.4,
+                54.4,
+                4.0
+              ]
+            },
+            {
+              "name": "suspension_frame",
+              "V": 2084,
+              "F": 2240,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 3,
+              "vol": 16316.481,
+              "size": [
+                94.0,
+                94.0,
+                46.0
+              ]
+            },
+            {
+              "name": "swivel_yoke",
+              "V": 266,
+              "F": 528,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 35397.725,
+              "size": [
+                136.0,
+                20.78,
+                89.0
+              ]
+            },
+            {
+              "name": "xlr_connector",
+              "V": 324,
+              "F": 644,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 3730.127,
+              "size": [
+                25.0,
+                25.0,
+                14.0
+              ]
+            },
+            {
+              "name": "xlr_pins",
+              "V": 384,
+              "F": 764,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 186.211,
+              "size": [
+                12.3,
+                12.03,
+                2.5
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [
+            {
+              "kind": "clearance",
+              "args": "clamp_sleeve, mic_body",
+              "status": "CLEAR",
+              "min_dist": 0.6514
+            },
+            {
+              "kind": "clearance",
+              "args": "status_ring, mic_body",
+              "status": "CLEAR",
+              "min_dist": 0.7983
+            },
+            {
+              "kind": "clearance",
+              "args": "suspension_frame, mic_body",
+              "status": "CLEAR",
+              "min_dist": 16.9538
+            },
+            {
+              "kind": "clearance",
+              "args": "headbasket_grille, internal_capsule",
+              "status": "CLEAR",
+              "min_dist": 7.3499
+            },
+            {
+              "kind": "clearance",
+              "args": "xlr_pins, mic_body",
+              "status": "CLEAR",
+              "min_dist": 14.0
+            }
+          ],
+          "feature_checks": {
+            "seven_plus_parts": true,
+            "gltf_groups": true,
+            "revolve_and_curves": true,
+            "translucent_or_emissive": true,
+            "conformal_detail": false
+          },
+          "visual_audit": null,
+          "failure_reason": null,
+          "script_lines": 106,
+          "script_bytes": 4877,
+          "script_text": "units(\"mm\")\n# Studio broadcast condenser microphone in elastic shock-mount rig.\n# Z up, mic axis = Z, front = -Y. Body 0..86, headbasket 86..142, XLR below 0.\n\n# --- mic/chassis: contoured revolved body ---\nmic_body = revolve([(0,0),(20,0),(23.5,2),(24,6),(24,42),(23.2,48),(22.4,54),(22.4,60),(23.4,66),(24,72),(24,80),(22,85),(0,86)], segs=48)\n  | cut(box(10,2,6), at=(0,-24,38))\n  | add(box(6,2.5,4), at=(0,-23,38))\n  | mat(\"charcoal_enamel\", color=(0.08,0.09,0.11), metallic=0.35, roughness=0.42)\n  | group(\"mic/chassis\")\n\n# --- mic/chassis: translucent emissive status halo at waist groove ---\nstatus_ring = torus(25.2, 2.0, segs=48, rings=16) | move(0,0,57)\n  | mat(\"led_acrylic\", color=(0.6,0.95,1.0,0.85), metallic=0.0, roughness=0.25, transmission=0.75, emissive=(0.1,0.85,0.95), emissive_strength=1.2, alpha=0.85)\n  | group(\"mic/chassis\")\n\n# --- mic/head: dual-diaphragm brass capsule on internal post ---\ninternal_capsule = union([\n    cyl(4, 12, z0=86),\n    cyl(5, 14, z0=97),\n    pipe(16, 14, 12, z0=97),\n    cyl(15, 2.5, z0=98),\n    cyl(15, 2.5, z0=106)\n  ])\n  | mat(\"polished_brass\", color=(0.85,0.65,0.25), metallic=1.0, roughness=0.22)\n  | group(\"mic/head\")\n  | intent(\"seated\")\n\n# --- mic/head: open headbasket - hoops + 12 radial ribs + dome (one solid) ---\nheadbasket_grille = union(\n    [torus(25, 1.6, segs=48, rings=12) | move(0,0,z) for z in [88,108,128]]\n    + [box(1.5,1.8,42) | move(25.5,0,0) | rot(0,0,i*30) | move(0,0,109) for i in range(12)]\n    + [sphere(10, segs=32, rings=16) | scale(2.5,2.5,0.8) | move(0,0,130)]\n  )\n  | mat(\"satin_nickel\", color=(0.8,0.82,0.85), metallic=1.0, roughness=0.3)\n  | group(\"mic/head\")\n\n# --- mic/tail: recessed XLR-3M barrel ---\nxlr_connector = union([\n    pipe(11, 8, 14, z0=-14),\n    cyl(12.5, 4, z0=-4)\n  ])\n  | mat(\"nickel_xlr\", color=(0.75,0.78,0.8), metallic=1.0, roughness=0.35)\n  | group(\"mic/tail\")\n  | intent(\"seated\")\n\n# --- mic/tail: 3 gold pins on a hub (tops flush with barrel bottom) ---\nxlr_pins = union(\n    [cyl(1.3, 2.5, z0=-16.5) | move(5*cos(i*120), 5*sin(i*120), 0) for i in range(3)]\n    + [cyl(6, 1.5, z0=-15.5)]\n  )\n  | mat(\"gold_contacts\", color=(0.95,0.75,0.3), metallic=1.0, roughness=0.18)\n  | group(\"mic/tail\")\n  | intent(\"seated\")\n\n# --- mount/core: clamp sleeve with radial grip ribs, clearance from body ---\nclamp_sleeve = union(\n    [pipe(29, 25.2, 18, z0=34)]\n    + [torus(27, 2.0, segs=48, rings=12) | move(0,0,z) for z in [34,52]]\n    + [box(2.4,1.6,18) | move(29.4,0,0) | rot(0,0,i*15) | move(0,0,43) for i in range(24)]\n  )\n  | mat(\"rubber_clamp\", color=(0.05,0.05,0.06), metallic=0.1, roughness=0.85)\n  | group(\"mount/core\")\n\n# --- mount/suspension: dual outer rings (dia 94 incl. tube) joined by straps ---\nsuspension_frame = union([\n    torus(44, 3.0, segs=64, rings=16) | move(0,0,30),\n    torus(44, 3.0, segs=64, rings=16) | move(0,0,70),\n    box(4,4,40, z0=30) | move(44,0,0),\n    box(4,4,40, z0=30) | move(-44,0,0)\n  ])\n  | mat(\"satin_black_steel\", color=(0.16,0.17,0.19), metallic=0.7, roughness=0.38)\n  | group(\"mount/suspension\")\n\n# --- mount/suspension: elastic cord prototypes (bezier + tube), instanced x4 ---\n_cord_up = tube(bezier([(31.2,0,36),(37,0,52),(39.8,0,66.5)], segs=16), r=1.7)\n  | mat(\"elastomer_red\", color=(0.72,0.16,0.1), metallic=0.0, roughness=0.9)\ninst(_cord_up, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,0),(0,0,90),(0,0,180),(0,0,270)], group=\"mount/suspension\", name=\"elastic_cords\")\n\n_cord_down = tube(bezier([(31.2,0,50),(37,0,36),(39.0,0,31.8)], segs=16), r=1.7)\n  | mat(\"elastomer_red\", color=(0.72,0.16,0.1), metallic=0.0, roughness=0.9)\ninst(_cord_down, at=[(0,0,0),(0,0,0),(0,0,0),(0,0,0)], rot=[(0,0,45),(0,0,135),(0,0,225),(0,0,315)], group=\"mount/suspension\", name=\"elastic_cords_lower\")\n\n# --- mount/suspension: U-shaped swivel yoke, thumbwheels, stand adapter ---\nswivel_yoke = union([\n    box(10,12,78, z0=-31) | move(54,0,0),\n    box(10,12,78, z0=-31) | move(-54,0,0),\n    box(118,12,10, z0=-31),\n    cyl(6, 6) | rot(90,0,0) | move(62,0,35),\n    cyl(6, 6) | rot(90,0,0) | move(-62,0,35),\n    cyl(10, 12, z0=-42),\n    cyl(12, 5, segs=6, z0=-38)\n  ])\n  | mat(\"yoke_dark_metal\", color=(0.2,0.21,0.23), metallic=0.8, roughness=0.45)\n  | group(\"mount/suspension\")\n\n# --- contracts ---\nassert clearance(clamp_sleeve, mic_body) > 0.08, \"clamp sleeve clearance from body\"\nassert clearance(status_ring, mic_body) > 0.08, \"status ring clearance from body\"\nassert clearance(suspension_frame, mic_body) > 1.0, \"suspension ring clearance from body\"\nassert clearance(headbasket_grille, internal_capsule) > 1.0, \"grille sightline clearance to capsule\"\nassert size_x(mic_body) > 47.5, \"mic body diameter min\"\nassert size_x(mic_body) < 48.5, \"mic body diameter max\"\nassert size_z(mic_body) > 85.5, \"mic body height min\"\nassert size_z(mic_body) < 86.5, \"mic body height max\"\nassert clearance(xlr_pins, mic_body) > 0.08, \"pins clear body\"\n",
+          "telemetry": {
+            "wall_seconds": 321.18,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 22,
+            "vision_calls": 1,
+            "input_tokens": 798050,
+            "cache_read_tokens": 761398,
+            "output_tokens": 16733,
+            "total_tokens": 814783,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_tuned_task_8.glb",
+            "threemf": null,
+            "render": "assets/renders/glimmer_ai5_3090_tuned_task_8.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_tuned_task_8.svg",
+            "script": "scripts/glimmer_ai5_3090_tuned/task_8.sculta"
           }
         }
       }
@@ -20773,6 +21976,848 @@
             "script": "scripts/nemochonk_ultra_5090_tuned/task_9.sculta",
             "profile": "assets/renders/nemochonk_ultra_5090_tuned_task_9_profile.png"
           }
+        },
+        "glimmer_ai5_3090_raw": {
+          "score": 84,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 5.03,
+          "overall_size_mm": [
+            86.0,
+            28.6,
+            25.6
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 1238,
+          "faces": 1107,
+          "part_count": 34,
+          "parts": [
+            {
+              "name": "blower_base",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 510.0,
+              "size": [
+                15.0,
+                8.5,
+                4.0
+              ]
+            },
+            {
+              "name": "blower_cap",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 36.0,
+              "size": [
+                9.0,
+                5.0,
+                0.8
+              ]
+            },
+            {
+              "name": "blower_stacks",
+              "V": 128,
+              "F": 72,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 58.303,
+              "size": [
+                8.3,
+                7.5,
+                3.6
+              ]
+            },
+            {
+              "name": "blower_top",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 263.25,
+              "size": [
+                13.5,
+                7.5,
+                2.6
+              ]
+            },
+            {
+              "name": "body",
+              "V": 128,
+              "F": 252,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 16603.663,
+              "size": [
+                78.0,
+                24.0,
+                12.2
+              ]
+            },
+            {
+              "name": "cabin",
+              "V": 10,
+              "F": 7,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 4258.8,
+              "size": [
+                44.0,
+                21.0,
+                7.0
+              ]
+            },
+            {
+              "name": "chassis",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 2901.6,
+              "size": [
+                62.0,
+                18.0,
+                2.6
+              ]
+            },
+            {
+              "name": "flame_inner_l",
+              "V": 34,
+              "F": 19,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 32.355,
+              "size": [
+                67.0,
+                0.45,
+                2.3
+              ]
+            },
+            {
+              "name": "flame_inner_r",
+              "V": 34,
+              "F": 19,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 32.355,
+              "size": [
+                67.0,
+                0.45,
+                2.3
+              ]
+            },
+            {
+              "name": "flame_outer_l",
+              "V": 38,
+              "F": 21,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 96.907,
+              "size": [
+                74.0,
+                0.45,
+                5.5
+              ]
+            },
+            {
+              "name": "flame_outer_r",
+              "V": 38,
+              "F": 21,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 96.907,
+              "size": [
+                74.0,
+                0.45,
+                5.5
+              ]
+            },
+            {
+              "name": "front_bumper",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 332.8,
+              "size": [
+                4.0,
+                26.0,
+                3.2
+              ]
+            },
+            {
+              "name": "grille",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 57.6,
+              "size": [
+                1.2,
+                15.0,
+                3.2
+              ]
+            },
+            {
+              "name": "handle_l",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 1.8,
+              "size": [
+                3.0,
+                0.6,
+                1.0
+              ]
+            },
+            {
+              "name": "handle_r",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 1.8,
+              "size": [
+                3.0,
+                0.6,
+                1.0
+              ]
+            },
+            {
+              "name": "headlights",
+              "V": 16,
+              "F": 12,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 30.8,
+              "size": [
+                1.4,
+                19.0,
+                2.2
+              ]
+            },
+            {
+              "name": "hub_fl",
+              "V": 32,
+              "F": 18,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22.924,
+              "size": [
+                2.4,
+                5.2,
+                2.4
+              ]
+            },
+            {
+              "name": "hub_fr",
+              "V": 32,
+              "F": 18,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 22.924,
+              "size": [
+                2.4,
+                5.2,
+                2.4
+              ]
+            },
+            {
+              "name": "hub_rl",
+              "V": 32,
+              "F": 18,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 39.263,
+              "size": [
+                3.0,
+                5.7,
+                3.0
+              ]
+            },
+            {
+              "name": "hub_rr",
+              "V": 32,
+              "F": 18,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 39.263,
+              "size": [
+                3.0,
+                5.7,
+                3.0
+              ]
+            },
+            {
+              "name": "logo_l",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 6.6,
+              "size": [
+                6.0,
+                0.5,
+                2.2
+              ]
+            },
+            {
+              "name": "logo_r",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 6.6,
+              "size": [
+                6.0,
+                0.5,
+                2.2
+              ]
+            },
+            {
+              "name": "rear_bumper",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 332.8,
+              "size": [
+                4.0,
+                26.0,
+                3.2
+              ]
+            },
+            {
+              "name": "rim_fl",
+              "V": 48,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 182.623,
+              "size": [
+                7.0,
+                4.8,
+                7.0
+              ]
+            },
+            {
+              "name": "rim_fr",
+              "V": 48,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 182.623,
+              "size": [
+                7.0,
+                4.8,
+                7.0
+              ]
+            },
+            {
+              "name": "rim_rl",
+              "V": 48,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 304.362,
+              "size": [
+                8.6,
+                5.3,
+                8.6
+              ]
+            },
+            {
+              "name": "rim_rr",
+              "V": 48,
+              "F": 26,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 304.362,
+              "size": [
+                8.6,
+                5.3,
+                8.6
+              ]
+            },
+            {
+              "name": "roof",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 139.175,
+              "size": [
+                15.5,
+                19.0,
+                1.1
+              ]
+            },
+            {
+              "name": "side_pipes",
+              "V": 156,
+              "F": 304,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 179.868,
+              "size": [
+                10.0,
+                28.6,
+                4.2
+              ]
+            },
+            {
+              "name": "taillights",
+              "V": 16,
+              "F": 12,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 28.0,
+              "size": [
+                1.4,
+                19.0,
+                2.0
+              ]
+            },
+            {
+              "name": "tire_fl",
+              "V": 56,
+              "F": 30,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 493.462,
+              "size": [
+                12.0,
+                4.4,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_fr",
+              "V": 56,
+              "F": 30,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 493.462,
+              "size": [
+                12.0,
+                4.4,
+                12.0
+              ]
+            },
+            {
+              "name": "tire_rl",
+              "V": 56,
+              "F": 30,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 835.908,
+              "size": [
+                14.8,
+                4.9,
+                14.8
+              ]
+            },
+            {
+              "name": "tire_rr",
+              "V": 56,
+              "F": 30,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 835.908,
+              "size": [
+                14.8,
+                4.9,
+                14.8
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "six_plus_parts": true,
+            "glb_and_3mf": true,
+            "gltf_groups": true,
+            "contoured_profiles": false,
+            "rich_pbr_materials": true
+          },
+          "visual_audit": {
+            "fastback_silhouette": 3.5,
+            "chrome_supercharger": 3.5,
+            "quad_side_exhausts": 3.0,
+            "staggered_spoked_wheels": 3.5,
+            "lime_tinted_glass_interior": 3.5,
+            "white_body_gray_grille_bumpers": 4.0,
+            "conformal_side_flames": 3.5,
+            "3d_coherence_and_grounding": 4.0
+          },
+          "failure_reason": null,
+          "script_lines": 95,
+          "script_bytes": 7604,
+          "script_text": "units(\"mm\")\n# Hot Wheels-style blower hot-rod coupe, front = +X, ground Z=0, length ~82mm\n# Body: contoured side profile, wheel-arch cutouts\nbody = extrude2d([(-38,4),(-38,13),(-36,15.2),(8,16),(36,15.5),(40,12),(40,5),(36,3.8)], -12, 12, plane=\"xz\")\n  | cut(cyl(8.4, 12.5, segs=28, at=(24,0,6.0)))\n  | cut(cyl(9.7, 14.5, segs=28, at=(-22,0,7.8)))\n  | mat(\"white_gloss\", color=(0.96,0.96,0.95), metallic=0.1, roughness=0.18)\n  | group(\"hotrod/body\")\n# Cabin: fastback glasshouse, green-tinted translucent\ncabin = extrude2d([(-30,15),(-14,21.5),(2,22),(12,17),(14,15.2)], -10.5, 10.5, plane=\"xz\")\n  | mat(\"green_glass\", color=(0.45,0.82,0.30), metallic=0.0, roughness=0.12, transmission=0.5, alpha=0.75)\n  | intent(\"seated\")\n  | group(\"hotrod/cabin\")\n# Roof cap (white) on top of glasshouse\nroof = extrude2d([(-13,21.4),(1,22.1),(2.5,21.6),(-11,21.0)], -9.5, 9.5, plane=\"xz\")\n  | mat(\"white_gloss\", color=(0.96,0.96,0.95), metallic=0.1, roughness=0.18)\n  | intent(\"seated\")\n  | group(\"hotrod/cabin\")\n# Blower: chrome base + injector stacks + black top + chrome cap, sitting on hood\nblower_base = box(15, 8.5, 4, at=(20,0,17.6))\n  | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12)\n  | intent(\"seated\")\n  | group(\"hotrod/blower\")\nblower_stacks = cyl(1.15, 3.6, segs=16, at=[(17,-2.6,21.2),(17,2.6,21.2),(23,-2.6,21.2),(23,2.6,21.2)])\n  | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12)\n  | intent(\"seated\")\n  | group(\"hotrod/blower\")\nblower_top = box(13.5, 7.5, 2.6, at=(20,0,23.6))\n  | mat(\"black_plastic\", color=(0.06,0.06,0.06), metallic=0.2, roughness=0.45)\n  | intent(\"seated\")\n  | group(\"hotrod/blower\")\nblower_cap = box(9, 5, 0.8, at=(20,0,25.2))\n  | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12)\n  | intent(\"seated\")\n  | group(\"hotrod/blower\")\n# Chassis / undercarriage\nchassis = box(62, 18, 2.6, at=(0,0,3.0))\n  | mat(\"gray_plastic\", color=(0.62,0.62,0.62), metallic=0.0, roughness=0.7)\n  | intent(\"seated\")\n  | group(\"hotrod/chassis\")\n# Bumpers\nfront_bumper = box(4, 26, 3.2, at=(41.5,0,7))\n  | mat(\"gray_plastic\", color=(0.62,0.62,0.62), metallic=0.0, roughness=0.7)\n  | intent(\"seated\")\n  | group(\"hotrod/body\")\nrear_bumper = box(4, 26, 3.2, at=(-40.5,0,7))\n  | mat(\"gray_plastic\", color=(0.62,0.62,0.62), metallic=0.0, roughness=0.7)\n  | intent(\"seated\")\n  | group(\"hotrod/body\")\n# Grille + headlights (front face)\ngrille = box(1.2, 15, 3.2, at=(40.4,0,10.2))\n  | mat(\"gray_plastic\", color=(0.45,0.45,0.45), metallic=0.3, roughness=0.5)\n  | intent(\"seated\")\n  | group(\"hotrod/body\")\nheadlights = box(1.4, 5, 2.2, at=[(40.4,-7,13.2),(40.4,7,13.2)])\n  | mat(\"headlamp\", color=(0.85,0.88,0.85), metallic=0.6, roughness=0.15, emissive=(0.9,0.9,0.7), emissive_strength=0.15)\n  | intent(\"seated\")\n  | group(\"hotrod/body\")\n# Taillights (rear face, dark red)\ntaillights = box(1.4, 5, 2, at=[(-38.4,-7,12.5),(-38.4,7,12.5)])\n  | mat(\"taillamp\", color=(0.55,0.08,0.08), metallic=0.2, roughness=0.25, emissive=(0.5,0.05,0.05), emissive_strength=0.2)\n  | intent(\"seated\")\n  | group(\"hotrod/body\")\n# Wheels: staggered - front r6.5, rear r7.5\ntire_fl = cyl(6.0, 4.4, segs=28, at=(24,-10.6,6.0), rot=(90,0,0)) | mat(\"tire\", color=(0.02,0.02,0.02), metallic=0.0, roughness=0.9) | group(\"hotrod/wheels\")\ntire_fr = cyl(6.0, 4.4, segs=28, at=(24,10.6,6.0), rot=(90,0,0)) | mat(\"tire\", color=(0.02,0.02,0.02), metallic=0.0, roughness=0.9) | group(\"hotrod/wheels\")\ntire_rl = cyl(7.4, 4.9, segs=28, at=(-22,-10.6,7.4), rot=(90,0,0)) | mat(\"tire\", color=(0.02,0.02,0.02), metallic=0.0, roughness=0.9) | group(\"hotrod/wheels\")\ntire_rr = cyl(7.4, 4.9, segs=28, at=(-22,10.6,7.4), rot=(90,0,0)) | mat(\"tire\", color=(0.02,0.02,0.02), metallic=0.0, roughness=0.9) | group(\"hotrod/wheels\")\nrim_fl = cyl(3.5, 4.8, segs=24, at=(24,-10.6,6.0), rot=(90,0,0)) | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12) | intent(\"seated\") | group(\"hotrod/wheels\")\nrim_fr = cyl(3.5, 4.8, segs=24, at=(24,10.6,6.0), rot=(90,0,0)) | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12) | intent(\"seated\") | group(\"hotrod/wheels\")\nrim_rl = cyl(4.3, 5.3, segs=24, at=(-22,-10.6,7.4), rot=(90,0,0)) | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12) | intent(\"seated\") | group(\"hotrod/wheels\")\nrim_rr = cyl(4.3, 5.3, segs=24, at=(-22,10.6,7.4), rot=(90,0,0)) | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12) | intent(\"seated\") | group(\"hotrod/wheels\")\nhub_fl = cyl(1.2, 5.2, segs=16, at=(24,-10.6,6.0), rot=(90,0,0)) | mat(\"black_plastic\", color=(0.06,0.06,0.06), metallic=0.2, roughness=0.45) | intent(\"seated\") | group(\"hotrod/wheels\")\nhub_fr = cyl(1.2, 5.2, segs=16, at=(24,10.6,6.0), rot=(90,0,0)) | mat(\"black_plastic\", color=(0.06,0.06,0.06), metallic=0.2, roughness=0.45) | intent(\"seated\") | group(\"hotrod/wheels\")\nhub_rl = cyl(1.5, 5.7, segs=16, at=(-22,-10.6,7.4), rot=(90,0,0)) | mat(\"black_plastic\", color=(0.06,0.06,0.06), metallic=0.2, roughness=0.45) | intent(\"seated\") | group(\"hotrod/wheels\")\nhub_rr = cyl(1.5, 5.7, segs=16, at=(-22,10.6,7.4), rot=(90,0,0)) | mat(\"black_plastic\", color=(0.06,0.06,0.06), metallic=0.2, roughness=0.45) | intent(\"seated\") | group(\"hotrod/wheels\")\n# Side exhaust pipes (2 per side, behind front wheel, along X)\nside_pipes = cyl(1.3, 10, segs=16, at=[(12,-13.0,3.0),(12,-13.0,4.6),(12,13.0,3.0),(12,13.0,4.6)], rot=(0,90,0))\n  | mat(\"chrome\", color=(0.85,0.88,0.92), metallic=1.0, roughness=0.12)\n  | intent(\"seated\")\n  | group(\"hotrod/exhaust\")\n# Flame graphics: orange outer band + yellow inner band, both flanks\nflame_outer_r = extrude2d([(-37,6),(-30,9),(-24,6.5),(-18,10),(-10,6.8),(-2,10.5),(6,7),(14,10),(22,7),(30,9.5),(37,6.5),(37,5),(28,5.5),(20,5),(10,5.8),(0,5),(-10,5.5),(-20,5),(-30,5.8)], 12.0, 12.45, plane=\"xz\")\n  | mat(\"flame_orange\", color=(0.95,0.35,0.05), metallic=0.0, roughness=0.4) | intent(\"seated\") | group(\"hotrod/livery\")\nflame_outer_l = extrude2d([(-37,6),(-30,9),(-24,6.5),(-18,10),(-10,6.8),(-2,10.5),(6,7),(14,10),(22,7),(30,9.5),(37,6.5),(37,5),(28,5.5),(20,5),(10,5.8),(0,5),(-10,5.5),(-20,5),(-30,5.8)], -12.45, -12.0, plane=\"xz\")\n  | mat(\"flame_orange\", color=(0.95,0.35,0.05), metallic=0.0, roughness=0.4) | intent(\"seated\") | group(\"hotrod/livery\")\nflame_inner_r = extrude2d([(-33,6.5),(-26,8.2),(-19,6.8),(-12,8.8),(-4,6.9),(4,8.8),(12,7),(20,8.6),(28,7),(34,8.2),(34,6.8),(24,6.7),(14,6.6),(4,6.7),(-6,6.6),(-16,6.7),(-26,6.6)], 12.5, 12.95, plane=\"xz\")\n  | mat(\"flame_yellow\", color=(0.98,0.75,0.10), metallic=0.0, roughness=0.4) | intent(\"seated\") | group(\"hotrod/livery\")\nflame_inner_l = extrude2d([(-33,6.5),(-26,8.2),(-19,6.8),(-12,8.8),(-4,6.9),(4,8.8),(12,7),(20,8.6),(28,7),(34,8.2),(34,6.8),(24,6.7),(14,6.6),(4,6.7),(-6,6.6),(-16,6.7),(-26,6.6)], -12.95, -12.5, plane=\"xz\")\n  | mat(\"flame_yellow\", color=(0.98,0.75,0.10), metallic=0.0, roughness=0.4) | intent(\"seated\") | group(\"hotrod/livery\")\n# Door handles + Hot Wheels-style lime logo badges on rear quarter\nhandle_r = box(3, 0.6, 1, at=(-2,12.15,15.4)) | mat(\"logo_lime\", color=(0.55,0.9,0.25), metallic=0.1, roughness=0.3) | intent(\"seated\") | group(\"hotrod/livery\")\nhandle_l = box(3, 0.6, 1, at=(-2,-12.15,15.4)) | mat(\"logo_lime\", color=(0.55,0.9,0.25), metallic=0.1, roughness=0.3) | intent(\"seated\") | group(\"hotrod/livery\")\nlogo_r = box(6, 0.5, 2.2, at=(-31,12.15,13.2)) | mat(\"logo_lime\", color=(0.55,0.9,0.25), metallic=0.1, roughness=0.3) | intent(\"seated\") | group(\"hotrod/livery\")\nlogo_l = box(6, 0.5, 2.2, at=(-31,-12.15,13.2)) | mat(\"logo_lime\", color=(0.55,0.9,0.25), metallic=0.1, roughness=0.3) | intent(\"seated\") | group(\"hotrod/livery\")\n",
+          "telemetry": {
+            "wall_seconds": 460.53,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 16,
+            "vision_calls": 5,
+            "input_tokens": 525641,
+            "cache_read_tokens": 481755,
+            "output_tokens": 14721,
+            "total_tokens": 540362,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_raw_task_9.glb",
+            "threemf": "assets/printable/glimmer_ai5_3090_raw_task_9.3mf",
+            "render": "assets/renders/glimmer_ai5_3090_raw_task_9.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_raw_task_9.svg",
+            "script": "scripts/glimmer_ai5_3090_raw/task_9.sculta",
+            "profile": "assets/renders/glimmer_ai5_3090_raw_task_9_profile.png"
+          }
+        },
+        "glimmer_ai5_3090_tuned": {
+          "score": 80,
+          "eval_rc": 0,
+          "all_wt": true,
+          "lint_warnings": 0,
+          "eval_ms": 1.53,
+          "overall_size_mm": [
+            83.0,
+            36.8,
+            20.5
+          ],
+          "max_dim_err_mm": null,
+          "vertices": 328,
+          "faces": 192,
+          "part_count": 14,
+          "parts": [
+            {
+              "name": "blower_base",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 429.0,
+              "size": [
+                11.0,
+                13.0,
+                3.0
+              ]
+            },
+            {
+              "name": "blower_top",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 314.6,
+              "size": [
+                11.0,
+                13.0,
+                2.2
+              ]
+            },
+            {
+              "name": "body",
+              "V": 54,
+              "F": 29,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 17217.26,
+              "size": [
+                80.0,
+                34.0,
+                11.9
+              ]
+            },
+            {
+              "name": "exhaust_l",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 75.539,
+              "size": [
+                20.0,
+                2.2,
+                2.2
+              ]
+            },
+            {
+              "name": "exhaust_r",
+              "V": 64,
+              "F": 34,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 75.539,
+              "size": [
+                20.0,
+                2.2,
+                2.2
+              ]
+            },
+            {
+              "name": "flame_inner_l",
+              "V": 14,
+              "F": 9,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 25.29,
+              "size": [
+                53.0,
+                0.3,
+                3.2
+              ]
+            },
+            {
+              "name": "flame_inner_r",
+              "V": 14,
+              "F": 9,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 25.29,
+              "size": [
+                53.0,
+                0.3,
+                3.2
+              ]
+            },
+            {
+              "name": "flame_outer_l",
+              "V": 28,
+              "F": 16,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 114.0,
+              "size": [
+                61.0,
+                0.6,
+                6.8
+              ]
+            },
+            {
+              "name": "flame_outer_r",
+              "V": 28,
+              "F": 16,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 114.0,
+              "size": [
+                61.0,
+                0.6,
+                6.8
+              ]
+            },
+            {
+              "name": "front_bumper",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 510.0,
+              "size": [
+                3.0,
+                34.0,
+                5.0
+              ]
+            },
+            {
+              "name": "glasshouse",
+              "V": 12,
+              "F": 8,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 7429.8,
+              "size": [
+                42.0,
+                29.0,
+                9.0
+              ]
+            },
+            {
+              "name": "rear_bumper",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 510.0,
+              "size": [
+                3.0,
+                34.0,
+                5.0
+              ]
+            },
+            {
+              "name": "roof",
+              "V": 10,
+              "F": 7,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 510.6,
+              "size": [
+                16.0,
+                29.6,
+                1.4
+              ]
+            },
+            {
+              "name": "underbody",
+              "V": 8,
+              "F": 6,
+              "WT": "ok",
+              "NM": 0,
+              "B": 0,
+              "g": 0,
+              "vol": 2560.0,
+              "size": [
+                64.0,
+                20.0,
+                2.0
+              ]
+            }
+          ],
+          "cylinder_count": 0,
+          "kinematic_queries": [],
+          "feature_checks": {
+            "six_plus_parts": true,
+            "glb_and_3mf": true,
+            "gltf_groups": true,
+            "contoured_profiles": false,
+            "rich_pbr_materials": true
+          },
+          "visual_audit": {
+            "fastback_silhouette": 3.5,
+            "chrome_supercharger": 3.0,
+            "quad_side_exhausts": 3.0,
+            "staggered_spoked_wheels": 2.5,
+            "lime_tinted_glass_interior": 3.5,
+            "white_body_gray_grille_bumpers": 3.5,
+            "conformal_side_flames": 2.0,
+            "3d_coherence_and_grounding": 3.0
+          },
+          "failure_reason": null,
+          "script_lines": 103,
+          "script_bytes": 6180,
+          "script_text": "units(\"mm\")\n# Hot Wheels-style white fastback muscle car, 1:64 miniature.\n# Nose +X, tail -X, length 83mm, wheelbase 46mm, wheel r=7.6, roof ~23mm.\n\n# Shared measurements\n_wheel_x = 23.0\n_wheel_z = 7.6\n\n# ---- Lower body: contoured side profile (xz), extruded across width ----\nbody = extrude2d([(40, 4.5), (40, 9.5), (34, 12.0), (31, 15.6), (23, 16.4), (15, 13.9), (-12, 14.2), (-23, 16.2), (-31, 15.4), (-38, 15.0), (-40, 13.0), (-40, 7.0), (-38, 4.5), (-31.2, 4.5), (-31.2, 7.6), (-28.5, 13.8), (-23, 15.8), (-17.5, 13.8), (-14.8, 7.6), (-14.8, 4.5), (14.8, 4.5), (14.8, 7.6), (17.5, 13.8), (23, 15.8), (28.5, 13.8), (31.2, 7.6), (31.2, 4.5)], -17, 17, plane=\"xz\")\n  | mat(\"gloss_white\", color=(0.96, 0.96, 0.97), roughness=0.18, metallic=0.1)\n  | smooth(35)\n  | group(\"car/body\")\n\n# ---- Green-tinted glasshouse (windshield + side + rear glass) ----\nglasshouse = extrude2d([(8, 13.0), (-6, 21.2), (-16, 22.0), (-26, 20.2), (-34, 14.8), (-34, 13.2)], -14.5, 14.5, plane=\"xz\")\n  | mat(\"green_glass\", color=(0.35, 0.85, 0.35), roughness=0.12, transmission=0.45, alpha=0.9)\n  | intent(\"seated\")\n  | group(\"car/glasshouse\")\n\n# ---- White roof cap over the glasshouse ----\nroof = extrude2d([(-4, 21.3), (-15, 22.1), (-20, 21.8), (-20, 20.7), (-4, 20.7)], -14.8, 14.8, plane=\"xz\")\n  | mat(\"gloss_white\", color=(0.96, 0.96, 0.97), roughness=0.18, metallic=0.1)\n  | intent(\"seated\")\n  | group(\"car/roof\")\n\n# ---- Dark underbody / rocker tray ----\nunderbody = box(64, 20, 2) | move(0, 0, 3.5)\n  | mat(\"dark_gray\", color=(0.18, 0.18, 0.20), roughness=0.7)\n  | intent(\"seated\")\n  | group(\"car/underbody\")\n\n# ---- Bumpers (light gray ABS) ----\nfront_bumper = box(3, 34, 5) | move(40, 0, 8)\n  | mat(\"light_gray\", color=(0.72, 0.72, 0.73), roughness=0.55)\n  | intent(\"seated\")\n  | group(\"car/front_bumper\")\nrear_bumper = box(3, 34, 5) | move(-40, 0, 8)\n  | mat(\"light_gray\", color=(0.72, 0.72, 0.73), roughness=0.55)\n  | intent(\"seated\")\n  | group(\"car/rear_bumper\")\n\n# ---- Headlights (front face) ----\n_headlight = box(1.2, 7, 2.5) | move(0, 0, 0) | mat(\"headlamp_gray\", color=(0.55, 0.58, 0.60), roughness=0.25)\ninst(_headlight, at=[(41.3, 10, 9.5), (41.3, -10, 9.5)], name=\"headlights\", group=\"car/headlights\")\n\n# ---- Supercharger: chrome base, 4 injector stacks, black top ----\nblower_base = box(11, 13, 3) | move(8, 0, 15)\n  | mat(\"chrome\", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.12)\n  | intent(\"seated\")\n  | group(\"car/blower\")\n_stack = cyl(1.4, 5, segs=20) | mat(\"chrome\", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.12)\ninst(_stack, at=[(3.2, 0, 18.75), (6.3, 0, 18.75), (9.4, 0, 18.75), (12.5, 0, 18.75)], name=\"blower_stacks\", group=\"car/blower\")\nblower_top = box(11, 13, 2.2) | move(8, 0, 21.9)\n  | mat(\"black_plastic\", color=(0.05, 0.05, 0.06), roughness=0.45)\n  | intent(\"seated\")\n  | group(\"car/blower\")\n\n# ---- Side-exit exhausts, one pipe per side ----\nexhaust_r = cyl(1.1, 20, axis=\"x\") | move(5, 17.3, 5.5)\n  | mat(\"chrome\", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)\n  | intent(\"seated\")\n  | group(\"car/exhaust\")\nexhaust_l = cyl(1.1, 20, axis=\"x\") | move(5, -17.3, 5.5)\n  | mat(\"chrome\", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)\n  | intent(\"seated\")\n  | group(\"car/exhaust\")\n_tip = cyl(1.6, 2.5, axis=\"x\") | mat(\"chrome\", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)\ninst(_tip, at=[(15.5, 17.3, 5.5), (15.5, -17.3, 5.5)], name=\"exhaust_tips\", group=\"car/exhaust\")\n\n# ---- Flame graphics: orange outer + yellow inner, both sides ----\nflame_outer_r = extrude2d([(-33, 6.0), (-27, 9.0), (-18, 7.5), (-9, 10.8), (2, 8.8), (13, 11.8), (24, 10.0), (28, 11.5), (24, 8.5), (14, 7.5), (4, 6.5), (-6, 5.8), (-16, 5.2), (-27, 5.0)], 17.0, 17.6, plane=\"xz\")\n  | mat(\"flame_orange\", color=(0.95, 0.45, 0.05), roughness=0.35)\n  | intent(\"seated\")\n  | group(\"car/flames\")\nflame_outer_l = extrude2d([(-33, 6.0), (-27, 9.0), (-18, 7.5), (-9, 10.8), (2, 8.8), (13, 11.8), (24, 10.0), (28, 11.5), (24, 8.5), (14, 7.5), (4, 6.5), (-6, 5.8), (-16, 5.2), (-27, 5.0)], -17.6, -17.0, plane=\"xz\")\n  | mat(\"flame_orange\", color=(0.95, 0.45, 0.05), roughness=0.35)\n  | intent(\"seated\")\n  | group(\"car/flames\")\nflame_inner_r = extrude2d([(-28, 7.0), (-10, 9.0), (12, 10.0), (25, 9.0), (14, 7.8), (-6, 7.0), (-22, 6.8)], 17.55, 17.85, plane=\"xz\")\n  | mat(\"flame_yellow\", color=(1.0, 0.85, 0.15), roughness=0.35)\n  | intent(\"seated\")\n  | group(\"car/flames\")\nflame_inner_l = extrude2d([(-28, 7.0), (-10, 9.0), (12, 10.0), (25, 9.0), (14, 7.8), (-6, 7.0), (-22, 6.8)], -17.85, -17.55, plane=\"xz\")\n  | mat(\"flame_yellow\", color=(1.0, 0.85, 0.15), roughness=0.35)\n  | intent(\"seated\")\n  | group(\"car/flames\")\n\n# ---- Door handles + seams + rear-quarter logo ----\n_handle = box(2, 0.5, 0.7) | mat(\"lime_green\", color=(0.55, 0.95, 0.15), roughness=0.35)\ninst(_handle, at=[(-4, 17.1, 11.0), (-4, -17.1, 11.0)], name=\"door_handles\", group=\"car/trim\")\n_seam = box(0.35, 0.3, 7.5) | mat(\"dark_trim\", color=(0.15, 0.15, 0.16), roughness=0.6)\ninst(_seam, at=[(-6, 17.1, 9.0), (-6, -17.1, 9.0)], name=\"door_seams\", group=\"car/trim\")\n_logo = box(4.5, 0.4, 1.6) | mat(\"lime_green\", color=(0.55, 0.95, 0.15), roughness=0.35)\ninst(_logo, at=[(-33, 17.1, 12.5), (-33, -17.1, 12.5)], name=\"hw_logos\", group=\"car/trim\")\n\n# ---- Wheels: black tires, chrome rims, black hubs (instanced x4) ----\n_tire = cyl(7.6, 5.5, axis=\"y\", segs=32) | intent(\"seated\") | mat(\"rubber\", color=(0.03, 0.03, 0.03), roughness=0.9)\ninst(_tire, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name=\"tires\", group=\"car/wheels\")\n_rim = cyl(5.4, 6.2, axis=\"y\", segs=32) | intent(\"seated\") | mat(\"chrome\", color=(0.95, 0.97, 1.0), metallic=0.9, roughness=0.25)\ninst(_rim, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name=\"rims\", group=\"car/wheels\")\n_hub = cyl(1.6, 5.8, axis=\"y\", segs=16) | intent(\"seated\") | mat(\"black_plastic\", color=(0.05, 0.05, 0.06), roughness=0.5)\ninst(_hub, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name=\"hubs\", group=\"car/wheels\")\n",
+          "telemetry": {
+            "wall_seconds": 507.47,
+            "decode_tps": 133.0,
+            "prefill_tps": 3101.0,
+            "api_calls": 18,
+            "vision_calls": 5,
+            "input_tokens": 1017389,
+            "cache_read_tokens": 951101,
+            "output_tokens": 20048,
+            "total_tokens": 1037437,
+            "timed_out": false
+          },
+          "files": {
+            "glb": "assets/models/glimmer_ai5_3090_tuned_task_9.glb",
+            "threemf": "assets/printable/glimmer_ai5_3090_tuned_task_9.3mf",
+            "render": "assets/renders/glimmer_ai5_3090_tuned_task_9.png",
+            "blueprint": "assets/blueprints/glimmer_ai5_3090_tuned_task_9.svg",
+            "script": "scripts/glimmer_ai5_3090_tuned/task_9.sculta",
+            "profile": "assets/renders/glimmer_ai5_3090_tuned_task_9_profile.png"
+          }
         }
       }
     }
@@ -21027,6 +23072,27 @@
       "effective_9_task_tuned_avg": 95.33,
       "best_9_task_avg": 95.33,
       "effective_9_task_tuned_pass": 9
+    },
+    "glimmer_ai5_3090": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 + DFlash-2 (RTX 3090)",
+      "hw": "RTX 3090",
+      "raw_all_avg": 96.56,
+      "raw_tier1_avg": 96.25,
+      "raw_tier2_avg": 100.0,
+      "raw_tier3_avg": 84.0,
+      "raw_strict_eval_pass": 9,
+      "raw_full_export_pass": 9,
+      "raw_zero_timeouts": true,
+      "raw_total_wall_s": 2958.3,
+      "avg_decode_tps": 133.0,
+      "max_decode_tps": 161.5,
+      "tuned_t8_score": 93,
+      "tuned_t9_score": 80,
+      "tuned_t8_wall_s": 321.18,
+      "tuned_t9_wall_s": 507.47,
+      "effective_9_task_tuned_avg": 96.56,
+      "best_9_task_avg": 96.56,
+      "effective_9_task_tuned_pass": 9
     }
   },
   "arms_meta": {
@@ -21137,6 +23203,18 @@
       "short": "NemoChonk-Nano-95B-A7B \u00b7 Strata Ultra \u00b7 Strata 0.1.100 \u00b7 Raw (RTX 5090)",
       "engine": "Strata 0.1.100 + DMTP5 (RTX 5090)",
       "color": "#c084fc"
+    },
+    "glimmer_ai5_3090_tuned": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 + DFlash-2 \u00b7 Tuned (RTX 3090)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 \u00b7 Tuned (RTX 3090)",
+      "engine": "llamAmpere v0.9.6.6 + DFlash-2 (RTX 3090)",
+      "color": "#10b981"
+    },
+    "glimmer_ai5_3090_raw": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 + DFlash-2 \u00b7 Raw (RTX 3090)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 \u00b7 Raw (RTX 3090)",
+      "engine": "llamAmpere v0.9.6.6 + DFlash-2 (RTX 3090)",
+      "color": "#34d399"
     }
   }
 }

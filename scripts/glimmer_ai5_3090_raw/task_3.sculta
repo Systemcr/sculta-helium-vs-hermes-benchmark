@@ -1,0 +1,18 @@
+units("mm")
+# Smooth SDF organic-mechanical gimbal L-bracket, single watertight part.
+# Horizontal base: X 0..60, Y -18..18, Z 0..8
+_base = box(60, 36, 8) | move(30, 0, 4)
+# Vertical upright: X 0..8, Y -18..18, Z 0..60 (meets base at -X corner)
+_up = box(8, 36, 60) | move(4, 0, 30)
+# Centered diagonal gusset rib: 7 mm thick (Y -3.5..3.5), legs 36 mm in X and Z
+# from the inner corner, hypotenuse from (36, 8) to (8, 36) in the inner faces.
+_rib = extrude2d([(0, 0), (36, 0), (0, 36)], -3.5, 3.5) | rot(90, 0, 0)
+# C1 smooth-SDF blending of arm-to-arm and gusset-to-arm transitions.
+# r=1.0 keeps the final bbox at 60.78 x 37.00 x 60.78 (close to 60 x 36 x 60)
+# while preserving the exact 8 mm far-arm thickness; larger r bulges >1.5 mm.
+bracket = _base | smooth_add(_up, 1.0) | smooth_add(_rib, 1.0)
+  | mat("anodized aluminum", color=(0.62, 0.68, 0.78), metallic=0.9, roughness=0.35)
+  # Two d8 mounting through-holes, vertical, at (42, +/-10), piercing the base.
+  | cut(cyl(4, 12), at=[(42, 10, 4), (42, -10, 4)])
+  # One d12 pivot bore along X through the vertical arm at (Y=0, Z=44).
+  | cut(cyl(6, 14) | rot(0, 90, 0), at=(4, 0, 44))

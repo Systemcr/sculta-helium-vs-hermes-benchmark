@@ -1,0 +1,103 @@
+units("mm")
+# Hot Wheels-style white fastback muscle car, 1:64 miniature.
+# Nose +X, tail -X, length 83mm, wheelbase 46mm, wheel r=7.6, roof ~23mm.
+
+# Shared measurements
+_wheel_x = 23.0
+_wheel_z = 7.6
+
+# ---- Lower body: contoured side profile (xz), extruded across width ----
+body = extrude2d([(40, 4.5), (40, 9.5), (34, 12.0), (31, 15.6), (23, 16.4), (15, 13.9), (-12, 14.2), (-23, 16.2), (-31, 15.4), (-38, 15.0), (-40, 13.0), (-40, 7.0), (-38, 4.5), (-31.2, 4.5), (-31.2, 7.6), (-28.5, 13.8), (-23, 15.8), (-17.5, 13.8), (-14.8, 7.6), (-14.8, 4.5), (14.8, 4.5), (14.8, 7.6), (17.5, 13.8), (23, 15.8), (28.5, 13.8), (31.2, 7.6), (31.2, 4.5)], -17, 17, plane="xz")
+  | mat("gloss_white", color=(0.96, 0.96, 0.97), roughness=0.18, metallic=0.1)
+  | smooth(35)
+  | group("car/body")
+
+# ---- Green-tinted glasshouse (windshield + side + rear glass) ----
+glasshouse = extrude2d([(8, 13.0), (-6, 21.2), (-16, 22.0), (-26, 20.2), (-34, 14.8), (-34, 13.2)], -14.5, 14.5, plane="xz")
+  | mat("green_glass", color=(0.35, 0.85, 0.35), roughness=0.12, transmission=0.45, alpha=0.9)
+  | intent("seated")
+  | group("car/glasshouse")
+
+# ---- White roof cap over the glasshouse ----
+roof = extrude2d([(-4, 21.3), (-15, 22.1), (-20, 21.8), (-20, 20.7), (-4, 20.7)], -14.8, 14.8, plane="xz")
+  | mat("gloss_white", color=(0.96, 0.96, 0.97), roughness=0.18, metallic=0.1)
+  | intent("seated")
+  | group("car/roof")
+
+# ---- Dark underbody / rocker tray ----
+underbody = box(64, 20, 2) | move(0, 0, 3.5)
+  | mat("dark_gray", color=(0.18, 0.18, 0.20), roughness=0.7)
+  | intent("seated")
+  | group("car/underbody")
+
+# ---- Bumpers (light gray ABS) ----
+front_bumper = box(3, 34, 5) | move(40, 0, 8)
+  | mat("light_gray", color=(0.72, 0.72, 0.73), roughness=0.55)
+  | intent("seated")
+  | group("car/front_bumper")
+rear_bumper = box(3, 34, 5) | move(-40, 0, 8)
+  | mat("light_gray", color=(0.72, 0.72, 0.73), roughness=0.55)
+  | intent("seated")
+  | group("car/rear_bumper")
+
+# ---- Headlights (front face) ----
+_headlight = box(1.2, 7, 2.5) | move(0, 0, 0) | mat("headlamp_gray", color=(0.55, 0.58, 0.60), roughness=0.25)
+inst(_headlight, at=[(41.3, 10, 9.5), (41.3, -10, 9.5)], name="headlights", group="car/headlights")
+
+# ---- Supercharger: chrome base, 4 injector stacks, black top ----
+blower_base = box(11, 13, 3) | move(8, 0, 15)
+  | mat("chrome", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.12)
+  | intent("seated")
+  | group("car/blower")
+_stack = cyl(1.4, 5, segs=20) | mat("chrome", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.12)
+inst(_stack, at=[(3.2, 0, 18.75), (6.3, 0, 18.75), (9.4, 0, 18.75), (12.5, 0, 18.75)], name="blower_stacks", group="car/blower")
+blower_top = box(11, 13, 2.2) | move(8, 0, 21.9)
+  | mat("black_plastic", color=(0.05, 0.05, 0.06), roughness=0.45)
+  | intent("seated")
+  | group("car/blower")
+
+# ---- Side-exit exhausts, one pipe per side ----
+exhaust_r = cyl(1.1, 20, axis="x") | move(5, 17.3, 5.5)
+  | mat("chrome", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)
+  | intent("seated")
+  | group("car/exhaust")
+exhaust_l = cyl(1.1, 20, axis="x") | move(5, -17.3, 5.5)
+  | mat("chrome", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)
+  | intent("seated")
+  | group("car/exhaust")
+_tip = cyl(1.6, 2.5, axis="x") | mat("chrome", color=(0.85, 0.88, 0.92), metallic=1.0, roughness=0.15)
+inst(_tip, at=[(15.5, 17.3, 5.5), (15.5, -17.3, 5.5)], name="exhaust_tips", group="car/exhaust")
+
+# ---- Flame graphics: orange outer + yellow inner, both sides ----
+flame_outer_r = extrude2d([(-33, 6.0), (-27, 9.0), (-18, 7.5), (-9, 10.8), (2, 8.8), (13, 11.8), (24, 10.0), (28, 11.5), (24, 8.5), (14, 7.5), (4, 6.5), (-6, 5.8), (-16, 5.2), (-27, 5.0)], 17.0, 17.6, plane="xz")
+  | mat("flame_orange", color=(0.95, 0.45, 0.05), roughness=0.35)
+  | intent("seated")
+  | group("car/flames")
+flame_outer_l = extrude2d([(-33, 6.0), (-27, 9.0), (-18, 7.5), (-9, 10.8), (2, 8.8), (13, 11.8), (24, 10.0), (28, 11.5), (24, 8.5), (14, 7.5), (4, 6.5), (-6, 5.8), (-16, 5.2), (-27, 5.0)], -17.6, -17.0, plane="xz")
+  | mat("flame_orange", color=(0.95, 0.45, 0.05), roughness=0.35)
+  | intent("seated")
+  | group("car/flames")
+flame_inner_r = extrude2d([(-28, 7.0), (-10, 9.0), (12, 10.0), (25, 9.0), (14, 7.8), (-6, 7.0), (-22, 6.8)], 17.55, 17.85, plane="xz")
+  | mat("flame_yellow", color=(1.0, 0.85, 0.15), roughness=0.35)
+  | intent("seated")
+  | group("car/flames")
+flame_inner_l = extrude2d([(-28, 7.0), (-10, 9.0), (12, 10.0), (25, 9.0), (14, 7.8), (-6, 7.0), (-22, 6.8)], -17.85, -17.55, plane="xz")
+  | mat("flame_yellow", color=(1.0, 0.85, 0.15), roughness=0.35)
+  | intent("seated")
+  | group("car/flames")
+
+# ---- Door handles + seams + rear-quarter logo ----
+_handle = box(2, 0.5, 0.7) | mat("lime_green", color=(0.55, 0.95, 0.15), roughness=0.35)
+inst(_handle, at=[(-4, 17.1, 11.0), (-4, -17.1, 11.0)], name="door_handles", group="car/trim")
+_seam = box(0.35, 0.3, 7.5) | mat("dark_trim", color=(0.15, 0.15, 0.16), roughness=0.6)
+inst(_seam, at=[(-6, 17.1, 9.0), (-6, -17.1, 9.0)], name="door_seams", group="car/trim")
+_logo = box(4.5, 0.4, 1.6) | mat("lime_green", color=(0.55, 0.95, 0.15), roughness=0.35)
+inst(_logo, at=[(-33, 17.1, 12.5), (-33, -17.1, 12.5)], name="hw_logos", group="car/trim")
+
+# ---- Wheels: black tires, chrome rims, black hubs (instanced x4) ----
+_tire = cyl(7.6, 5.5, axis="y", segs=32) | intent("seated") | mat("rubber", color=(0.03, 0.03, 0.03), roughness=0.9)
+inst(_tire, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name="tires", group="car/wheels")
+_rim = cyl(5.4, 6.2, axis="y", segs=32) | intent("seated") | mat("chrome", color=(0.95, 0.97, 1.0), metallic=0.9, roughness=0.25)
+inst(_rim, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name="rims", group="car/wheels")
+_hub = cyl(1.6, 5.8, axis="y", segs=16) | intent("seated") | mat("black_plastic", color=(0.05, 0.05, 0.06), roughness=0.5)
+inst(_hub, at=[(_wheel_x, 13.5, _wheel_z), (_wheel_x, -13.5, _wheel_z), (-_wheel_x, 13.5, _wheel_z), (-_wheel_x, -13.5, _wheel_z)], name="hubs", group="car/wheels")

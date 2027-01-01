@@ -1,0 +1,20 @@
+units("mm")
+
+housing = box(60, 40, 44, z0=0)
+  | add(box(84, 40, 8, z0=0))
+  | cut(cyl(11, 50) | rot(90, 0, 0) | move(0, 0, 24))
+  | cut(cyl(3, 12, z0=-2) | move(-36, 0, 0))
+  | cut(cyl(3, 12, z0=-2) | move(36, 0, 0))
+  | mat("dark anodized aluminum", color=(0.22, 0.26, 0.32), metallic=0.85, roughness=0.35)
+
+shaft = cyl(10, 64) | rot(90, 0, 0) | move(0, 0, 24)
+  | add(cyl(14, 8) | rot(90, 0, 0) | move(0, 25, 24))
+  | mat("polished brass", color=(0.85, 0.64, 0.24), metallic=0.95, roughness=0.15)
+
+assert clearance(housing, shaft) >= 0.9, "housing-shaft clearance >= 0.9 mm"
+assert size_x(housing) == 84, "housing X extent 84"
+assert size_y(housing) == 40, "housing Y extent 40"
+assert size_z(housing) == 44, "housing Z extent 44"
+assert size_x(shaft) == 28, "shaft X extent 28 (collar diameter)"
+assert size_y(shaft) == 64, "shaft Y extent 64 (journal length)"
+assert size_z(shaft) == 28, "shaft Z extent 28 (collar diameter)"

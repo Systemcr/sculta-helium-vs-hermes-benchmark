@@ -421,6 +421,49 @@
         "blueprint": "assets/blueprints/diorama_nemochonk_ultra_5090.svg",
         "script": "scripts/diorama/nemochonk_ultra_5090.sculta"
       }
+    },
+    "glimmer_ai5_3090": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 + DFlash-2 \u00b7 sculta-3d + Superpowers (RTX 3090)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 ATX AI5 (5.0bpw) \u00b7 llamAmpere v0.9.6.6 + DFlash-2 \u00b7 sculta-3d + Superpowers (RTX 3090)",
+      "score": 97,
+      "eng_score": 50,
+      "visual_score": 47,
+      "visual_notes": "50/50 strict eng (105 watertight parts, 223 instances, 0 lint, 34.35 ms eval, 576 KB GLB + 3.16 MB 3MF, all 8 checks pass) + 47/50 visual: clean 2-story Japanese house with corrugated blue tiled roofs, gable ridge finials, 2F wooden amado shutter + sliding glass, 1F bay window + flowering pink/yellow bushes, warm glowing porch lantern, Yagi TV antenna, concrete utility pole with yellow/black hazard band, climbing pegs, green cylindrical transformer, streetlight, sagged overhead power lines, decorative recessed concrete block front wall, green mailbox, picket gate, storm drain, manhole cover, and multi-tone trees.",
+      "wall_seconds": 1072.67,
+      "decode_avg_tps": 133.0,
+      "eval_ms": 34.35,
+      "part_count": 105,
+      "instances": 223,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 576120,
+      "threemf_bytes": 3162725,
+      "script_lines": 178,
+      "turn_exit_reason": "text_response(finish_reason=stop)",
+      "runtime": {
+        "model_id": "muse-glimmer-1.5-30b",
+        "quant": "ATX AI5 5.0bpw (AmpInteger+ 5-Bit Trellis, 18.44 GiB)",
+        "engine": "llamAmpere v0.9.6.6 (cu131) + DFlash-2",
+        "context_len": "256K (262,144)",
+        "kv_cache": "SJ-KVaRN 4-bit (--kv-tier auto)",
+        "vision": "Vision INT4 (--mmproj-dynamic)",
+        "sampling": "temp=1.0 \u00b7 top_p=0.95 \u00b7 top_k=20",
+        "harness": "Hermes (-p sculta-3d-glimmer-ai5-3090 \u00b7 obra/superpowers \u00b7 sculta-mcp)",
+        "reasoning_effort": "high",
+        "gpu_vram": "RTX 3090 (21.73 / 24.0 GB)",
+        "api_calls": 42,
+        "vision_calls": 9,
+        "total_tokens": 2603177,
+        "reasoning_tokens": 0
+      },
+      "files": {
+        "glb": "assets/models/diorama_glimmer_ai5_3090.glb",
+        "threemf": "assets/printable/diorama_glimmer_ai5_3090.3mf",
+        "iso": "assets/renders/diorama_glimmer_ai5_3090_iso.png",
+        "quad": "assets/renders/diorama_glimmer_ai5_3090_quad.png",
+        "blueprint": "assets/blueprints/diorama_glimmer_ai5_3090.svg",
+        "script": "scripts/diorama/glimmer_ai5_3090.sculta"
+      }
     }
   }
 }

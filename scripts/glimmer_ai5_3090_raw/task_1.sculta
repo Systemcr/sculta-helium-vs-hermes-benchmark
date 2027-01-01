@@ -1,0 +1,7 @@
+units("mm")
+flange = box(80, 40, 8, z0=0)
+  | bevel("top_rim", 0.9)
+  | mat("brushed_steel", color=(0.62, 0.66, 0.70), metallic=0.9, roughness=0.28)
+  | cut(cyl(10, 10, z0=-1))
+  | cut(cyl(3, 10, z0=-1), at=[(28, 12, 0), (28, -12, 0), (-28, 12, 0), (-28, -12, 0)])
+section(flange, 4.0)
