@@ -1,0 +1,73 @@
+units("mm")
+# Print-in-place hinged rugged EDC SD & hex-bit field case, flat 180deg open on Z=0.
+# Hinge axis along X at (Y=0, Z=9). Lower on Y<0, upper on Y>0.
+# 5 knuckles: width 9, pitch 9.4 (0.4 axial gap), outer R 4.5, pin R 1.8, bore R 2.2 (0.4 radial clearance).
+# Knuckle centres X: lower 1,3,5 = -18.8, 0, 18.8 ; upper 2,4 = -9.4, 9.4.
+
+_knuckle = cyl(4.5, 9, z0=-4.5) | rot(0, 90, 0)
+_bore = cyl(2.2, 11, z0=-5.5) | rot(0, 90, 0)
+_pin = cyl(1.8, 52, z0=-26) | rot(0, 90, 0) | move(0, 0, 9)
+
+lower_case = rect2d(100, 68, at=(0, -34.3)) | fillet2d(8, segs=6) | extrude2d(0, 18)
+  # O-ring face groove: 1.8 wide, 1.4 deep ring, inset 2.5 from edges, on Z=18 rim
+  | cut(box(96, 1.8, 2.0) | move(0, -63.4, 17.6))
+  | cut(box(96, 1.8, 2.0) | move(0, -5.2, 17.6))
+  | cut(box(1.8, 60.4, 2.0) | move(-47.1, -34.3, 17.6))
+  | cut(box(1.8, 60.4, 2.0) | move(47.1, -34.3, 17.6))
+  # 4x SD wells: 25 x 12 footprint, floor Z=6 (12 deep from rim)
+  | cut(box(25, 12, 12.5) | move(-27, -20, 12.25))
+  | cut(box(25, 12, 12.5) | move(27, -20, 12.25))
+  | cut(box(25, 12, 12.5) | move(-27, -46, 12.25))
+  | cut(box(25, 12, 12.5) | move(27, -46, 12.25))
+  # 4x microSD wells: 12 x 8 footprint, floor Z=10 (8 deep)
+  | cut(box(12, 8, 8.5) | move(-36, -34, 14.25))
+  | cut(box(12, 8, 8.5) | move(-12, -34, 14.25))
+  | cut(box(12, 8, 8.5) | move(12, -34, 14.25))
+  | cut(box(12, 8, 8.5) | move(36, -34, 14.25))
+  # 4x hex 1/4in bit sockets: regpoly2d(6) R=3.87 (6.7 across flats), floor Z=7 (11 deep)
+  | cut(regpoly2d(6, 3.87, at=(-36, -60)) | extrude2d(7, 18.5))
+  | cut(regpoly2d(6, 3.87, at=(-12, -60)) | extrude2d(7, 18.5))
+  | cut(regpoly2d(6, 3.87, at=(12, -60)) | extrude2d(7, 18.5))
+  | cut(regpoly2d(6, 3.87, at=(36, -60)) | extrude2d(7, 18.5))
+  # Front snap-latch catch recess on -Y exterior wall
+  | cut(box(14, 4, 4) | move(0, -67, 6))
+  # Hinge-edge slot: clears upper knuckles (Y -5.25..-0.25, Z 3.5..14.5)
+  | cut(box(100, 7.25, 19) | move(0, -3.875, 9))
+  # Hinge knuckles 1,3,5 + leaves (Y -7..-0.4) + captive pin
+  | add(_knuckle | move(-18.8, 0, 9))
+  | add(_knuckle | move(0, 0, 9))
+  | add(_knuckle | move(18.8, 0, 9))
+  | add(box(9, 9.1, 2.4) | move(-18.8, -4.95, 9))
+  | add(box(9, 9.1, 2.4) | move(0, -4.95, 9))
+  | add(box(9, 9.1, 2.4) | move(18.8, -4.95, 9))
+  | add(_pin)
+  | mat("olive_charcoal", color=(0.30, 0.34, 0.20), roughness=0.85)
+
+upper_lid = rect2d(100, 68, at=(0, 34.3)) | fillet2d(8, segs=6) | extrude2d(0, 10)
+  # Hollowed interior ceiling cavity: opening at Z=0, roof at Z=7.8 (2.2 wall), 3mm side walls
+  | cut(box(94, 62, 8.8) | move(0, 34.3, 3.4))
+  # Hinge-edge slot: clears lower knuckles (Y 0.25..5.25, Z 3.5..14.5)
+  | cut(box(100, 7.25, 19) | move(0, 3.875, 9))
+  # Inner knuckles 2,4 (bore cut after add) + leaves (Y 0.4..7)
+  | add(_knuckle | move(-9.4, 0, 9))
+  | add(_knuckle | move(9.4, 0, 9))
+  | add(box(9, 9.1, 2.4) | move(-9.4, 4.95, 9))
+  | add(box(9, 9.1, 2.4) | move(9.4, 4.95, 9))
+  | cut(_bore | move(-9.4, 0, 9))
+  | cut(_bore | move(9.4, 0, 9))
+  # Exterior stiffening ribs on top face (Z 10..12)
+  | add(box(80, 3, 2) | move(0, 22, 11))
+  | add(box(80, 3, 2) | move(0, 47, 11))
+  | add(box(3, 40, 2) | move(-30, 34.3, 11))
+  | add(box(3, 40, 2) | move(30, 34.3, 11))
+  # Recessed nameplate pad on top face (0.4 deep)
+  | cut(box(30, 16, 1.0) | move(0, 34.3, 10.1))
+  # Cantilever snap latch tab on +Y outer edge, with downward barb
+  | add(box(14, 8, 3) | move(0, 71.5, 6.5))
+  | add(box(14, 2, 2) | move(0, 74.5, 4.5))
+  | mat("tactical_orange", color=(0.85, 0.38, 0.08), roughness=0.75)
+
+assert grounded(lower_case, z=0, tol=0.05), "lower_case must rest on Z=0"
+assert grounded(upper_lid, z=0, tol=0.05), "upper_lid must rest on Z=0"
+assert clearance(upper_lid, lower_case) >= 0.25, "parts must keep >=0.25 clearance in open position"
+assert swing_clear(upper_lid, lower_case, origin=(0, 0, 9), axis=(1, 0, 0), deg=120), "lid must swing 120deg clear over lower_case"

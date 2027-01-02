@@ -464,6 +464,90 @@
         "blueprint": "assets/blueprints/diorama_glimmer_ai5_3090.svg",
         "script": "scripts/diorama/glimmer_ai5_3090.sculta"
       }
+    },
+    "glimmer_forge_0311": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 Profile 1 Q4_K \u00b7 glimmer-forge v0.3.11 + DFlash-2 \u00b7 1M KV \u00b7 sculta-3d + Superpowers (RTX 3090)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 glimmer-forge v0.3.11 (1M KV, RTX 3090)",
+      "score": 97,
+      "eng_score": 50,
+      "visual_score": 47,
+      "visual_notes": "50/50 strict eng (95 watertight parts, 221 instances, 0 lint, 5.15 ms eval, GLB + 3MF) + 47/50 visual: clean 2-story Japanese house with ribbed dark-blue tiled roofs, Yagi TV antenna, upper wooden shutter + sliding windows, porch awning & light, concrete block front wall + picket gate, road with lane dashes & manhole, utility pole with green transformer/lamp/hazard stripe/power lines, flowering bushes, and trees.",
+      "wall_seconds": 438.93,
+      "decode_avg_tps": 210.0,
+      "eval_ms": 5.15,
+      "part_count": 95,
+      "instances": 221,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 369640,
+      "threemf_bytes": 861758,
+      "script_lines": 184,
+      "turn_exit_reason": "text_response(finish_reason=stop)",
+      "runtime": {
+        "model_id": "muse-glimmer-1.5-30b",
+        "quant": "Profile 1 Q4_K (UD-Q4_K_XL / Meta INT4 Q4_K)",
+        "engine": "glimmer-forge v0.3.11 + DFlash-2",
+        "context_len": "1M (1,048,576)",
+        "kv_cache": "Unified 1M KV pool (16 slots)",
+        "vision": "Meta INT4 mmproj",
+        "sampling": "temp=1.0 \u00b7 top_p=0.95 \u00b7 top_k=64",
+        "harness": "Hermes (-p sculta-3d-glimmer-forge-0311 \u00b7 obra/superpowers \u00b7 sculta-mcp)",
+        "reasoning_effort": "high",
+        "gpu_vram": "RTX 3090 (22.78 / 24.0 GB)",
+        "api_calls": 44,
+        "total_tokens": 2710548
+      },
+      "files": {
+        "glb": "assets/models/diorama_glimmer_forge_0311.glb",
+        "threemf": "assets/printable/diorama_glimmer_forge_0311.3mf",
+        "iso": "assets/renders/diorama_glimmer_forge_0311_iso.png",
+        "quad": "assets/renders/diorama_glimmer_forge_0311_quad.png",
+        "blueprint": "assets/blueprints/diorama_glimmer_forge_0311.svg",
+        "script": "scripts/diorama/glimmer_forge_0311.sculta"
+      }
+    },
+    "glimmer_forge_042": {
+      "label": "Muse-Glimmer-1.5-30B \u00b7 Meta INT4 Q4_K \u00b7 glimmer-forge v0.4.2 + DFlash-2 \u00b7 sculta-3d (RTX 3090)",
+      "short": "Muse-Glimmer-1.5-30B \u00b7 Meta INT4 Q4_K \u00b7 glimmer-forge v0.4.2 \u00b7 sculta-3d (RTX 3090)",
+      "score": 93,
+      "eng_score": 50,
+      "visual_score": 43,
+      "visual_notes": "50/50 strict eng (86 watertight parts, 149 instances, 0 lint, 42.23 ms eval, 684 KB GLB + 2.44 MB 3MF, all 8 checks pass) + 43/50 visual: clean 2-story Japanese house with ribbed blue kawara roofs, orange ridge beams and finials, twin gable attic vents, Yagi TV antenna, 2F wooden amado shutter + sliding glass, 1F bay window + awning, front door + glowing 3-pane sidelight + sconce, recessed breeze-block front wall + iron picket gate + green mailbox, storm drain grate + manhole cover, concrete utility pole with hazard stripes, climbing pegs, transformer, streetlight, and sagged power lines; minor deductions for floating right shrub cluster and slightly overhanging 2F roof ribs.",
+      "wall_seconds": 752.44,
+      "decode_avg_tps": 239.3,
+      "eval_ms": 42.23,
+      "part_count": 86,
+      "instances": 149,
+      "all_wt": true,
+      "lint_warnings": 0,
+      "glb_bytes": 684280,
+      "threemf_bytes": 2437352,
+      "script_lines": 162,
+      "turn_exit_reason": "text_response(finish_reason=stop)",
+      "runtime": {
+        "model_id": "muse-glimmer-1.5-30b",
+        "quant": "Meta INT4 Q4_K",
+        "engine": "glimmer-forge v0.4.2 (1M unified KV pool, 16 slots) + DFlash-2",
+        "context_len": "1M (1,048,576)",
+        "kv_cache": "q4_1 / q8_0 SWA KV (unified 1M pool)",
+        "vision": "ViT-G/14 INT4 mmproj (native)",
+        "sampling": "temp=1.0 \u00b7 top_p=0.95 \u00b7 top_k=64",
+        "harness": "Hermes (-p sculta-3d-glimmer-forge-042 \u00b7 sculta-mcp \u00b7 sculta skills)",
+        "reasoning_effort": "high",
+        "gpu_vram": "RTX 3090 (22.82 / 24.0 GB)",
+        "api_calls": 45,
+        "vision_calls": 5,
+        "total_tokens": 3300886,
+        "reasoning_tokens": 24010
+      },
+      "files": {
+        "glb": "assets/models/diorama_glimmer_forge_042.glb",
+        "threemf": "assets/printable/diorama_glimmer_forge_042.3mf",
+        "iso": "assets/renders/diorama_glimmer_forge_042_iso.png",
+        "quad": "assets/renders/diorama_glimmer_forge_042_quad.png",
+        "blueprint": "assets/blueprints/diorama_glimmer_forge_042.svg",
+        "script": "scripts/diorama/glimmer_forge_042.sculta"
+      }
     }
   }
 }

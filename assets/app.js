@@ -6,16 +6,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 let DATA = null;
 let currentTaskId = 8;
 let activeTierFilter = 'all';
-let activePreset = 'he_vs_verification';
+let activePreset = 'he_vs_gf042';
 let leftArmKey = 'helium';
-let rightArmKey = 'turbo_iq4xs_upgraded';
+let rightArmKey = 'glimmer_forge_042_tuned';
 let syncCameras = true;
 let autoRotate = false;
 let wireframeOn = false;
 let gridVisible = true;
 let isSyncing = false;
 
-const ARM_ORDER = ['helium', 'glimmer_ai5_3090_tuned', 'glimmer_ai5_3090_raw', 'nemochonk_ultra_5090_tuned', 'nemochonk_ultra_5090_raw', 'turbo_iq4xs_upgraded', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
+const ARM_ORDER = ['helium', 'glimmer_forge_042_tuned', 'glimmer_forge_042_raw', 'glimmer_forge_0311_raw', 'glimmer_ai5_3090_tuned', 'glimmer_ai5_3090_raw', 'nemochonk_ultra_5090_tuned', 'nemochonk_ultra_5090_raw', 'turbo_iq4xs_upgraded', 'nemochonk_iq3s_tuned', 'nemochonk_iq3s_raw', 'qwen4_35b_tuned', 'qwen4_35b_raw', 'qwen4_35b_q4kxl_tuned', 'qwen4_35b_q4kxl_raw', 'turbo_iq4xs_tuned', 'turbo_iq4xs_raw', 'turbo_q5m_tuned', 'turbo_q5m_raw', 'turbo_q5_tuned', 'turbo_q5_raw', 'hermes_tuned', 'hermes'];
 
 const loader = new GLTFLoader();
 const viewports = {};
@@ -45,6 +45,8 @@ function resolvePresetArms(task, preset) {
   const iqBest = bestOf('turbo_iq4xs_raw', 'turbo_iq4xs_tuned');
   const q5mBest = bestOf('turbo_q5m_raw', 'turbo_q5m_tuned');
   const q5lBest = bestOf('turbo_q5_raw', 'turbo_q5_tuned');
+  if (preset === 'he_vs_gf042') return ['helium', task.arms.glimmer_forge_042_tuned ? 'glimmer_forge_042_tuned' : (task.arms.glimmer_forge_042_raw ? 'glimmer_forge_042_raw' : iqBest)];
+  if (preset === 'he_vs_glimmer') return ['helium', task.arms.glimmer_ai5_3090_tuned ? 'glimmer_ai5_3090_tuned' : (task.arms.glimmer_ai5_3090_raw ? 'glimmer_ai5_3090_raw' : iqBest)];
   if (preset === 'he_vs_verification') return ['helium', task.arms.turbo_iq4xs_upgraded ? 'turbo_iq4xs_upgraded' : iqBest];
   if (preset === 'iq4xs_versions') return task.arms.turbo_iq4xs_upgraded ? [iqBest, 'turbo_iq4xs_upgraded'] : ['turbo_iq4xs_raw', iqBest];
   if (preset === 'q6_vs_q4') return [qwenBest, qwenQ4Best];

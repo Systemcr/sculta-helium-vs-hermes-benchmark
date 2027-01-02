@@ -1,0 +1,14 @@
+units("mm")
+# Smooth SDF (C1) organic-mechanical L-bracket.
+# Inputs are inset 1 mm on the -X/-Z and +/-Y faces (r/2 for smooth_add r=2);
+# the first smooth_add expands the outer faces back to the exact target
+# 60 x 36 x 60 mm bbox, while the +X/+Z inner faces stay at 8 mm.
+# Second smooth_add blends the gusset without changing the outer bbox.
+_base = box(59, 34, 7) | move(30.5, 0, 4.5)
+_vert = box(7, 34, 59) | move(4.5, 0, 30.5)
+_stage1 = _base | smooth_add(_vert, 2)
+_gusset = extrude2d([(8, 8), (32, 8), (8, 32)], -3, 3, plane="xz")
+_stage2 = _stage1 | smooth_add(_gusset, 2)
+_hole = cyl(4, 14)
+_pivot = cyl(6, 20) | rot(0, 90, 0) | move(4, 0, 44)
+bracket = _stage2 | cut(_hole, at=[(42, 10, 4), (42, -10, 4)]) | cut(_pivot) | mat("anodized_aluminum", color=(0.62, 0.66, 0.72), metallic=0.9, roughness=0.28)

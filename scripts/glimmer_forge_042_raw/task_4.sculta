@@ -1,0 +1,13 @@
+units("mm")
+housing = box(60, 40, 44, z0=0)
+  | add(box(84, 40, 8, z0=0))
+  | cut(cyl(3, 12, z0=-2), at=[(-36, 0, 0), (36, 0, 0)])
+  | cut(cyl(11, 50, axis="y") | move(0, 0, 24))
+  | mat("dark_anodized_aluminum", color=(0.22, 0.26, 0.32), metallic=0.85, roughness=0.45)
+shaft = cyl(10, 64, axis="y") | move(0, 0, 24)
+  | add(cyl(14, 8, axis="y") | move(0, 25, 24))
+  | mat("polished_brass", color=(0.85, 0.65, 0.25), metallic=0.95, roughness=0.2)
+assert clearance(housing, shaft) >= 0.9, "housing/shaft clearance must be >= 0.9 mm"
+assert clearance(housing, shaft) > 0, "housing and shaft must not intersect"
+assert size_x(housing) == 84, "housing X extent"
+assert size_y(shaft) == 64, "shaft Y extent"

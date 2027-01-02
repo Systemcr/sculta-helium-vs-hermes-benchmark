@@ -1,0 +1,34 @@
+units("mm")
+# Vise axis: Y=0, Z=20. Base flange X -60..60, Y -32..32.
+_flange = box(120, 64, 6, z0=0)
+_fixed_jaw = box(24, 44, 42, z0=0) | move(-48, 0, 0)
+_rail_p = box(76, 8, 4, z0=6) | move(2, 18, 0)
+_rail_m = box(76, 8, 4, z0=6) | move(2, -18, 0)
+_journal = box(18, 36, 34, z0=0) | move(49, 0, 0)
+_channel = box(76, 16, 3, z0=5) | move(2, 0, 0)
+_holes = [cyl(3.5, 10, z0=-2) | add(cyl(6, 4, z0=3)) | move(hx, hy, 0) for (hx, hy) in [(52, 24), (52, -24), (-52, 24), (-52, -24)]]
+_jbore = cyl(5.3, 26, segs=32) | rot(0, 90, 0) | move(49, 0, 20)
+_fh_groove = box(4, 48, 3.2, z0=24.4) | move(-37, 0, 0)
+_fv_groove = box(4, 3.2, 44, z0=0) | move(-37, 0, 0)
+vise_base = _flange | add(_fixed_jaw) | add(_rail_p) | add(_rail_m) | add(_journal) | cut(_channel) | cut(_holes) | cut(_jbore) | cut(_fh_groove) | cut(_fv_groove) | mat("cast_iron", color=(0.25, 0.27, 0.30), metallic=0.85, roughness=0.55)
+_jaw_body = box(18, 44, 24.5, z0=13.5) | move(-2, 0, 0)
+_jaw_foot_p = box(18, 7.4, 3.5, z0=10.3) | move(-2, 18, 0)
+_jaw_foot_m = box(18, 7.4, 3.5, z0=10.3) | move(-2, -18, 0)
+_nbore = cyl(5.3, 26, segs=32) | rot(0, 90, 0) | move(-2, 0, 20)
+_jh_groove = box(4, 48, 3.2, z0=24.4) | move(-12, 0, 0)
+_jv_groove = box(4, 3.2, 44, z0=0) | move(-12, 0, 0)
+sliding_jaw = _jaw_body | add(_jaw_foot_p) | add(_jaw_foot_m) | cut(_nbore) | cut(_jh_groove) | cut(_jv_groove) | mat("satin_steel", color=(0.70, 0.72, 0.75), metallic=0.90, roughness=0.35)
+leadscrew = thread(4.5, 5.0, 3.5, 20) | rot(0, 90, 0) | move(-9, 0, 20) | mat("stainless", color=(0.85, 0.87, 0.90), metallic=1.0, roughness=0.18)
+_knob_core = cyl(19, 18, segs=48) | rot(0, 90, 0) | move(70.3, 0, 20)
+_knob_hub = cyl(9, 5, segs=32) | rot(0, 90, 0) | move(81.3, 0, 20)
+_flutes = [box(12, 3.2, 5) | rot(ang, 0, 0) | move(70.3, 17.8 * sin(ang), 20 + 17.8 * cos(ang)) for ang in [i * 15 for i in range(24)]]
+_tommy = cyl(4, 50, segs=24) | rot(90, 0, 0) | move(70.3, 0, 20)
+knurled_knob = _knob_core | add(_knob_hub) | cut(_flutes) | cut(_tommy) | mat("anodized_crimson", color=(0.80, 0.12, 0.12), metallic=0.40, roughness=0.30)
+assert clearance(vise_base, sliding_jaw) >= 0.15
+assert clearance(vise_base, leadscrew) >= 0.15
+assert clearance(sliding_jaw, leadscrew) >= 0.15
+assert clearance(leadscrew, knurled_knob) >= 0.15
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16)
+assert slide_clear(sliding_jaw, vise_base, dir=(-1, 0, 0), dist=16) > 0
+assert grounded(vise_base, z=0)
+assert size_x(vise_base) >= 119.9

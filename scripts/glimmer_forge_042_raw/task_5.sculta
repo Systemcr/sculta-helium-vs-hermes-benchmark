@@ -1,0 +1,40 @@
+units("mm")
+# 4:1 planetary gearbox, module m=1.5, z_s=12, z_p=12, z_r=36
+# Pitch radii: sun/planet 9.0, ring 27.0, planet orbit 18.0
+_m = 1.5
+# --- Internal ring cutter: scaled 1.015 in XY for backlash, rotated 5 deg
+# (half ring pitch) so ring teeth fall in planet tooth gaps.
+_ring_cutter = gear(36, m=1.5, h=10, bore=0) | scale(1.015, 1.015, 1) | rot(0, 0, 5) | move(0, 0, 8.0)
+# Mounting ears: radial boxes centred on the 86 mm bolt circle (r=43)
+_ear_45 = box(18, 16, 4) | rot(0, 0, 45) | move(43*cos(pi/4), 43*sin(pi/4), 2)
+_ear_135 = box(18, 16, 4) | rot(0, 0, 135) | move(43*cos(3*pi/4), 43*sin(3*pi/4), 2)
+_ear_225 = box(18, 16, 4) | rot(0, 0, 225) | move(43*cos(5*pi/4), 43*sin(5*pi/4), 2)
+_ear_315 = box(18, 16, 4) | rot(0, 0, 315) | move(43*cos(7*pi/4), 43*sin(7*pi/4), 2)
+ring_housing = cyl(36, 14, z0=0) | add(_ear_45) | add(_ear_135) | add(_ear_225) | add(_ear_315) | cut(_ring_cutter) | cut(cyl(28.9275, 2, z0=13)) | cut(cyl(7, 16, z0=-1)) | cut(cyl(1.65, 6, z0=-1, at=(43*cos(pi/4), 43*sin(pi/4), 0))) | cut(cyl(1.65, 6, z0=-1, at=(43*cos(3*pi/4), 43*sin(3*pi/4), 0))) | cut(cyl(1.65, 6, z0=-1, at=(43*cos(5*pi/4), 43*sin(5*pi/4), 0))) | cut(cyl(1.65, 6, z0=-1, at=(43*cos(7*pi/4), 43*sin(7*pi/4), 0))) | cut(cyl(3.0, 3, z0=2, at=(43*cos(pi/4), 43*sin(pi/4), 0))) | cut(cyl(3.0, 3, z0=2, at=(43*cos(3*pi/4), 43*sin(3*pi/4), 0))) | cut(cyl(3.0, 3, z0=2, at=(43*cos(5*pi/4), 43*sin(5*pi/4), 0))) | cut(cyl(3.0, 3, z0=2, at=(43*cos(7*pi/4), 43*sin(7*pi/4), 0))) | mat("dark_anodized_aluminum", color=(0.15, 0.17, 0.20), metallic=0.85, roughness=0.35)
+# --- Sun gear with D-bore (r=3, flat at x=2.0)
+_dprof_sun = circle2d(3, segs=32) | cut2d(rect2d(4, 8, at=(4, 0)))
+_dcutter_sun = extrude2d(_dprof_sun, -6, 6)
+sun_gear = gear(12, m=1.5, h=9, bore=0) | cut(_dcutter_sun) | move(0, 0, 8.0) | mat("polished_brass", color=(0.85, 0.65, 0.25), metallic=1.0, roughness=0.15)
+# --- Planets: r=18 orbit, rotation = orbit_angle + 15 deg (half tooth pitch)
+planet_1 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 15) | move(18, 0, 8.0) | mat("satin_hardened_steel", color=(0.55, 0.58, 0.62), metallic=0.95, roughness=0.35)
+planet_2 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 135) | move(18*cos(2*pi/3), 18*sin(2*pi/3), 8.0) | mat("satin_hardened_steel", color=(0.55, 0.58, 0.62), metallic=0.95, roughness=0.35)
+planet_3 = gear(12, m=1.5, h=9, bore=2.5) | rot(0, 0, 255) | move(18*cos(4*pi/3), 18*sin(4*pi/3), 8.0) | mat("satin_hardened_steel", color=(0.55, 0.58, 0.62), metallic=0.95, roughness=0.35)
+# --- Carrier: hub + 3 arms (Z 13..17), axle pins (Z 3.5..13.5, overlapping arm), D-shaft boss (Z 16.5..26)
+_arm_0 = box(18, 9, 4) | rot(0, 0, 0) | move(9, 0, 15)
+_arm_120 = box(18, 9, 4) | rot(0, 0, 120) | move(9*cos(2*pi/3), 9*sin(2*pi/3), 15)
+_arm_240 = box(18, 9, 4) | rot(0, 0, 240) | move(9*cos(4*pi/3), 9*sin(4*pi/3), 15)
+_pin_0 = cyl(2.25, 10, z0=3.5, at=(18, 0, 0))
+_pin_120 = cyl(2.25, 10, z0=3.5, at=(18*cos(2*pi/3), 18*sin(2*pi/3), 0))
+_pin_240 = cyl(2.25, 10, z0=3.5, at=(18*cos(4*pi/3), 18*sin(4*pi/3), 0))
+_dprof_boss = circle2d(5, segs=32) | cut2d(rect2d(4, 10, at=(4.5, 0)))
+_dboss = extrude2d(_dprof_boss, 16.5, 26)
+planet_carrier = cyl(8, 4, z0=13) | add(_arm_0) | add(_arm_120) | add(_arm_240) | add(_pin_0) | add(_pin_120) | add(_pin_240) | add(_dboss) | mat("brushed_titanium", color=(0.75, 0.76, 0.78), metallic=0.9, roughness=0.45)
+# --- Mandatory meshing / clearance contracts
+assert clearance(sun_gear, planet_1) >= 0.02
+assert clearance(sun_gear, planet_2) >= 0.02
+assert clearance(sun_gear, planet_3) >= 0.02
+assert clearance(ring_housing, planet_1) >= 0.02
+assert clearance(ring_housing, planet_2) >= 0.02
+assert clearance(ring_housing, planet_3) >= 0.02
+assert clearance(planet_carrier, ring_housing) >= 0.2
+assert clearance(planet_carrier, planet_1) >= 0.15

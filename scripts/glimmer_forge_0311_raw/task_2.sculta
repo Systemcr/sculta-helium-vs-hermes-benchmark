@@ -1,0 +1,6 @@
+units("mm")
+body = rect2d(100, 68) | fillet2d(6, segs=8) | extrude2d(0, 28) | mat("dark-slate-polymer", color=(0.16, 0.18, 0.21), metallic=0.0, roughness=0.85)
+body = body | cut(extrude2d(rect2d(95, 63) | fillet2d(3.5, segs=8), 2.5, 29))
+body = body | add(cyl(3, 6, z0=2.5), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+body = body | cut(cyl(1.25, 4.5, z0=4.0), at=[(40, 24, 0), (40, -24, 0), (-40, 24, 0), (-40, -24, 0)])
+body = body | cut(box(9.2, 5, 3.4), at=(0, -32.75, 13.5))

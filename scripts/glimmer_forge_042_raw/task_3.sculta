@@ -1,0 +1,10 @@
+units("mm")
+# Horizontal base arm: X 0..60, Y -18..+18, Z 0..8
+_base = box(60, 36, 8) | move(30, 0, 4)
+# Vertical upright arm: X 0..8, Y -18..+18, Z 0..60
+_up = box(8, 36, 60) | move(4, 0, 30)
+# Centered diagonal gusset rib (XZ profile, 7 mm thick in Y): X 8..36, Z 8..36
+_gusset = extrude2d([(8, 8), (36, 8), (8, 36)], -3.5, 3.5, plane="xz")
+# C1 smooth SDF blends: arm-to-arm, then gusset into the inner faces
+_tmp = _base | smooth_add(_up, 2)
+bracket = _tmp | smooth_add(_gusset, 2) | cut(cyl(4, 16) | move(42, 10, 4)) | cut(cyl(4, 16) | move(42, -10, 4)) | cut(cyl(6, 16) | rot(0, 90, 0) | move(4, 0, 44)) | mat("anodized_aluminum", color=(0.62, 0.67, 0.72), metallic=0.9, roughness=0.35)
